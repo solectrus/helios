@@ -17,11 +17,14 @@
 
 module DockerImages # rubocop:disable Metrics/ModuleLength
   INFLUXDB = {
-    current: 'influxdb:2.10-alpine',
+    # Not 2.10 yet: its entrypoint runs the initial setup before influxd is
+    # ready, and on a Raspberry Pi 4 the setup fails every time.
+    current: 'influxdb:2.9-alpine',
 
+    # `influxdb:2-alpine` stays out while `:current` is older than the
+    # floating tag. That tag already runs 2.10, so the hint would offer a
+    # downgrade.
     legacy: %w[
-      influxdb:2-alpine
-      influxdb:2.9-alpine
       influxdb:2.8-alpine
       influxdb:2.7-alpine
       influxdb:2.6-alpine
