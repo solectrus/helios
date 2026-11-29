@@ -99,9 +99,8 @@ services:
       start_period: 30s
       start_interval: 2s
       test:
-      - CMD
-      - influx
-      - ping
+      - CMD-SHELL
+      - curl -sf http://localhost:8086/ready > /dev/null || wget -q -O /dev/null http://localhost:8086/ready
     ulimits:
       nofile:
         soft: 65536

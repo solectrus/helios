@@ -397,7 +397,12 @@ redis:
 
 influxdb:
   healthcheck:
-    test: ['CMD', 'influx', 'ping']
+    # /ready, not /health: since 2.10, /health answers before InfluxDB takes requests
+    test:
+      [
+        'CMD-SHELL',
+        'curl -sf http://localhost:8086/ready > /dev/null || wget -q -O /dev/null http://localhost:8086/ready',
+      ]
     interval: 10s
     timeout: 5s
     retries: 5

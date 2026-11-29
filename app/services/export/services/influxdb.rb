@@ -10,6 +10,14 @@ module Export
       # files" on shard open. 65536 is InfluxData's recommended minimum.
       NOFILE_LIMIT = 65_536
 
+      # `/ready` answers 200 only once InfluxDB takes requests. Since 2.10,
+      # `/health` (and with it `influx ping`) answers while the migrations
+      # and the shard loading still run. Older images answer `/ready` as soon
+      # as they listen. Every image ships curl or wget, but not every image
+      # ships both: 2.1 to 2.3 lack curl, 2.5.1 lacks wget.
+      READY_URL = "http://localhost:#{CONTAINER_PORT}/ready".freeze
+      HEALTHCHECK_COMMAND = "curl -sf #{READY_URL} > /dev/null || wget -q -O /dev/null #{READY_URL}".freeze
+
       def self.service_name
         'influxdb'
       end
@@ -80,7 +88,7 @@ module Export
           ulimits: influxdb_ulimits,
           restart: 'unless-stopped',
           stop_grace_period: STOP_GRACE_PERIOD,
-          healthcheck: healthcheck('CMD', 'influx', 'ping'),
+          healthcheck: healthcheck('CMD-SHELL', HEALTHCHECK_COMMAND),
         }
 
         config.merge(routing)

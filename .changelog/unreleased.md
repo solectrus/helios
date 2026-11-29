@@ -14,4 +14,6 @@ Keep every section, an empty one included.
 
 ## Fixes
 
+- **Services wait until InfluxDB is ready.** The dashboard, the collectors and a restore start only when InfluxDB accepts requests. InfluxDB takes the change over with its next restart.
+
 ## Maintenance
