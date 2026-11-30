@@ -19,8 +19,6 @@ module AboutHelper
     html = Commonmarker.to_html(
       markdown.to_s,
       options: {
-        # Disable heading anchors/ids; we render clean prose without them.
-        extension: { header_ids: nil },
         render: { escape: true, unsafe: false },
       },
     )
