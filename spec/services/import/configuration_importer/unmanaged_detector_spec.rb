@@ -169,7 +169,7 @@ RSpec.describe Import::ConfigurationImporter::UnmanagedDetector do
     end
     let(:env_vars) { { 'COUNTRY' => 'DE' } }
 
-    # The export writes COUNTRY only while the collector runs. A copy kept
+    # The export writes COUNTRY only while the dashboard runs. A copy kept
     # as a variable of the user's own would outlast it.
     it 'drops the country it regenerates itself' do
       expect(detected).to be_nil

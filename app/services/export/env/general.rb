@@ -15,9 +15,10 @@ module Export
 
       private
 
-      # Only the public-data-collector reads the country so far.
+      # Read by the dashboard and the public-data-collector, which only runs
+      # next to the dashboard.
       def country
-        configuration.country if Services::PublicDataCollector.enabled?(configuration)
+        configuration.country if Services::Dashboard.enabled?(configuration)
       end
     end
   end

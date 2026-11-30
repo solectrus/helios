@@ -31,6 +31,26 @@ RSpec.describe Export::Env::Dashboard do
     end
   end
 
+  describe 'COUNTRY' do
+    def compose_environment = Export::Services::Dashboard.new(Configuration.current).to_h[:environment]
+
+    let(:sensors) { { 'inverter_power' => { 'source' => 'mqtt' } } }
+
+    it 'carries the country of a member state' do
+      with_config_yaml('system' => { 'country' => 'AT' }, 'sensors' => sensors)
+
+      expect(env).to include('COUNTRY=AT')
+      expect(compose_environment).to include('COUNTRY')
+    end
+
+    it 'is left out for a country outside the European Union' do
+      with_config_yaml('system' => { 'country' => 'other' }, 'sensors' => sensors)
+
+      expect(env).not_to include('COUNTRY')
+      expect(compose_environment).not_to include('COUNTRY')
+    end
+  end
+
   # FORCE_SSL tells the dashboard that TLS ends in front of it: it then sets
   # secure cookies and emits https URLs. Without it, a login through a
   # TLS-terminating proxy fails (issue #416).

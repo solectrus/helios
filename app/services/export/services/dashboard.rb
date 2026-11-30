@@ -56,9 +56,17 @@ module Export
 
       # Variables passed through from .env (name only)
       def passthrough_vars
-        %w[TZ INSTALLATION_DATE CURRENCY INFLUX_ORG INFLUX_BUCKET SECRET_KEY_BASE ADMIN_PASSWORD] +
+        %w[TZ INSTALLATION_DATE CURRENCY] +
+          optional_country_var +
+          %w[INFLUX_ORG INFLUX_BUCKET SECRET_KEY_BASE ADMIN_PASSWORD] +
           optional_app_host_var +
           %w[FORCE_SSL WEB_CONCURRENCY]
+      end
+
+      # Configuration#country is nil outside the European Union, and .env then
+      # carries no COUNTRY.
+      def optional_country_var
+        configuration.country.present? ? %w[COUNTRY] : []
       end
 
       # Dropped when the configuration names no address, which it may: the

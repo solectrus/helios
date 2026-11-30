@@ -96,6 +96,12 @@ RSpec.describe 'Import::ConfigurationImporter public-data-collector' do
   context 'without the service in the stack' do
     let(:services) { { 'dashboard' => { 'image' => 'ghcr.io/solectrus/solectrus:develop' } } }
 
+    it 'takes the country the dashboard sees' do
+      services['dashboard']['environment'] = { 'COUNTRY' => 'at' }
+
+      expect(importer.result[:system]).to include('country' => 'AT')
+    end
+
     it 'leaves the image to the default applied on export' do
       expect(importer.result[:public_data_collector]).to be_nil
     end

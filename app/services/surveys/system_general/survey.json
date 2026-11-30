@@ -40,10 +40,6 @@
             "de": "Land",
             "default": "Country"
           },
-          "description": {
-            "de": "Für öffentliche Energiepreise und Vergleichswerte, die es nur für EU-Staaten gibt",
-            "default": "For public energy prices and reference values, which exist for EU member states only"
-          },
           "choices": [
             {
               "value": "other",

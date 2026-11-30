@@ -31,6 +31,7 @@ dashboard:
     - RORVSWILD_API_KEY
     - CO2_EMISSION_FACTOR
     - CURRENCY
+    - COUNTRY
     - INFLUX_SCHEMA
     - INFLUX_HOST
     - INFLUX_PORT
