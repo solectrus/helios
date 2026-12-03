@@ -157,7 +157,7 @@ GEM
     excon (1.12.0)
     foreman (0.90.0)
       thor (~> 1.4)
-    globalid (1.4.0)
+    globalid (1.5.0)
       activesupport (>= 6.1)
     hashdiff (1.3.0)
     herb (0.11.3)
