@@ -1017,8 +1017,7 @@ ensure_project_name() {
 }
 
 helios_service_present() {
-  docker compose -f "$COMPOSE_FILE" config --services 2>/dev/null \
-    | grep -Fxq helios
+  grep -Fxq helios < <(docker compose -f "$COMPOSE_FILE" config --services 2>/dev/null)
 }
 
 # This directory already has HELIOS: a Compose file is present and declares
