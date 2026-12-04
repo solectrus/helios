@@ -108,4 +108,19 @@ RSpec.describe Import::ConfigurationImporter::ShellyExtractor do
       end
     end
   end
+
+  describe '#device_data' do
+    let(:env) do
+      {
+        'SHELLY_HOST' => 'shelly-a.local,shelly-b.local,shelly-c.local',
+        'INFLUX_MEASUREMENT' => 'A,B,C',
+        'SHELLY_INVERT_POWER' => 'false,TRUE,0',
+      }
+    end
+
+    it 'stores invert_power as a boolean, and only for true' do
+      flags = extractor.device_data.map { |device| device[:data]['shelly_invert_power'] }
+      expect(flags).to eq([nil, true, nil])
+    end
+  end
 end

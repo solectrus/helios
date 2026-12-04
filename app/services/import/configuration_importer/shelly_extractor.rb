@@ -129,8 +129,8 @@ module Import
       end
 
       def invert_power_flags(env, size)
-        flags = csv_split(env['SHELLY_INVERT_POWER'])
-        Array.new(size) { |i| flags[i].to_s.casecmp('true').zero? || nil }
+        flags = invert_power_csv(env)
+        Array.new(size) { |i| flags[i] }
       end
 
       # Shared SHELLY_PASSWORD when every device carries the same non-empty
@@ -153,6 +153,12 @@ module Import
       end
 
       private
+
+      # The collector inverts a device only for the literal `true`. Any other
+      # value (`false`, `0`, blank) leaves its power as reported.
+      def invert_power_csv(env)
+        csv_split(env['SHELLY_INVERT_POWER']).map { |flag| flag.casecmp?('true') || nil }
+      end
 
       # Names from ${SHELLY_HOST_<NAME>} / ${SHELLY_DEVICE_ID_<NAME>}
       # references in the *raw* compose environment list (pre-interpolation).
@@ -196,7 +202,7 @@ module Import
           measurements: measurements,
           passwords: csv_split(env['SHELLY_PASSWORD']),
           device_ids: device_ids,
-          invert_powers: csv_split(env['SHELLY_INVERT_POWER']),
+          invert_powers: invert_power_csv(env),
           interval: env['SHELLY_INTERVAL'],
         }
       end
