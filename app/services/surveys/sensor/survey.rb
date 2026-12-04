@@ -87,7 +87,7 @@ module Surveys
         run_injectors!(data)
         inject_label_page!(data) if custom_power_sensor?
         inject_shelly_connection_page!(data)
-        inject_shelly_invert_power!(data) if invert_power_relevant?
+        inject_shelly_invert_power!(data)
         inject_house_power_page!(data) if exclude_from_house_power_relevant?
         inject_balcony_page!(data) if balcony_relevant?
       end
@@ -101,10 +101,6 @@ module Surveys
 
       def custom_power_sensor?
         sensor_name&.start_with?('custom_power_')
-      end
-
-      def invert_power_relevant?
-        sensor_name&.start_with?('battery_') || sensor_name == 'inverter_power'
       end
 
       def exclude_from_house_power_relevant?
@@ -172,12 +168,13 @@ module Surveys
         data['pages']&.reject! { |p| p['name'] == remove_page }
       end
 
+      # The collector inverts a device in local and in cloud mode alike, so the
+      # switch goes on whichever connection page the survey kept.
       def inject_shelly_invert_power!(data)
-        shelly_local_page = find_page(data, 'p_shelly_local')
-        return unless shelly_local_page
+        page = find_page(data, 'p_shelly_local') || find_page(data, 'p_shelly_cloud')
 
         # Keep the connection-test button as the page's last element.
-        elements = shelly_local_page['elements']
+        elements = page['elements']
         test_index = elements.index { |e| e['name'] == 'shelly_connection_test' }
         position = test_index || elements.length
         elements.insert(position, shelly_invert_power_element)
@@ -192,8 +189,10 @@ module Surveys
             de: 'Leistungswerte invertieren',
           ),
           'description' => self.class.localized(
-            en: 'Enable if power values are reported with negative sign',
-            de: 'Nötig, wenn die Leistungswerte mit negativem Vorzeichen gemeldet werden',
+            en: 'Needed when the Shelly reports power with a negative sign, ' \
+                'for example when it measures generation',
+            de: 'Nötig, wenn der Shelly die Leistung mit negativem Vorzeichen meldet, ' \
+                'etwa bei der Messung einer Erzeugung',
           ),
           'defaultValue' => false,
         }

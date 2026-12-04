@@ -269,6 +269,26 @@ RSpec.describe Surveys::Sensor::Survey do
       end
     end
 
+    describe 'the switch that inverts a Shelly' do
+      def shelly_page_fields(survey, page_name)
+        survey['pages'].find { |p| p['name'] == page_name }['elements'].pluck('name')
+      end
+
+      it 'sits on the local page, before the connection test' do
+        with_config_yaml('shelly' => { 'connection' => 'local' })
+
+        expect(shelly_page_fields(result, 'p_shelly_local')).to eq(
+          %w[shelly_host shelly_password shelly_invert_power shelly_connection_test],
+        )
+      end
+
+      it 'sits on the cloud page in cloud mode' do
+        with_config_yaml('shelly' => { 'connection' => 'cloud' })
+
+        expect(shelly_page_fields(result, 'p_shelly_cloud')).to include('shelly_invert_power')
+      end
+    end
+
     # A sensor reads through a source, and a source only reads once it is set
     # up. Offering one that is off would let a sensor bring a source into
     # being, which is a decision of the data sources screen alone.

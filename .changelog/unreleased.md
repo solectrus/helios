@@ -14,6 +14,6 @@ Keep every section, an empty one included.
 
 ## Fixes
 
-- **Imported Shelly devices keep the sign of their power.** An import inverts the power of a Shelly device only for `SHELLY_INVERT_POWER=true`, as the collector does. The update also corrects this setting for a stack that was imported before. (#771)
+- **Imported Shelly devices keep the sign of their power.** An import inverts the power of a Shelly device only for `SHELLY_INVERT_POWER=true`, as the collector does. The update also corrects this setting for a stack that was imported before. Each sensor that reads a Shelly now has a switch for this setting. (#771)
 
 ## Maintenance
