@@ -72,6 +72,36 @@ RSpec.describe 'Import::ConfigurationImporter volume path handling' do
     end
   end
 
+  context 'when the .env uses a relative path other than the default' do
+    let(:raw_env) do
+      {
+        'DB_VOLUME_PATH' => './postgresql-data',
+        'INFLUX_VOLUME_PATH' => './influxdb-data',
+        'REDIS_VOLUME_PATH' => '../shared/redis',
+      }
+    end
+    let(:services) do
+      { 'influxdb' => { 'volumes' => ['${INFLUX_VOLUME_PATH}:/var/lib/influxdb2:rw'] } }
+    end
+
+    it 'preserves the relative path as volume_path' do
+      expect(importer.result[:postgresql]).to include('volume_path' => './postgresql-data')
+      expect(importer.result[:influxdb]).to include('volume_path' => './influxdb-data')
+      expect(importer.result[:redis]).to include('volume_path' => '../shared/redis')
+    end
+  end
+
+  context 'when the inline volume uses a relative path other than the default' do
+    let(:raw_env) { {} }
+    let(:raw_compose) do
+      { 'services' => { 'redis' => { 'volumes' => ['./redis-data/:/data'] } } }
+    end
+
+    it 'preserves the relative path as volume_path' do
+      expect(importer.result[:redis]).to include('volume_path' => './redis-data')
+    end
+  end
+
   context 'when TRAEFIK_VOLUME_PATH points outside the stack directory' do
     let(:services) do
       {

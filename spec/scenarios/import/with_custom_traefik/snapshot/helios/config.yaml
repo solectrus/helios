@@ -53,6 +53,7 @@ reverse_proxy:
   - 443:443
   - 8086:8086
   restart: always
+  volume_path: "./letsencrypt"
   volumes:
   - "./letsencrypt:/letsencrypt"
   - "/var/run/docker.sock:/var/run/docker.sock:ro"

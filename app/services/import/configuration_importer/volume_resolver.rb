@@ -35,12 +35,12 @@ module Import
         @reader = reader
       end
 
-      # Preserve absolute host paths (e.g. Synology `/volume1/...`, or
-      # `${BASE_DIR}/influxdb/data` resolved against .env) and Docker named
+      # Preserve host paths (e.g. Synology `/volume1/...`, `./influxdb-data`,
+      # or `${BASE_DIR}/influxdb/data` resolved against .env) and Docker named
       # volume names (e.g. `influxdb-data`) so the stack keeps reusing the
-      # same storage after import. Relative bind mounts and absolute paths
-      # that resolve to the default bind mount next to compose.yaml are
-      # dropped — they match HELIOS's default anyway.
+      # same storage after import. Paths that resolve to the default bind
+      # mount next to compose.yaml are dropped — they match HELIOS's default
+      # anyway.
       def path_data(section)
         mapping = VOLUME_PATH_ENVS.fetch(section)
         value = inline_volume_source(section, mapping) || @reader.raw_env[mapping[:env_key]]
@@ -51,12 +51,18 @@ module Import
 
       def meaningful_volume_value?(value, mapping)
         return false if value.blank?
-        return value.match?(NAMED_VOLUME_RE) unless value.start_with?('/')
+        return value.match?(NAMED_VOLUME_RE) unless host_path?(value)
 
-        File.expand_path(value) != File.expand_path(mapping[:default_dir], @reader.stack_dir)
+        File.expand_path(value, @reader.stack_dir) != File.expand_path(mapping[:default_dir], @reader.stack_dir)
       end
 
       private
+
+      # Compose reads a volume source as a host path when it starts with `/`
+      # or `.`, relative ones against the directory of compose.yaml.
+      def host_path?(value)
+        value.start_with?('/', '.')
+      end
 
       # `${VAR}` substitution for values read out of compose.yaml, which docker
       # resolves against .env. A single pass is enough: Env::File already
@@ -79,16 +85,15 @@ module Import
       end
 
       # Resolved source of the volume entry whose container target matches
-      # `target` — either an absolute host path or a Docker named-volume
-      # name. Returns nil when no entry matches or the source is a relative
-      # bind mount (which HELIOS treats as the default and drops).
+      # `target` — either a host path or a Docker named-volume name. Returns
+      # nil when no entry matches.
       def resolved_volume_source(service_name, target)
         raw_volumes = Array(raw_service_config(service_name)&.dig('volumes'))
         raw_source = raw_volumes.lazy.filter_map { |entry| volume_source_for_target(entry, target) }.first
         resolved = resolve_interpolation(raw_source).chomp('/')
         return nil if resolved.blank?
 
-        resolved if resolved.start_with?('/') || resolved.match?(NAMED_VOLUME_RE)
+        resolved if host_path?(resolved) || resolved.match?(NAMED_VOLUME_RE)
       end
 
       # Image-prefix alias fallback so installs that renamed the service (e.g.
