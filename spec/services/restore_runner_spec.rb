@@ -152,6 +152,23 @@ RSpec.describe RestoreRunner do
       expect(Configuration.load_file(Configuration.path)).not_to have_key('backup')
     end
 
+    it 'keeps the backup retention of the target, not the one from the archive' do
+      Configuration.current.update('backup_retention', { 'keep' => 30 })
+      write_archive_with_backup_config("  destination: local\n", extra_yaml: "backup_retention:\n  keep: 3\n")
+
+      described_class.start(filename)
+
+      expect(Configuration.load_file(Configuration.path)['backup_retention']).to eq('keep' => 30)
+    end
+
+    it 'drops the archive retention when the target has none configured' do
+      write_archive_with_backup_config("  destination: local\n", extra_yaml: "backup_retention:\n  keep: 3\n")
+
+      described_class.start(filename)
+
+      expect(Configuration.load_file(Configuration.path)).not_to have_key('backup_retention')
+    end
+
     it 'passes runtime values as positional shell args' do
       described_class.start(filename)
 
@@ -633,11 +650,11 @@ RSpec.describe RestoreRunner do
     [payload, instance_double(Process::Status, success?: success)]
   end
 
-  def write_archive_with_backup_config(backup_yaml)
+  def write_archive_with_backup_config(backup_yaml, extra_yaml: '')
     File.binwrite(
       File.join(data_path, 'helios', 'backups', filename),
       tar_archive(
-        'helios/config.yaml' => "#{restored_config_yaml}backup:\n#{backup_yaml}",
+        'helios/config.yaml' => "#{restored_config_yaml}backup:\n#{backup_yaml}#{extra_yaml}",
         'solectrus-postgresql-backup-2026-05-08.sql.gz' => 'postgres dump',
         'solectrus-influxdb-backup-2026-05-08/data.tar.gz' => 'influx backup',
       ),

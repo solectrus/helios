@@ -238,6 +238,21 @@ describe('DialogModalController', () => {
       expect(isModalOpen()).toBe(true);
     });
 
+    it('leaves ESC to an open turbo confirm dialog', () => {
+      const turboConfirm = document.createElement('dialog');
+      turboConfirm.id = 'turbo-confirm-dialog';
+      turboConfirm.setAttribute('open', '');
+      document.body.appendChild(turboConfirm);
+      dom.modal.showModal();
+      typeInInput(dom.input, 'changed');
+
+      const event = pressEscape(turboConfirm);
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(isConfirmOpen()).toBe(false);
+      expect(isModalOpen()).toBe(true);
+    });
+
     it('repeated ESC cycle works correctly', async () => {
       dom.modal.showModal();
       typeInInput(dom.input, 'changed');

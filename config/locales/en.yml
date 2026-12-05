@@ -262,6 +262,10 @@ en:
       configure_schedule: 'Automatic backup'
       schedule_value_on: 'Daily at %{time}'
       schedule_off: 'Off'
+      configure_retention: 'Retention'
+      retention_value:
+        one: '1 backup'
+        other: '%{count} backups'
       destinations:
         local: 'Local on this host'
         external: 'External mount (e.g. NAS)'
@@ -290,7 +294,7 @@ en:
         external: 'Backups stored on external mount'
         s3: 'Backups stored on S3'
       existing_empty: 'No backups yet.'
-      retention_hint: 'A maximum of %{limit} backups are kept, manual and automatic combined. When another one is created, the oldest is removed automatically.'
+      retention_hint: 'A maximum of %{count} backups are kept, manual and automatic combined. When another one is created, the oldest is removed automatically.'
       upload: 'Upload'
       upload_unavailable_remote: 'Only available when the destination is set to “Local”. Switch it temporarily.'
       download_existing: 'Download'
@@ -521,6 +525,9 @@ en:
       delete_confirm: 'Really deactivate this sensor?'
       delete_confirm_yes: 'Deactivate'
       discard_confirm: 'Discard unsaved changes?'
+      retention_confirm_title: 'Remove older backups?'
+      retention_confirm: 'Only the newest %{keep} of %{count} backups are kept. The others are removed for good.'
+      retention_confirm_button: 'Remove'
       discard_cancel: 'Keep editing'
       discard_discard: 'Discard'
       configure: 'Configure'
@@ -535,6 +542,7 @@ en:
         other: '%{count} sensors are deactivated and the settings of this data source are deleted.'
       still_in_use: 'Cannot be switched off, this data source is still being read through.'
     errors:
+      backup_prune_failed: 'Setting saved, but the backups above the limit could not be removed: %{message}'
       loopback_host: 'The address %{host} names this machine to itself alone and cannot be used here.'
       unknown_proxy_network: 'The network %{network} does not exist on this machine. The proxy has to create it before the services can join it.'
     resets:

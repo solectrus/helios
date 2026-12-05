@@ -121,7 +121,7 @@ module Configurations
     def redirect_target
       return sensors_path if sensor_setting?
       return datasources_path if Configuration.source?(setting)
-      return backups_path if setting.in?(%w[backup backup_schedule])
+      return backups_path if setting.in?(%w[backup backup_schedule backup_retention])
 
       settings_path
     end
@@ -142,6 +142,18 @@ module Configurations
       # chosen time (today if still ahead, tomorrow if already passed) rather
       # than an immediate catch-up.
       BackupScheduler.reschedule! if setting == 'backup_schedule'
+      prune_backups if setting == 'backup_retention'
+    end
+
+    # A lowered retention removes the surplus backups now, not only with the
+    # next backup. The setting stays saved when the removal fails. A running
+    # restore still reads its tar, so the next backup prunes instead.
+    def prune_backups
+      return if RestoreRunner.in_progress
+
+      BackupRepository.prune!
+    rescue BackupRepository::Error => e
+      flash[:alert] = t('configurations.errors.backup_prune_failed', message: e.message)
     end
 
     def save_sensor(data)

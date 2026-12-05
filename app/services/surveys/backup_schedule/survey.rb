@@ -13,10 +13,8 @@ module Surveys
 
         timezone = configuration.timezone
         element['description'] = self.class.localized(
-          en: "Applies in the \"#{timezone}\" timezone. Only the five most recent " \
-              'backups are kept; older ones are removed automatically.',
-          de: "Gilt in der Zeitzone \"#{timezone}\". Es werden weiterhin nur die " \
-              'fünf neuesten Sicherungen aufbewahrt, ältere automatisch entfernt.',
+          en: "Applies in the \"#{timezone}\" timezone.",
+          de: "Gilt in der Zeitzone \"#{timezone}\".",
         )
       end
     end

@@ -439,6 +439,9 @@ class ConfigSchema # rubocop:disable Metrics/ClassLength
 
   BACKUP_SCHEDULE_ALL = BACKUP_SCHEDULE_FIELDS
 
+  # How many backups are kept (see BackupRepository.retention_count).
+  BACKUP_RETENTION_FIELDS = %w[keep].freeze
+
   # Sensors is a dynamic mapping (sensor_name => config hash),
   # validated via SensorRegistry instead of a fixed field list.
   SENSORS_FIELDS = :dynamic
@@ -464,6 +467,7 @@ class ConfigSchema # rubocop:disable Metrics/ClassLength
     'reverse_proxy' => REVERSE_PROXY_FIELDS,
     'backup' => BACKUP_ALL,
     'backup_schedule' => BACKUP_SCHEDULE_ALL,
+    'backup_retention' => BACKUP_RETENTION_FIELDS,
     'sensors' => SENSORS_FIELDS,
     'power_splitter' => POWER_SPLITTER_FIELDS,
     'public_data_collector' => PUBLIC_DATA_COLLECTOR_FIELDS,

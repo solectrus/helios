@@ -19,6 +19,18 @@ module ArchiveHelpers
   def config_only_tar(config = "system: {}\n")
     tar_archive('helios/config.yaml' => config)
   end
+
+  # Writes `count` backups to the local destination and records them, oldest
+  # first. Returns their filenames in that order.
+  def store_backups(count)
+    FileUtils.mkdir_p(BackupRepository.directory)
+    Array.new(count) do |i|
+      filename = "solectrus-backup-20260508-1100#{format('%02d', i)}.tar"
+      File.binwrite(File.join(BackupRepository.directory, filename), config_only_tar)
+      BackupRepository.record_backup!(filename)
+      filename
+    end
+  end
 end
 
 RSpec.configure { |config| config.include ArchiveHelpers }

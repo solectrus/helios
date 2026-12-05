@@ -97,6 +97,7 @@ module Backups
       @actions_disabled_reason = actions_disabled_reason
       @backup_unavailable_reason = BackupRunner.unavailable_reason
       @backup_schedule_time = BackupScheduler.scheduled_time_label
+      @backup_retention_count = BackupRepository.retention_count
     end
 
     # Only the state the shell needs to choose its layout. The CSV-import

@@ -41,7 +41,7 @@ class BackupRepository
       record.destroy!
     end
 
-    def prune!(keep: BackupRepository::MAX_BACKUPS)
+    def prune!(keep: BackupRepository.retention_count)
       return unless destination_configured?
 
       stale = scoped_records.newest_first.offset(keep).to_a

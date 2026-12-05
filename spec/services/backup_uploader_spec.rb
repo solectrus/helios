@@ -150,7 +150,7 @@ RSpec.describe BackupUploader do
       described_class.start(uploaded)
 
       filenames = Dir.children(backups_dir).grep(BackupRepository::FILENAME_PATTERN)
-      expect(filenames.size).to eq(BackupRepository::MAX_BACKUPS)
+      expect(filenames.size).to eq(BackupRepository::DEFAULT_RETENTION_COUNT)
       expect(filenames).to include('solectrus-backup-20260507-101234.tar')
     end
 

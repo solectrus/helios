@@ -105,6 +105,19 @@ RSpec.describe 'Backups', :with_admin_password do
       end
     end
 
+    it 'shows the configured retention and links to its edit form' do
+      with_config_yaml('backup_retention' => { 'keep' => '20' })
+
+      get backups_path, headers: turbo_frame_headers('backups-content')
+
+      aggregate_failures do
+        expect(response.body).to include(I18n.t('backups.index.retention_value', count: 20))
+        expect(response.body).to include(
+          edit_configuration_setting_path(setting: 'backup_retention', name: 'backup_retention'),
+        )
+      end
+    end
+
     it 'renders existing backups with database sizes' do
       persist_backup('solectrus-backup-20260508-110000.tar')
 
@@ -185,6 +198,18 @@ RSpec.describe 'Backups', :with_admin_password do
       aggregate_failures do
         expect(response.body).to include(I18n.t('backups.index.configure_schedule'))
         expect(response.body).to include(new_configuration_setting_path(setting: 'backup_schedule'))
+      end
+    end
+
+    it 'offers a link to configure the retention, showing the default' do
+      get backups_path, headers: turbo_frame_headers('backups-content')
+
+      aggregate_failures do
+        expect(response.body).to include(I18n.t('backups.index.configure_retention'))
+        expect(response.body).to include(I18n.t('backups.index.retention_value', count: 5))
+        expect(response.body).to include(
+          edit_configuration_setting_path(setting: 'backup_retention', name: 'backup_retention'),
+        )
       end
     end
 

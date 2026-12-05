@@ -10,6 +10,8 @@ Keep every section, an empty one included.
 
 ## New features
 
+- **Backup retention is adjustable.** "Retention" on the Backups page sets how many backups are kept, from 3 to 30. The default stays at 5. HELIOS removes the oldest backups above this number when the setting is saved and with each new backup. Before the save removes backups, HELIOS asks for confirmation. (#774)
+
 ## Improvements
 
 ## Fixes

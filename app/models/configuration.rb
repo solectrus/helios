@@ -5,7 +5,7 @@ class Configuration # rubocop:disable Metrics/ClassLength
   SINGLETONS = %w[
     deployment system dashboard postgresql influxdb redis
     watchtower forecast senec mqtt mosquitto tibber senec_charger shelly reverse_proxy
-    backup backup_schedule sensors ingest power_splitter public_data_collector
+    backup backup_schedule backup_retention sensors ingest power_splitter public_data_collector
     helios
   ].freeze
 

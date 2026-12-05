@@ -201,10 +201,8 @@ RSpec.describe BackupRepository do
   end
 
   describe '.prune!' do
-    it 'keeps only the MAX_BACKUPS most recent rows (called after a fresh add)' do
-      6.times do |i|
-        record_backup("solectrus-backup-20260508-11000#{i}.tar")
-      end
+    it 'keeps the five newest backups by default (called after a fresh add)' do
+      store_backups(6)
 
       described_class.prune!
 
@@ -215,6 +213,42 @@ RSpec.describe BackupRepository do
                                                           solectrus-backup-20260508-110002.tar
                                                           solectrus-backup-20260508-110001.tar
                                                         ])
+      expect(Dir.children(backups_dir).size).to eq(5)
+    end
+
+    it 'keeps the configured number of backups' do
+      configure_retention('3')
+      store_backups(6)
+
+      described_class.prune!
+
+      expect(described_class.all.map(&:filename)).to eq(%w[
+                                                          solectrus-backup-20260508-110005.tar
+                                                          solectrus-backup-20260508-110004.tar
+                                                          solectrus-backup-20260508-110003.tar
+                                                        ])
+    end
+  end
+
+  describe '.retention_count' do
+    it 'reads the configured number of backups' do
+      configure_retention('20')
+
+      expect(described_class.retention_count).to eq(20)
+    end
+
+    it 'falls back to the default for a missing value' do
+      configure_retention(nil)
+
+      expect(described_class.retention_count).to eq(BackupRepository::DEFAULT_RETENTION_COUNT)
+    end
+
+    it 'clamps a value outside the offered range into it' do
+      configure_retention(1)
+      expect(described_class.retention_count).to eq(3)
+
+      configure_retention(1000)
+      expect(described_class.retention_count).to eq(30)
     end
   end
 
@@ -357,9 +391,16 @@ RSpec.describe BackupRepository do
   # the alternative (`with_config_yaml`) swaps data_path to a fresh tmpdir,
   # which would orphan the recorded backups under the old path.
   def switch_destination(destination, **fields)
+    write_config('backup' => { 'destination' => destination, **fields.transform_keys(&:to_s) })
+  end
+
+  def configure_retention(count)
+    write_config('backup_retention' => { 'keep' => count })
+  end
+
+  def write_config(sections)
     FileUtils.mkdir_p(File.join(data_path, 'helios'))
-    File.write(Configuration.path,
-               YAML.dump('backup' => { 'destination' => destination, **fields.transform_keys(&:to_s) }))
+    File.write(Configuration.path, YAML.dump(sections))
     Current.reset
   end
 end

@@ -133,6 +133,15 @@ RSpec.describe BackupRepository::S3 do
       expect(Backup.where(filename: filename)).to exist
     end
 
+    it 'raises BackupRepository::Error when the endpoint cannot be reached' do
+      create_row(filename)
+      s3_client.stub_responses(:delete_objects, Seahorse::Client::NetworkingError.new(SocketError.new('offline')))
+
+      expect { described_class.destroy!(filename) }
+        .to raise_error(BackupRepository::Error, /offline/)
+      expect(Backup.where(filename: filename)).to exist
+    end
+
     it 'raises NotFound when no row exists' do
       expect { described_class.destroy!(filename) }
         .to raise_error(BackupRepository::NotFound)

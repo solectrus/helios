@@ -1,6 +1,6 @@
 RSpec.describe BackupRow::Component, type: :component do
   subject(:rendered) do
-    render_inline(described_class.new(backup:, restore_in_progress:, actions_disabled_reason: nil))
+    render_inline(described_class.new(backup:, position: 3, restore_in_progress:, actions_disabled_reason: nil))
   end
 
   let(:backup) do
@@ -16,6 +16,10 @@ RSpec.describe BackupRow::Component, type: :component do
 
   it 'shows the backup timestamp' do
     expect(rendered).to have_text('11:00')
+  end
+
+  it 'shows the row number' do
+    expect(rendered).to have_css('.backup-row-datetime span', text: '3')
   end
 
   context 'when this backup is being restored' do

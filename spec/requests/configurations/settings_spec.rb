@@ -221,6 +221,47 @@ RSpec.describe 'Configurations::Settings', :with_admin_password do
       expect(config.backup_schedule.schedule_time).to eq('04:15')
     end
 
+    it 'persists the backup retention in its own section and returns to the backups page' do
+      post configuration_settings_path,
+           params: { setting: 'backup_retention', data: { keep: 20 }.to_json }
+
+      expect(response).to redirect_to(backups_path)
+      expect(Configuration.current.backup_retention.keep).to eq(20)
+    end
+
+    it 'removes the backups above a lowered retention right away' do
+      filenames = store_backups(5)
+
+      post configuration_settings_path,
+           params: { setting: 'backup_retention', data: { keep: 3 }.to_json }
+
+      expect(Dir.children(BackupRepository.directory)).to match_array(filenames.last(3))
+    end
+
+    it 'leaves the backups alone while a restore reads one of them' do
+      filenames = store_backups(5)
+      allow(RestoreRunner).to receive(:in_progress).and_return(
+        BackupRepository::InProgress.new(started_at: Time.current, filename: filenames.first),
+      )
+
+      post configuration_settings_path,
+           params: { setting: 'backup_retention', data: { keep: 3 }.to_json }
+
+      expect(Dir.children(BackupRepository.directory)).to match_array(filenames)
+      expect(Configuration.load_file(Configuration.path)['backup_retention']).to eq('keep' => 3)
+    end
+
+    it 'keeps the lowered retention when removing the surplus backups fails' do
+      allow(BackupRepository).to receive(:prune!).and_raise(BackupRepository::Error, 'mount offline')
+
+      post configuration_settings_path,
+           params: { setting: 'backup_retention', data: { keep: 3 }.to_json }
+
+      expect(response).to redirect_to(backups_path)
+      expect(flash[:alert]).to eq(I18n.t('configurations.errors.backup_prune_failed', message: 'mount offline'))
+      expect(Configuration.current.backup_retention.keep).to eq(3)
+    end
+
     it 'anchors a still-ahead time to run today' do
       # 09:00 in the app timezone; reschedule! reads Time.current in that zone
       travel_to Time.zone.local(2026, 5, 29, 9, 0, 0) do

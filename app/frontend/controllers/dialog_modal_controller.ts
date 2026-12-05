@@ -1,6 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 import { loadingSpinner } from '../utils/loading_spinner';
 import { attachFrameModalAutoOpen } from '../utils/frame_modal_auto_open';
+import { isConfirmDialogOpen } from '../utils/confirm_dialog';
 
 export default class extends Controller<HTMLDialogElement> {
   static targets = ['frame', 'confirm', 'box'];
@@ -118,6 +119,10 @@ export default class extends Controller<HTMLDialogElement> {
 
     // Only act when our dialog is open
     if (!this.element.open) return;
+
+    // A confirm opened from inside the form (see the survey controller)
+    // handles ESC itself, as a cancel.
+    if (isConfirmDialogOpen()) return;
 
     // Stop the browser from generating a cancel event
     event.preventDefault();

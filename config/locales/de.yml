@@ -238,6 +238,10 @@ de:
       configure_schedule: 'Automatische Sicherung'
       schedule_value_on: 'Täglich, %{time} Uhr'
       schedule_off: 'Aus'
+      configure_retention: 'Aufbewahrung'
+      retention_value:
+        one: '1 Sicherung'
+        other: '%{count} Sicherungen'
       destinations:
         local: 'Lokal auf diesem Host'
         external: 'Externer Mount (z. B. NAS)'
@@ -266,7 +270,7 @@ de:
         external: 'Auf externem Mount vorhandene Sicherungen'
         s3: 'Auf S3 vorhandene Sicherungen'
       existing_empty: 'Noch keine Sicherungen vorhanden.'
-      retention_hint: 'Es werden höchstens %{limit} Sicherungen aufbewahrt, manuelle und automatische zusammen. Beim Erstellen einer weiteren wird die älteste automatisch entfernt.'
+      retention_hint: 'Es werden höchstens %{count} Sicherungen aufbewahrt, manuelle und automatische zusammen. Beim Erstellen einer weiteren wird die älteste automatisch entfernt.'
       upload: 'Hochladen'
       upload_unavailable_remote: 'Nur bei Sicherungsziel „Lokal“ möglich. Dafür das Ziel vorübergehend umstellen.'
       download_existing: 'Herunterladen'
@@ -497,6 +501,9 @@ de:
       delete_confirm: 'Sensor wirklich deaktivieren?'
       delete_confirm_yes: 'Deaktivieren'
       discard_confirm: 'Ungespeicherte Änderungen verwerfen?'
+      retention_confirm_title: 'Ältere Sicherungen entfernen?'
+      retention_confirm: 'Nur die neuesten %{keep} von %{count} Sicherungen bleiben erhalten. Die übrigen werden endgültig entfernt.'
+      retention_confirm_button: 'Entfernen'
       discard_cancel: 'Weiter bearbeiten'
       discard_discard: 'Verwerfen'
       configure: 'Konfigurieren'
@@ -511,6 +518,7 @@ de:
         other: '%{count} Sensoren werden deaktiviert und die Einstellungen dieser Datenquelle werden gelöscht.'
       still_in_use: 'Abschalten nicht möglich, es wird noch über diese Datenquelle gelesen.'
     errors:
+      backup_prune_failed: 'Einstellung gespeichert, überzählige Sicherungen konnten aber nicht entfernt werden: %{message}'
       loopback_host: 'Die Adresse %{host} benennt nur diesen Rechner sich selbst gegenüber und kann hier nicht verwendet werden.'
       unknown_proxy_network: 'Das Netzwerk %{network} ist auf diesem Rechner nicht vorhanden. Es muss der Proxy anlegen, bevor die Dienste ihm beitreten können.'
     resets:

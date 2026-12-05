@@ -269,7 +269,7 @@ class BackupRepository
         )
       rescue Aws::S3::Errors::NoSuchKey
         raise unless ignore_missing
-      rescue Aws::S3::Errors::ServiceError => e
+      rescue Aws::S3::Errors::ServiceError, Seahorse::Client::NetworkingError => e
         raise BackupRepository::Error, "#{e.class}: #{e.message}"
       end
     end

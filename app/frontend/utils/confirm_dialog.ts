@@ -16,6 +16,10 @@ type ConfirmOptions = {
 const findDialog = () =>
   document.getElementById(DIALOG_ID) as HTMLDialogElement | null;
 
+export function isConfirmDialogOpen(): boolean {
+  return findDialog()?.open ?? false;
+}
+
 export function confirmDialog(
   message: string,
   { title, button, variant, submitter }: ConfirmOptions = {},

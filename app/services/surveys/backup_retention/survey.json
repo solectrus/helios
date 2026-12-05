@@ -1,0 +1,53 @@
+{
+  "locale": "de",
+  "title": {
+    "de": "Aufbewahrung",
+    "default": "Retention"
+  },
+  "description": {
+    "de": "Wie viele Sicherungen sollen aufbewahrt werden?",
+    "default": "How many backups should be kept?"
+  },
+  "pages": [
+    {
+      "name": "p_retention",
+      "elements": [
+        {
+          "type": "slider",
+          "name": "keep",
+          "title": {
+            "de": "Anzahl Sicherungen",
+            "default": "Number of backups"
+          },
+          "description": {
+            "de": "Manuelle und automatische Sicherungen zählen zusammen. Überzählige werden automatisch entfernt, die ältesten zuerst.",
+            "default": "Manual and automatic backups count together. Backups above this number are removed automatically, oldest first."
+          },
+          "isRequired": true,
+          "step": 1,
+          "tooltipVisibility": "always",
+          "customLabels": [
+            {
+              "value": 3
+            },
+            {
+              "value": 10
+            },
+            {
+              "value": 20
+            },
+            {
+              "value": 30
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "showQuestionNumbers": "off",
+  "completeText": {
+    "de": "Speichern",
+    "default": "Save"
+  },
+  "showCompletePage": false
+}

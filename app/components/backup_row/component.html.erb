@@ -1,5 +1,7 @@
 <div class="backup-row flex min-h-10 flex-wrap items-center gap-x-4 gap-y-1 sm:gap-y-2">
   <div class="backup-row-datetime flex items-baseline gap-2 sm:contents">
+    <span class="text-base-content/40 text-sm tabular-nums sm:w-6 sm:text-right"><%= position %></span>
+
     <time datetime="<%= backup.created_at.iso8601 %>" class="font-semibold tabular-nums sm:w-26">
       <%= l(backup.created_at, format: :backup_date) %>
     </time>

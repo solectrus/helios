@@ -21,7 +21,8 @@ class BackupRepository
   # surface it.
   class Error < StandardError; end
 
-  MAX_BACKUPS = 5
+  DEFAULT_RETENTION_COUNT = 5
+  RETENTION_RANGE = (3..30)
   ERROR_FILENAME = 'error.txt'.freeze
   CONFIG_ENTRY_PATH = 'helios/config.yaml'.freeze
 
@@ -91,6 +92,13 @@ class BackupRepository
     end
 
     def s3? = destination == 's3'
+
+    # How many backups prune! keeps. A missing value falls back to the
+    # default, one outside the range the form offers is clamped into it.
+    def retention_count
+      count = Configuration.current.backup_retention.keep.to_i
+      count.positive? ? count.clamp(RETENTION_RANGE) : DEFAULT_RETENTION_COUNT
+    end
 
     # True when the active destination is reached only through a short-lived
     # sidecar (external mount, S3) — never the locally mounted backups dir.

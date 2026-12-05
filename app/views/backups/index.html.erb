@@ -84,14 +84,13 @@
            edit_configuration_setting_path(setting: "backup_schedule", name: "backup_schedule") :
            new_configuration_setting_path(setting: "backup_schedule") %>
             <%#
-              Backup settings (destination + schedule) apply to manual *and* automatic
-              backups, so they live in their own bar above the create action — not nested
-              inside it.
+              Backup settings apply to manual *and* automatic backups, so they live in their
+              own bar above the create action — not nested inside it.
             %>
             <section
               class="
                 bg-base-100 border-base-content/10 divide-base-content/10 grid grid-cols-1 divide-y overflow-hidden
-                border-y shadow-sm sm:grid-cols-2 sm:divide-x sm:divide-y-0 md:rounded-2xl md:border
+                border-y shadow-sm md:rounded-2xl md:border lg:grid-cols-3 lg:divide-x lg:divide-y-0
               "
               aria-label="<%= t('.settings_title') %>"
             >
@@ -100,6 +99,13 @@
                   icon: backup_destination_icon(@backup_destination),
                   label: t('.destination_label'),
                   value: t(".destinations.#{@backup_destination}"),
+                ) %>
+
+              <%= render BackupSettingRow::Component.new(
+                  path: edit_configuration_setting_path(setting: "backup_retention", name: "backup_retention"),
+                  icon: "fa-layer-group",
+                  label: t('.configure_retention'),
+                  value: t('.retention_value', count: @backup_retention_count),
                 ) %>
 
               <%= render BackupSettingRow::Component.new(
@@ -197,7 +203,7 @@
                 </h2>
 
                 <%= render Hint::Component.new(
-                      text: tag.span(t('.retention_hint', limit: BackupRepository::MAX_BACKUPS),
+                      text: tag.span(t('.retention_hint', count: @backup_retention_count),
                                      class: "block max-w-xs p-1 text-left text-base wrap-break-word"),
                       wrapper_class: "dropdown-bottom",
                       trigger_class: "mt-1",
@@ -253,6 +259,9 @@
                   <li class="py-3 first:pt-0 last:pb-0">
                     <div class="backup-row flex min-h-10 flex-wrap items-center gap-x-4 gap-y-1 sm:gap-y-2">
                       <div class="backup-row-datetime flex items-baseline gap-2 sm:contents">
+                        <%# Keeps the date aligned with the numbered rows below. %>
+                        <span class="hidden sm:block sm:w-6" aria-hidden="true"></span>
+
                         <time
                           datetime="<%= @backup_in_progress.started_at.iso8601 %>"
                           class="font-semibold tabular-nums sm:w-26"
@@ -273,10 +282,11 @@
                   </li>
                 <% end %>
 
-                <% @backups.each do |backup| %>
+                <% @backups.each.with_index(1) do |backup, position| %>
                   <li class="py-3 first:pt-0 last:pb-0">
                     <%= render BackupRow::Component.new(
                 backup:,
+                position:,
                 restore_in_progress: @restore_in_progress&.filename == backup.filename ? @restore_in_progress : nil,
                 actions_disabled_reason: @actions_disabled_reason,
               ) %>

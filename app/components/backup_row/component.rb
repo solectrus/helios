@@ -7,17 +7,19 @@ module BackupRow
     # `actions_disabled_reason` is nil when actions are available, or a
     # short localized string explaining why they aren't (e.g. "A CSV import
     # is currently running."). When present, the dropdown trigger itself is
-    # disabled and the reason is shown as a hover tooltip.
-    def initialize(backup:, restore_in_progress:, actions_disabled_reason:)
+    # disabled and the reason is shown as a hover tooltip. `position` is the
+    # row number in the list, starting at 1 for the newest backup.
+    def initialize(backup:, position:, restore_in_progress:, actions_disabled_reason:)
       super()
       @backup = backup
+      @position = position
       @restore_in_progress = restore_in_progress
       @actions_disabled_reason = actions_disabled_reason
     end
 
     private
 
-    attr_reader :backup, :actions_disabled_reason
+    attr_reader :backup, :position, :actions_disabled_reason
 
     def restore_current?
       @restore_in_progress.present?

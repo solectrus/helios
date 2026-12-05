@@ -10,6 +10,7 @@ import {
   wireBrowserHostOffer,
   type BrowserHostOffer,
 } from '../utils/survey_browser_host';
+import { confirmDialog } from '../utils/confirm_dialog';
 
 // Connection-test labels shown before the server replies (the result message
 // itself comes back localized from the server). Kept here because they belong
@@ -28,6 +29,17 @@ const CONNECTION_STATUS_ICONS: Record<ConnectionStatusState, string> = {
   ok: 'fa-circle-check',
   warn: 'fa-triangle-exclamation',
   error: 'fa-circle-xmark',
+};
+
+// A save that removes data asks first: when the number in `field` drops
+// below `below`. `{value}` in the message stands for that number.
+type SubmitConfirm = {
+  field: string;
+  below: number;
+  message: string;
+  title: string;
+  button: string;
+  variant: string;
 };
 
 // Survey.JS styles are imported in application.css for correct cascade order
@@ -55,6 +67,7 @@ export default class extends Controller<HTMLElement> {
   declare writeCheckUrlValue: string;
 
   private survey: Model | null = null;
+  private submitConfirm: SubmitConfirm | undefined;
   private renderInto: SurveyRuntime['renderSurvey'] | null = null;
   private applyingPageChange = false;
   private lastProgress = -1;
@@ -140,6 +153,8 @@ export default class extends Controller<HTMLElement> {
     const browserHostOffer = surveyJson.offerBrowserHost as
       BrowserHostOffer | undefined;
     delete surveyJson.offerBrowserHost;
+    this.submitConfirm = surveyJson.confirmSubmit as SubmitConfirm | undefined;
+    delete surveyJson.confirmSubmit;
 
     this.survey = new Model(surveyJson);
     this.renderInto = renderSurvey;
@@ -225,9 +240,13 @@ export default class extends Controller<HTMLElement> {
       // Prevent SurveyJS completion. This avoids UI changes.
       options.allow = false;
 
-      // Submit form and close modal
-      this.submitForm(sender.data);
-      this.dispatch('formSubmitted');
+      // Submit form and close modal. A declined confirm keeps the form open.
+      void this.confirmSubmit(sender.data).then((confirmed) => {
+        if (!confirmed) return;
+
+        this.submitForm(sender.data);
+        this.dispatch('formSubmitted');
+      });
     });
 
     // Handle survey completion (only for non-form mode)
@@ -311,6 +330,17 @@ export default class extends Controller<HTMLElement> {
 
     // Dispatch custom event
     this.dispatch('complete', { detail: { data } });
+  }
+
+  // Asks through the same dialog as data-turbo-confirm.
+  private confirmSubmit(data: Record<string, unknown>): Promise<boolean> {
+    if (!this.submitConfirm) return Promise.resolve(true);
+
+    const { field, below, message, ...options } = this.submitConfirm;
+    const value = Number(data[field]);
+    if (!(value < below)) return Promise.resolve(true);
+
+    return confirmDialog(message.replace('{value}', String(value)), options);
   }
 
   private submitForm(data: Record<string, unknown>) {
