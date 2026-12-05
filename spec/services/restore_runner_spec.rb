@@ -161,6 +161,19 @@ RSpec.describe RestoreRunner do
       expect(Configuration.load_file(Configuration.path)['backup_retention']).to eq('keep' => 30)
     end
 
+    it 'keeps the backup schedule of the target, not the one from the archive' do
+      Configuration.current.update('backup_schedule', { 'schedule_enabled' => true, 'schedule_time' => '03:00' })
+      write_archive_with_backup_config(
+        "  destination: local\n",
+        extra_yaml: "backup_schedule:\n  schedule_enabled: false\n  schedule_time: '22:00'\n",
+      )
+
+      described_class.start(filename)
+
+      expect(Configuration.load_file(Configuration.path)['backup_schedule'])
+        .to eq('schedule_enabled' => true, 'schedule_time' => '03:00')
+    end
+
     it 'drops the archive retention when the target has none configured' do
       write_archive_with_backup_config("  destination: local\n", extra_yaml: "backup_retention:\n  keep: 3\n")
 

@@ -14,6 +14,8 @@ Keep every section, an empty one included.
 
 ## Improvements
 
+- **A restore keeps the backup settings of this host.** Destination, automatic backup and retention stay as set on this host. The values in the restored backup no longer replace them.
+
 ## Fixes
 
 - **Import keeps relative data folders like `./influxdb-data`.** A stack that stores its data in a folder next to `compose.yaml` keeps this folder after the import, also when its name differs from the default. The databases start with the existing data. (#774)

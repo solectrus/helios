@@ -202,13 +202,14 @@ class RestoreRunner < DetachedRunner
   # The backup destination is host infrastructure as well: an external path
   # names a mount of the source host that may not exist on the target. The
   # target's destination is known to work, the restore has just read the
-  # tar from it, so it wins over the archive's. The retention belongs to the
-  # same store: the archive's number would prune the newer backups with the
-  # next run.
+  # tar from it, so it wins over the archive's. Schedule and retention belong
+  # to the same store: the archive's number would prune the newer backups
+  # with the next run, and its schedule would turn the backups of this host
+  # on, off or to another time.
   def preserve_target_backup_settings!(restored)
     current = Configuration.load_file(Configuration.path)
 
-    %w[backup backup_retention].each do |section|
+    %w[backup backup_schedule backup_retention].each do |section|
       if current[section].present?
         restored[section] = current[section]
       else
