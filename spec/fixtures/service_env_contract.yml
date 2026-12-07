@@ -12,11 +12,12 @@
 # a collector that defaults an unknown variable (importing to the wrong
 # measurement), or one that reads a name HELIOS never writes.
 #
-# `reads`      — exact variable names the service consumes
-# `patterns`   — dynamically built names (glob), e.g. MAPPING_0_TOPIC
-# `requires`   — must always be emitted; the service fails or misbehaves without it
-# `tolerated`  — knowingly emitted but never read (with a reason); keeps the
-#                gap visible instead of silently widening the `reads` list
+# `reads`        — exact variable names the service consumes
+# `patterns`     — dynamically built names (glob), e.g. MAPPING_0_TOPIC
+# `requires`     — must always be emitted; the service fails or misbehaves without it
+# `requires_any` — groups of names, at least one of each group must be emitted
+# `tolerated`    — knowingly emitted but never read (with a reason); keeps the
+#                  gap visible instead of silently widening the `reads` list
 #
 # When a service gains or loses a variable upstream, update it here.
 
@@ -229,11 +230,12 @@ public-data-collector:
     - INFLUX_BUCKET
   requires:
     - COUNTRY # Env::Error without it
-    - ENABLE_FUEL # at least one source must be on
     - INFLUX_HOST
     - INFLUX_TOKEN
     - INFLUX_ORG
     - INFLUX_BUCKET
+  requires_any:
+    - [ENABLE_FUEL, ENABLE_GAS, ENABLE_PUBLIC_GRID] # at least one source must be on
 
 senec-charger:
   upstream: senec-charger/app/config.rb

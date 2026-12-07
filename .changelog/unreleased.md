@@ -11,6 +11,7 @@ Keep every section, an empty one included.
 ## New features
 
 - **Backup retention is adjustable.** "Retention" on the Backups page sets how many backups are kept, from 3 to 30. The default stays at 5. HELIOS removes the oldest backups above this number when the setting is saved and with each new backup. Before the save removes backups, HELIOS asks for confirmation. (#774)
+- **Development channel collects public power grid data.** If the dashboard runs on the Development channel, HELIOS adds the Public Data Collector with the grid data of Energy-Charts. These are the day-ahead price, the renewable share and, for Germany, the CO2 intensity. The day-ahead price is the price of the power exchange for each quarter hour. HELIOS does not start the new service. It must be started once on the Services page. The first start downloads the history and can take several minutes. Denmark, Italy and Sweden have more than one price zone, and Cyprus and Malta have none. HELIOS leaves the grid data off in these countries.
 
 ## Improvements
 

@@ -1067,6 +1067,12 @@ class Configuration # rubocop:disable Metrics/ClassLength
     mode == ConfigSchema::MODE_DASHBOARD_ONLY
   end
 
+  # The dashboard runs on the Development channel, which carries features
+  # before their release.
+  def dashboard_develop?
+    software_channel_for(:DASHBOARD, dashboard.image) == 'develop'
+  end
+
   # Reverse-proxy "external Traefik" mode: an external proxy routes to the
   # stack's published host ports, so HELIOS runs no Traefik of its own; an
   # optional bind_ip pins where the ports are published. The stored `mode` says

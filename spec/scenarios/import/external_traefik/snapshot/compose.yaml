@@ -246,7 +246,7 @@ services:
         max-file: '3'
 
   # +----------------------------------------------------------+
-  # |  Public Data Collector — Fetches public fuel prices      |
+  # |  Public Data Collector — Fetches public energy prices    |
   # +----------------------------------------------------------+
   #
   public-data-collector:
@@ -256,6 +256,7 @@ services:
     - COUNTRY
     - ENABLE_FUEL=true
     - ENABLE_GAS=true
+    - ENABLE_PUBLIC_GRID=true
     - INFLUX_BUCKET
     - INFLUX_HOST=influxdb
     - INFLUX_ORG

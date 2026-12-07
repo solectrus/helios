@@ -445,7 +445,7 @@ services:
         max-file: '3'
 
   # +----------------------------------------------------------+
-  # |  Public Data Collector — Fetches public fuel prices      |
+  # |  Public Data Collector — Fetches public energy prices    |
   # +----------------------------------------------------------+
   #
   public-data-collector:

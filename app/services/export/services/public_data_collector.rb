@@ -10,44 +10,59 @@ module Export
       end
 
       def self.comment
-        'Public Data Collector — Fetches public fuel prices'
+        'Public Data Collector — Fetches public energy prices'
       end
 
-      # The dashboard compares a car with a combustion car of the same
-      # mileage, which only an odometer gives, and the heat pump with an oil
-      # or a gas heating that makes the same heat, which only the sensor of
-      # the generated heat gives. The sources of the prices cover the European
-      # Union. The prices are in euros, and the dashboard shows them for that
-      # currency alone.
-      def self.enabled?(configuration)
-        return false if configuration.collectors_only?
+      # Countries of the European Union without a single bidding zone at
+      # Energy-Charts: DK, IT and SE have more than one, CY and MT have none.
+      # The collector cannot find the zone of the day-ahead price from COUNTRY
+      # there and stops at start.
+      NO_SINGLE_ZONE_COUNTRIES = %w[CY DK IT MT SE].freeze
+      private_constant :NO_SINGLE_ZONE_COUNTRIES
 
-        (configuration.mapped_car_roles.include?('car_odometer') || heating_comparison?(configuration)) &&
-          configuration.country.present? &&
-          configuration.currency == 'EUR'
-      end
-
-      # { switch => measurement } of each source that the collector reads.
-      # The fuel prices hold heating oil too.
-      SOURCES = { 'ENABLE_FUEL' => 'Fuel', 'ENABLE_GAS' => 'Gas' }.freeze
-      private_constant :SOURCES
+      # The sources of the prices cover the European Union.
+      def self.enabled?(configuration) = sources(configuration).any?
 
       # The measurements the collector writes into, none while it does not
       # run. Their names are fixed.
       def self.measurements(configuration) = sources(configuration).values
 
+      # { switch => measurement } of each source that the collector reads.
       def self.sources(configuration)
-        return {} unless enabled?(configuration)
+        return {} if configuration.collectors_only? || configuration.country.blank?
 
-        heating_comparison?(configuration) ? SOURCES : SOURCES.slice('ENABLE_FUEL')
+        {
+          'ENABLE_FUEL' => ('Fuel' if fuel?(configuration)),
+          'ENABLE_GAS' => ('Gas' if heating_comparison?(configuration)),
+          'ENABLE_PUBLIC_GRID' => ('PublicGrid' if public_grid?(configuration)),
+        }.compact
       end
 
-      # The dashboard reads the fuel of the heating from its own settings, so
-      # the collector fetches heating oil and natural gas both.
+      # The dashboard compares a car with a combustion car of the same
+      # mileage, which only an odometer gives. The fuel prices hold heating
+      # oil too, for the heating comparison.
+      def self.fuel?(configuration)
+        heating_comparison?(configuration) ||
+          (configuration.currency == 'EUR' && configuration.mapped_car_roles.include?('car_odometer'))
+      end
+      private_class_method :fuel?
+
+      # The dashboard compares the heat pump with an oil or a gas heating that
+      # makes the same heat, which only the sensor of the generated heat
+      # gives. It reads the fuel of the heating from its own settings, so the
+      # collector fetches heating oil and natural gas both. The prices are in
+      # euros, and the dashboard shows them for that currency alone.
       def self.heating_comparison?(configuration)
-        configuration.effective_sensor_mappings.key?('heatpump_heating_power')
+        configuration.currency == 'EUR' && configuration.effective_sensor_mappings.key?('heatpump_heating_power')
       end
       private_class_method :heating_comparison?
+
+      # Only the dashboard of the Development channel reads the electricity
+      # values.
+      def self.public_grid?(configuration)
+        configuration.dashboard_develop? && NO_SINGLE_ZONE_COUNTRIES.exclude?(configuration.country)
+      end
+      private_class_method :public_grid?
 
       def to_h
         {

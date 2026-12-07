@@ -1,14 +1,17 @@
 RSpec.describe Export::Services::PublicDataCollector do
   def config_with(system: { 'country' => 'DE' }, mode: 'full',
-                  sensors: { 'car_odometer' => { 'source' => 'mqtt' } }, image: nil)
+                  sensors: { 'car_odometer' => { 'source' => 'mqtt' } }, image: nil, dashboard_image: nil)
     Configuration.from_data(
       'deployment' => { 'mode' => mode },
       'system' => system,
       'influxdb' => { 'org' => 'solectrus', 'bucket' => 'solectrus' },
       'sensors' => sensors,
+      'dashboard' => { 'image' => dashboard_image }.compact,
       'public_data_collector' => { 'image' => image }.compact,
     )
   end
+
+  def develop_config(**) = config_with(sensors: {}, dashboard_image: 'ghcr.io/solectrus/solectrus:develop', **)
 
   describe '.enabled?' do
     it 'is enabled for a car' do
@@ -66,6 +69,27 @@ RSpec.describe Export::Services::PublicDataCollector do
     it 'stays enabled in dashboard_only mode' do
       expect(described_class.enabled?(config_with(mode: 'dashboard_only'))).to be(true)
     end
+
+    context 'with the dashboard on the develop channel' do
+      it 'is enabled without a car or a heat pump, for the dynamic tariffs' do
+        expect(described_class.enabled?(develop_config)).to be(true)
+      end
+
+      # Energy-Charts quotes the price in the currency of the bidding zone.
+      it 'is enabled for another currency' do
+        expect(described_class.enabled?(develop_config(system: { 'country' => 'PL', 'currency' => 'PLN' }))).to be(true)
+      end
+
+      # The collector stops at start without BIDDING_ZONE there.
+      it 'is disabled for a country with more than one bidding zone' do
+        expect(described_class.enabled?(develop_config(system: { 'country' => 'SE' }))).to be(false)
+      end
+
+      # Energy-Charts has no bidding zone for these islands.
+      it 'is disabled for a country without a bidding zone' do
+        expect(described_class.enabled?(develop_config(system: { 'country' => 'MT' }))).to be(false)
+      end
+    end
   end
 
   describe '#to_h' do
@@ -85,6 +109,18 @@ RSpec.describe Export::Services::PublicDataCollector do
       config = config_with(sensors: { 'heatpump_heating_power' => { 'source' => 'mqtt' } })
 
       expect(described_class.new(config).to_h[:environment]).to include('ENABLE_FUEL=true', 'ENABLE_GAS=true')
+    end
+
+    it 'switches on the electricity values for the dashboard on the develop channel' do
+      config = develop_config(sensors: { 'heatpump_heating_power' => { 'source' => 'mqtt' } })
+
+      expect(described_class.new(config).to_h[:environment])
+        .to include('ENABLE_FUEL=true', 'ENABLE_GAS=true', 'ENABLE_PUBLIC_GRID=true')
+      expect(described_class.measurements(config)).to eq(%w[Fuel Gas PublicGrid])
+    end
+
+    it 'leaves the electricity values off for the dashboard on the stable channel' do
+      expect(described_class.new(config_with).to_h[:environment]).not_to include('ENABLE_PUBLIC_GRID=true')
     end
 
     it 'defaults to the stable image' do

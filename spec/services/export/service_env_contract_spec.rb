@@ -84,8 +84,11 @@ RSpec.describe 'Service env contract' do
     scenarios.each do |compose_path|
       it "holds for #{scenario_name(compose_path)}" do
         missing = managed_services(compose_path).flat_map do |name, config|
+          emitted = emitted_vars(config)
           required = Array(contract.fetch(name)['requires'])
-          (required - emitted_vars(config)).map { |var| "#{name}: #{var}" }
+          groups = Array(contract.fetch(name)['requires_any']).reject { it.intersect?(emitted) }
+          (required - emitted).map { |var| "#{name}: #{var}" } +
+            groups.map { |group| "#{name}: one of #{group.join(', ')}" }
         end
 
         expect(missing).to be_empty,
