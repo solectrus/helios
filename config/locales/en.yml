@@ -98,6 +98,11 @@ en:
         senec: 'SENEC (mein-senec.de)'
         sungrow: 'Sungrow (iSolarCloud)'
         solaredge: 'SolarEdge (Monitoring)'
+      advanced: 'Advanced options'
+      channel: 'CSV importer'
+      channels:
+        latest: 'Stable (recommended)'
+        develop: 'Development (pre-release)'
       submit: 'Start import'
       submitting: 'Uploading…'
       unavailable: 'Import currently unavailable: %{reason}'

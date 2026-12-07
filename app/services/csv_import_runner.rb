@@ -26,7 +26,10 @@ require 'timeout'
 # outcome: the success file is only written if both succeed.
 class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
   CONTAINER_NAME = 'helios-csv-import-runner'.freeze
-  IMAGE = 'ghcr.io/solectrus/csv-importer:latest'.freeze
+  REPOSITORY = 'ghcr.io/solectrus/csv-importer'.freeze
+  # Image tags the import form offers. The first one is the default.
+  CHANNELS = %w[latest develop].freeze
+  IMAGE = "#{REPOSITORY}:#{CHANNELS.first}".freeze
   INFLUXDB_SERVICE = 'influxdb'.freeze
   REDIS_SERVICE = 'redis'.freeze
   IMPORT_MOUNT = '/data'.freeze
@@ -65,6 +68,10 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
     # completion thread (flushing + truncating phases) is still running.
     # Keeps the user on the progress page across all phases.
     def in_progress? = preparing? || running? || completing?
+
+    # Overrides DetachedRunner's plain `delegate :start, to: :new` so the
+    # import form can pick the image channel for this one run.
+    def start(channel: nil) = new(channel:).start
 
     # Request-scoped memo of the same answer, for the read paths that ask
     # more than once per render: /backups reads it for the action gate and
@@ -161,6 +168,11 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
 
       spawn_completion_thread!(raw)
     end
+  end
+
+  def initialize(channel: nil)
+    super()
+    @channel = CHANNELS.include?(channel) ? channel : CHANNELS.first
   end
 
   def start
@@ -300,6 +312,8 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
     Orchestration::Container.find(Orchestration::SummariesReset::SERVICE)&.running? == true
   end
 
+  def image = "#{REPOSITORY}:#{@channel}"
+
   def influxdb_container
     @influxdb_container ||= Orchestration::Container.find(INFLUXDB_SERVICE)
   end
@@ -311,7 +325,7 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
       *network_args,
       '--mount', "type=bind,source=#{CsvImportUploader.host_extract_directory},target=#{IMPORT_MOUNT},readonly",
       *env_args,
-      IMAGE
+      image
     ]
   end
 

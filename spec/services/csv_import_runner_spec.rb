@@ -90,6 +90,24 @@ RSpec.describe CsvImportRunner do
       end
     end
 
+    it 'pulls and runs the image of the chosen channel' do
+      described_class.start(channel: 'develop')
+
+      pull = open3_calls.find { |args| args[0..1] == %w[docker pull] }
+      run = open3_calls.find { |args| args[0..1] == %w[docker run] }
+      aggregate_failures do
+        expect(pull).to include('ghcr.io/solectrus/csv-importer:develop')
+        expect(run).to include('ghcr.io/solectrus/csv-importer:develop')
+      end
+    end
+
+    it 'falls back to the default image for an unknown channel' do
+      described_class.start(channel: 'evil;rm')
+
+      run = open3_calls.find { |args| args[0..1] == %w[docker run] }
+      expect(run).to include(described_class::IMAGE)
+    end
+
     it 'passes through configured INFLUX_SENSOR_* mappings' do
       File.write(File.join(data_path, '.env'),
                  "INFLUX_ORG=acme\nINFLUX_BUCKET=s\nINFLUX_TOKEN_WRITE=w\n" \

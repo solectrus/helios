@@ -11,7 +11,8 @@ require 'open3'
 # Docker (`docker inspect`); no marker files are needed for "in progress".
 #
 # Subclasses must define the constants CONTAINER_NAME, IMAGE, I18N_SCOPE and
-# UPDATE_PAUSE_REASON and the instance method `docker_run_command`.
+# UPDATE_PAUSE_REASON and the instance method `docker_run_command`. IMAGE is
+# the default of `#image`; a subclass overrides `#image` to pick it per run.
 class DetachedRunner
   include Loggable
   extend Loggable
@@ -187,13 +188,11 @@ class DetachedRunner
     Orchestration::UpdatePause.pause!(self.class::UPDATE_PAUSE_REASON)
   end
 
-  # Always pull — every runner points at a floating tag (csv-importer on
-  # `:latest`, backup/restore on `docker:29-cli`), so a locally-cached image
-  # may be stale. `docker pull` is cheap when the digest already matches
-  # (manifest check only), and the cost is irrelevant compared to the
-  # user-initiated container run that follows.
+  # Always pull — every runner points at a floating tag (see each runner's
+  # `#image`), so a locally-cached image may be stale. `docker pull` is cheap
+  # when the digest already matches (manifest check only), and the cost is
+  # irrelevant compared to the user-initiated container run that follows.
   def pull_image_if_needed!
-    image = self.class::IMAGE
     ok, output = Orchestration::DockerCli.pull_image(image)
     return if ok
 
@@ -217,7 +216,7 @@ class DetachedRunner
   # detect_completion! to fire prematurely and paint the card green.
   def run_container! # rubocop:disable Metrics/AbcSize
     ensure_bind_mount_sources!
-    logger.info("docker run -d (image=#{self.class::IMAGE})")
+    logger.info("docker run -d (image=#{image})")
     output, status = Open3.capture2e(*docker_run_command)
     logger.info("docker run success=#{status.success?} output=#{output.strip.inspect}")
     if status.success?
@@ -229,6 +228,8 @@ class DetachedRunner
 
     raise Error, error(:start_failed, output: output.strip)
   end
+
+  def image = self.class::IMAGE
 
   # Localized error string from the subclass's i18n namespace
   # (backups.runner.errors.* or backups.restorer.errors.*).

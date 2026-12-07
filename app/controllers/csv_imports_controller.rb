@@ -40,7 +40,7 @@ class CsvImportsController < ApplicationController
   # to 1 GB until the next upload or destroy. Skip the cleanup if another
   # CSV import just claimed the lock — they now own the shared paths.
   def start_runner_or_cleanup!
-    CsvImportRunner.start
+    CsvImportRunner.start(channel: params[:channel])
   rescue CsvImportRunner::Error
     CsvImportUploader.cleanup! unless CsvImportRunner.in_progress?
     raise

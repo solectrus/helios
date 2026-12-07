@@ -26,11 +26,38 @@
               method: :post,
               multipart: true,
               data: { turbo: false } do |f| %>
-      <div class="space-y-4">
+      <div class="space-y-6">
         <%= f.file_field :file,
                      accept: ".zip,.csv",
                      required: true,
                      class: "file-input file-input-bordered w-full" %>
+
+        <details class="group">
+          <summary
+            class="
+              text-base-content/70 hover:text-base-content inline-flex cursor-pointer list-none items-center gap-2
+              text-sm transition-colors
+            "
+          >
+            <i class="fa-solid fa-chevron-right text-xs transition-transform duration-200 group-open:rotate-90"></i>
+
+            <%= t('.advanced') %>
+          </summary>
+
+          <fieldset class="mt-4">
+            <legend class="mb-2 text-base font-medium"><%= t('.channel') %></legend>
+
+            <div class="tabs tabs-box tabs-sm bg-base-300 w-fit">
+              <% CsvImportRunner::CHANNELS.each do |channel| %>
+                <%= f.radio_button :channel,
+                               channel,
+                               checked: channel == CsvImportRunner::CHANNELS.first,
+                               class: "tab",
+                               aria: { label: t(".channels.#{channel}") } %>
+              <% end %>
+            </div>
+          </fieldset>
+        </details>
 
         <button
           type="submit"

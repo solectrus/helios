@@ -96,8 +96,17 @@ RSpec.describe 'CsvImports', :with_admin_password do
       aggregate_failures do
         expect(response).to redirect_to(csv_imports_path)
         expect(CsvImportUploader).to have_received(:start)
-        expect(CsvImportRunner).to have_received(:start)
+        expect(CsvImportRunner).to have_received(:start).with(channel: nil)
       end
+    end
+
+    it 'passes the chosen channel to the runner' do
+      allow(CsvImportUploader).to receive(:start)
+      allow(CsvImportRunner).to receive(:start)
+
+      post csv_imports_path, params: { file: upload, channel: 'develop' }
+
+      expect(CsvImportRunner).to have_received(:start).with(channel: 'develop')
     end
 
     it 'renders the error inline when the runner precheck refuses (e.g. concurrent backup)' do

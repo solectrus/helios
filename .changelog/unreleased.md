@@ -15,6 +15,7 @@ Keep every section, an empty one included.
 
 ## Improvements
 
+- **CSV import can use the development version.** Under "Advanced options" on the import page, a switch selects the Stable or the Development version of the CSV importer for this one import. Development is only necessary if a format or a fix is not in the Stable version yet.
 - **A restore keeps the backup settings of this host.** Destination, automatic backup and retention stay as set on this host. The values in the restored backup no longer replace them.
 
 ## Fixes
