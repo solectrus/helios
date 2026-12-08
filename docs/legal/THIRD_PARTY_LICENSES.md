@@ -14,7 +14,7 @@ Regenerate with `bin/rake licenses:generate`.
 
 ## Base Image
 
-The official HELIOS Docker image runs on Alpine Linux 3.24.4 and
+The official HELIOS Docker image runs on Alpine Linux 3.25.0 and
 contains the Ruby interpreter and the Docker CLI. The table below lists the
 packages in that image, read from its Alpine package database. Alpine ships
 no license text inside the image. The license text and the source code of
@@ -55,7 +55,7 @@ on request at info@solectrus.de.
 | `musl-utils`             | MIT AND BSD-2-Clause AND GPL-2.0-or-later |
 | `ncurses-terminfo-base`  | X11                                       |
 | `postgresql-common`      | MIT                                       |
-| `postgresql18-client`    | PostgreSQL                                |
+| `postgresql19-client`    | PostgreSQL                                |
 | `readline`               | GPL-3.0-or-later                          |
 | `ruby`                   | Ruby, BSD-2-Clause                        |
 | `scanelf`                | GPL-2.0-only                              |
