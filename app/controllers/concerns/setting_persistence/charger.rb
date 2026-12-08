@@ -14,21 +14,33 @@ module SettingPersistence
       enabled = data.delete('enabled') == true
       charging = data.delete('charging') == true
 
-      data = {} unless enabled
-
-      # Whether this survey run actually put the charging question on screen:
-      # where the charger's dependencies don't hold, Surveys::Tibber::Survey
-      # drops the charging pages server-side, so this save must not speak for
-      # the charger in either direction (see #blank_senec_charger! /
-      # #ignore_senec_charger!).
-      if @configuration.senec_charger_configurable?
-        blank_senec_charger!(data) unless enabled && charging
-      else
-        ignore_senec_charger!(data)
-      end
+      data = retained_tibber_fields unless enabled
+      apply_senec_charger!(data, charging: enabled && charging)
       preserve_software_owned_image!(data) if enabled
 
       @configuration.update('tibber', data)
+    end
+
+    # Whether this survey run actually put the charging question on screen:
+    # where the charger's dependencies don't hold, Surveys::Tibber::Survey
+    # drops the charging pages server-side, so this save must not speak for
+    # the charger in either direction (see #blank_senec_charger! /
+    # #ignore_senec_charger!).
+    def apply_senec_charger!(data, charging:)
+      if @configuration.senec_charger_configurable?
+        blank_senec_charger!(data) unless charging
+      else
+        ignore_senec_charger!(data)
+      end
+    end
+
+    # Switching Tibber off stops the collector, while its prices stay in
+    # InfluxDB. A price sensor that reads them stays as well, so the section
+    # keeps the measurement the sensor reads from.
+    def retained_tibber_fields
+      return {} if @configuration.sensors_with_source('tibber').empty?
+
+      { 'measurement' => @configuration.tibber.measurement }.compact
     end
 
     # Charging was offered and turned off (or the prices went with it): clear

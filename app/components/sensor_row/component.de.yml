@@ -6,3 +6,4 @@ de:
     car_connected: 'Eingesteckt'
     car_latitude: 'Breitengrad'
     car_longitude: 'Längengrad'
+  price_delete_confirm: 'Preissensor wirklich deaktivieren? Preiseinträge im Dashboard, die ihn nennen, werden für ihre Tage dann nicht mehr berechnet.'

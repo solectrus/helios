@@ -6,3 +6,4 @@ en:
     car_connected: 'Plugged in'
     car_latitude: 'Latitude'
     car_longitude: 'Longitude'
+  price_delete_confirm: 'Really deactivate this price sensor? Price entries in the dashboard that name it are then no longer calculated for their days.'

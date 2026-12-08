@@ -70,7 +70,7 @@
           <i class="fa-solid fa-pen-to-square"></i>
         <% end %>
 
-        <%= button_to destroy_path, method: :delete, class: "btn btn-ghost btn-sm btn-square hover:text-error", data: { turbo_confirm: t('configurations.settings.delete_confirm'), turbo_frame: "_top" } do %>
+        <%= button_to destroy_path, method: :delete, class: "btn btn-ghost btn-sm btn-square hover:text-error", data: { turbo_confirm: delete_confirm, turbo_frame: "_top" } do %>
           <i class="fa-solid fa-trash-can"></i>
         <% end %>
       </div>

@@ -415,6 +415,31 @@ RSpec.describe Surveys::Sensor::Survey do
         expect(offered_sources(survey)).to eq(%w[tibber external])
       end
 
+      it 'keeps Tibber for a sensor that reads through it after the contract, as historical data only' do
+        with_config_yaml(
+          'tibber' => { 'measurement' => 'Prices' },
+          'sensors' => { 'electricity_price_1' => { 'source' => 'tibber' } },
+        )
+
+        tibber = find_survey_element(survey, 'source')['choices'].find { it['value'] == 'tibber' }
+
+        expect(tibber['text']).to include(
+          'default' => a_string_starting_with('Tibber, historical data only'),
+          'de' => a_string_starting_with('Tibber, nur historische Daten'),
+        )
+      end
+
+      it 'offers the historical Tibber prices to a new sensor while the section remembers them' do
+        with_config_yaml('tibber' => { 'measurement' => 'Prices' })
+
+        tibber = find_survey_element(survey, 'source')['choices'].find { it['value'] == 'tibber' }
+
+        aggregate_failures do
+          expect(offered_sources(survey)).to eq(%w[tibber external])
+          expect(tibber['text']['de']).to start_with('Tibber, nur historische Daten')
+        end
+      end
+
       it 'leaves out the Tibber collector without a token and says where to switch it on' do
         expect(offered_sources(survey)).to eq(%w[external])
         expect(source_description(survey)).to include(

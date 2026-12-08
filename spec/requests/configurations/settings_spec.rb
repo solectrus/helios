@@ -1106,6 +1106,49 @@ RSpec.describe 'Configurations::Settings', :with_admin_password do
       expect(config.senec_charger_enabled?).to be(false)
     end
 
+    # The prices stay in InfluxDB after the contract, and the price entries
+    # of the dashboard keep reading them.
+    describe 'the price sensor of Tibber' do
+      def switch(enabled, **fields)
+        post configuration_settings_path,
+             params: { setting: 'tibber', data: { enabled:, **fields }.to_json }
+        Configuration.current
+      end
+
+      it 'stays when Tibber is switched off, still reading where the collector wrote' do
+        with_config_yaml(
+          'tibber' => { 'token' => 'abc', 'measurement' => 'Tibber' },
+          'sensors' => { 'electricity_price_1' => { 'source' => 'tibber' } },
+        )
+
+        config = switch(false)
+
+        aggregate_failures do
+          expect(config.tibber_enabled?).to be(false)
+          expect(config.effective_sensor_mappings).to eq('electricity_price_1' => 'Tibber:amount')
+          expect(Export::Services::TibberCollector.enabled?(config)).to be(false)
+        end
+      end
+
+      it 'can be set up again after its removal, reading the prices fetched so far' do
+        with_config_yaml(
+          'tibber' => { 'measurement' => 'Tibber' },
+          'sensors' => { 'house_power' => { 'source' => 'external', 'measurement' => 'm', 'field' => 'f' } },
+        )
+
+        post configuration_settings_path,
+             params: { setting: 'sensor', name: 'electricity_price_1', data: { source: 'tibber' }.to_json }
+
+        expect(Configuration.current.effective_sensor_mappings['electricity_price_1']).to eq('Tibber:amount')
+      end
+
+      it 'leaves no section behind without a price sensor' do
+        with_config_yaml('tibber' => { 'token' => 'abc', 'measurement' => 'Prices' })
+
+        expect(switch(false).configured?('tibber')).to be(false)
+      end
+    end
+
     it 'derives both flags from the two sections when editing' do
       with_charging_preconditions
       post_survey

@@ -31,6 +31,11 @@ module Surveys
           en: "Tibber Collector\n\nRuns as its own service and fetches the prices of the Tibber contract.",
           de: "Tibber-Collector\n\nLäuft als eigener Dienst und holt die Preise des Tibber-Vertrags.",
         ),
+        'tibber_history' => Base.localized(
+          en: "Tibber, historical data only\n\nNo longer filled. The sensor reads the prices fetched so far.",
+          de: "Tibber, nur historische Daten\n\nWird nicht mehr befüllt. " \
+              'Der Sensor liest die bisher abgerufenen Preise.',
+        ),
         'external' => Base.localized(
           en: "External\n\nAnother software, such as Home Assistant or ioBroker, " \
               'writes the measurement into InfluxDB externally.',
@@ -52,7 +57,7 @@ module Surveys
         element = Base.find_element(survey, 'source')
         return unless element
 
-        element['choices'] = offered.map { |source| { 'value' => source, 'text' => TEXTS[source] || source } }
+        element['choices'] = offered.map { |source| { 'value' => source, 'text' => text(source) } }
         element['description'] = hint(sources - offered)
       end
 
@@ -60,13 +65,30 @@ module Surveys
 
       attr_reader :sensor_name
 
+      # A price sensor keeps reading through Tibber after the contract, while
+      # the collector no longer runs. The Tibber Collector is on offer only
+      # while it runs.
+      def text(source)
+        return TEXTS['tibber_history'] if source == 'tibber' && !configuration.tibber_enabled?
+
+        TEXTS[source] || source
+      end
+
       # The source a sensor already reads through stays on the list whatever
       # its state, or opening the survey would silently drop it.
       def offer?(source)
         return true if source == current_source
+        return true if source == 'tibber' && tibber_history?
         return false if source == 'forecast' && forecast_value_missing?
 
         configuration.source_available?(source)
+      end
+
+      # Tibber is off, but its section still names the measurement a price
+      # sensor read when it was switched off. The prices fetched so far are
+      # there.
+      def tibber_history?
+        !configuration.tibber_enabled? && configuration.tibber.measurement.present?
       end
 
       # The forecast collector is set up, but its provider does not write

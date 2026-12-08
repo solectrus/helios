@@ -154,6 +154,28 @@ RSpec.describe Export::Builder do
     end
   end
 
+  # The collector ran during a contract that has ended. Its prices stay in
+  # InfluxDB, and the dashboard keeps reading them through the sensor.
+  describe 'a price sensor of Tibber after the contract' do
+    before do
+      configuration.update('dashboard', { 'image' => 'ghcr.io/solectrus/solectrus:develop' })
+      configuration.update('tibber', { 'measurement' => 'Tibber' })
+      configuration.update_sensor('electricity_price_1', { 'source' => 'tibber' })
+      described_class.new(configuration).write!
+    end
+
+    it 'hands the sensor to the dashboard' do
+      dashboard = Compose.load.services.find('dashboard')
+
+      expect(dashboard.environment).to include('INFLUX_SENSOR_ELECTRICITY_PRICE_1')
+      expect(Env.load['INFLUX_SENSOR_ELECTRICITY_PRICE_1']).to eq('Tibber:amount')
+    end
+
+    it 'runs no collector any more' do
+      expect(Compose.load.services.names).not_to include('tibber-collector')
+    end
+  end
+
   describe 'compose file generation' do
     before { described_class.new(configuration).write! }
 

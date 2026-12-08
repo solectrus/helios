@@ -157,6 +157,14 @@ module SensorRow
       helpers.new_configuration_setting_path(setting: 'sensor', name: sensor_name)
     end
 
+    # The dashboard keeps the money of its price entries by the prices of the
+    # sensor they name, so a price entry without its sensor loses it.
+    def delete_confirm
+      return t('.price_delete_confirm') if SensorRegistry.price?(sensor_name)
+
+      t('configurations.settings.delete_confirm')
+    end
+
     def destroy_path
       helpers.configuration_setting_path(setting: 'sensor', name: sensor_name)
     end

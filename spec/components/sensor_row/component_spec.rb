@@ -60,6 +60,10 @@ RSpec.describe SensorRow::Component, type: :component do
     it 'marks Tibber as its source' do
       expect(rendered).to have_css('.badge', text: 'Tibber')
     end
+
+    it 'warns before it goes that the price entries of the dashboard lose their money' do
+      expect(rendered).to have_css("[data-turbo-confirm*='Price entries in the dashboard']")
+    end
   end
 
   context 'with a boolean reading' do
