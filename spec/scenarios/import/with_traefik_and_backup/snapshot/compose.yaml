@@ -194,6 +194,7 @@ services:
     - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
     - "--certificatesresolvers.letsencrypt.acme.email=webmaster@solar.example.com"
     - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+    - "--global.checknewversion=false"
     volumes:
     - "/var/run/docker.sock:/var/run/docker.sock:ro"
     - "${TRAEFIK_VOLUME_PATH}:/letsencrypt"

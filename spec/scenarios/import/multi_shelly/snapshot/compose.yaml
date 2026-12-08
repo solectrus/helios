@@ -376,6 +376,7 @@ services:
     - "--certificatesresolvers.myresolver.acme.email=${LETSENCRYPT_EMAIL}"
     - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
     - "--log.level=INFO"
+    - "--global.checknewversion=false"
     - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
     - "--entrypoints.helios.address=:3999"
     environment:

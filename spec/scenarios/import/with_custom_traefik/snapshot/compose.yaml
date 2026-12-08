@@ -201,6 +201,7 @@ services:
     - "--certificatesresolvers.myresolver.acme.email=postmaster@example.com"
     - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
     - "--log.level=INFO"
+    - "--global.checknewversion=false"
     - "--entrypoints.helios.address=:3999"
     environment:
     - TZ

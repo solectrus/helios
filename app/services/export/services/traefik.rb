@@ -1,14 +1,27 @@
 module Export
   module Services
-    class Traefik < Base
+    class Traefik < Base # rubocop:disable Metrics/ClassLength
       # ACME resolver name HELIOS uses for its own managed Traefik. Imported
       # custom Traefik configs may name it differently (see .certresolver).
       DEFAULT_CERTRESOLVER = 'letsencrypt'.freeze
 
-      # First Traefik version that knows `aliasHeadersStrategy`. Older versions
-      # abort the start with "field not found", so the flag must never reach
-      # them (see alias_headers_supported?).
-      ALIAS_HEADERS_MIN_VERSION = Gem::Version.new('3.7')
+      # Options HELIOS sets on every entrypoint, with their value and the first
+      # Traefik version that knows them. An older Traefik aborts the start with
+      # "field not found", so an option must never reach it.
+      #
+      # aliasHeadersStrategy: header names that differ only in their separators
+      # (`X_Forwarded_For` vs `X-Forwarded-For`) stay distinct for Traefik, but
+      # Rack folds both onto `HTTP_X_FORWARDED_FOR`. Traefik forwards such
+      # aliases by default and warns about it at startup.
+      #
+      # encodedCharacters: an encoded null is never legitimate in a request
+      # path. Traefik lets every encoded character through by default and warns
+      # about it at startup until an entrypoint denies at least one. The others
+      # stay allowed: this Traefik can also route services HELIOS does not know.
+      ENTRYPOINT_OPTIONS = [
+        ['aliasHeadersStrategy', 'delete', Gem::Version.new('3.7')],
+        ['encodedCharacters.allowEncodedNullCharacter', 'false', Gem::Version.new('3.6.4')],
+      ].freeze
 
       # Entrypoints HELIOS keeps for services of its own. It writes the routers
       # for them, so it writes the entrypoints they name and the ports those
@@ -122,18 +135,23 @@ module Export
       # rewrites.
       def effective_traefik_command
         command = override_or(:command, traefik_command)
-        command = with_log_level(command)
+        # Traefik's own default log level is ERROR, which leaves the log empty.
+        command = with_default(command, 'log.level', 'INFO')
+        # The version check reports usage data to Traefik Labs once a day. It
+        # has nothing to offer here, because HELIOS pins the Traefik image.
+        command = with_default(command, 'global.checknewversion', 'false')
         command = with_https_redirection(command)
         command = with_owned_entrypoints(command)
-        with_alias_headers_strategy(command)
+        with_entrypoint_options(command)
       end
 
-      # Traefik's own default log level is ERROR, which leaves the log empty.
-      # INFO only when no level is declared — an explicit imported level wins.
-      def with_log_level(command)
-        return command if command.any? { |arg| arg.to_s.start_with?('--log.level') }
+      # Appends `--key=value` unless the command sets the key already: an
+      # explicit imported value wins. Traefik reads its flag names
+      # case-insensitively, so do the same.
+      def with_default(command, key, value)
+        return command if command.any? { |arg| arg.to_s.match?(/\A--#{Regexp.escape(key)}(?:=|\z)/i) }
 
-        command + ['--log.level=INFO']
+        command + ["--#{key}=#{value}"]
       end
 
       # Port 80 answers with a redirect to HTTPS. HELIOS writes this on the
@@ -187,30 +205,21 @@ module Export
         end
       end
 
-      # Header names that differ only in their separators (`X_Forwarded_For` vs
-      # `X-Forwarded-For`) stay distinct for Traefik, but Rack derives its env
-      # keys from them and folds both onto `HTTP_X_FORWARDED_FOR`. Traefik
-      # forwards such aliases unchanged by default and warns about it for every
-      # entrypoint at startup, so drop them at the edge.
+      # Sets each of ENTRYPOINT_OPTIONS on every entrypoint. A value the
+      # command already sets for one of them stays, whatever it is.
       #
-      # A Traefik too old for the flag refuses to start when it sees it, so on
-      # those versions HELIOS strips it back out too — a re-imported command can
-      # carry it in from a later version the user has since downgraded from.
-      def with_alias_headers_strategy(command)
-        return command.reject { |arg| alias_headers_strategy?(arg) } unless alias_headers_supported?
+      # On a Traefik too old for an option, HELIOS strips it back out. A
+      # re-imported command can carry it in from a later version the user has
+      # since downgraded from.
+      def with_entrypoint_options(command)
+        ENTRYPOINT_OPTIONS.reduce(command) do |result, (option, value, min_version)|
+          flag = /\A--entrypoints\.([^.]+)\.http\.#{Regexp.escape(option)}=/i
+          next result.grep_v(flag) unless traefik_at_least?(min_version)
 
-        entrypoints(command).reduce(command) do |result, name|
-          next result if result.any? { |arg| alias_headers_strategy?(arg, name) }
-
-          result + ["--entrypoints.#{name}.http.aliasHeadersStrategy=delete"]
+          set = result.filter_map { |arg| arg[flag, 1]&.downcase }
+          missing = entrypoints(result).uniq(&:downcase).reject { |name| set.include?(name.downcase) }
+          result + missing.map { |name| "--entrypoints.#{name}.http.#{option}=#{value}" }
         end
-      end
-
-      # Matches the flag for one entrypoint, or for any of them when no name is
-      # given. Traefik reads its flag names case-insensitively, so do the same.
-      def alias_headers_strategy?(arg, entrypoint = nil)
-        name = entrypoint ? Regexp.escape(entrypoint) : '[^.]+'
-        arg.to_s.match?(/\A--entrypoints\.#{name}\.http\.aliasheadersstrategy/i)
       end
 
       # Every entrypoint the command declares, HELIOS-generated or imported.
@@ -224,14 +233,14 @@ module Export
 
       # Only when the pinned tag proves the version is new enough. A rolling tag
       # (`v3`, `latest`), a digest or an unparsable tag can still resolve to an
-      # older binary on the host, and a Traefik that does not know the flag
+      # older binary on the host, and a Traefik that does not know an option
       # refuses to start at all — so stay silent rather than break the stack.
-      def alias_headers_supported?
+      def traefik_at_least?(min_version)
         tag = traefik_image.split('/').last.to_s.split(':').last.to_s
         version = tag[/\Av?(\d+\.\d+(?:\.\d+)?)\z/, 1]
         return false unless version
 
-        Gem::Version.new(version) >= ALIAS_HEADERS_MIN_VERSION
+        Gem::Version.new(version) >= min_version
       end
 
       # Published ports. HELIOS owns the ones its own entrypoints bind, so a

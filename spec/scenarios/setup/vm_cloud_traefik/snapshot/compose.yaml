@@ -295,9 +295,13 @@ services:
     - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
     - "--certificatesresolvers.letsencrypt.acme.email=dummy@example.com"
     - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+    - "--global.checknewversion=false"
     - "--entrypoints.web.http.aliasHeadersStrategy=delete"
     - "--entrypoints.websecure.http.aliasHeadersStrategy=delete"
     - "--entrypoints.helios.http.aliasHeadersStrategy=delete"
+    - "--entrypoints.web.http.encodedCharacters.allowEncodedNullCharacter=false"
+    - "--entrypoints.websecure.http.encodedCharacters.allowEncodedNullCharacter=false"
+    - "--entrypoints.helios.http.encodedCharacters.allowEncodedNullCharacter=false"
     volumes:
     - "/var/run/docker.sock:/var/run/docker.sock:ro"
     - "${TRAEFIK_VOLUME_PATH}:/letsencrypt"

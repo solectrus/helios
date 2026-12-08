@@ -404,11 +404,15 @@ services:
     - "--certificatesresolvers.myresolver.acme.email=${LETSENCRYPT_EMAIL}"
     - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
     - "--log.level=INFO"
+    - "--global.checknewversion=false"
     - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
     - "--entrypoints.helios.address=:3999"
     - "--entrypoints.web.http.aliasHeadersStrategy=delete"
     - "--entrypoints.websecure.http.aliasHeadersStrategy=delete"
     - "--entrypoints.helios.http.aliasHeadersStrategy=delete"
+    - "--entrypoints.web.http.encodedCharacters.allowEncodedNullCharacter=false"
+    - "--entrypoints.websecure.http.encodedCharacters.allowEncodedNullCharacter=false"
+    - "--entrypoints.helios.http.encodedCharacters.allowEncodedNullCharacter=false"
     environment:
     - TZ
     volumes:

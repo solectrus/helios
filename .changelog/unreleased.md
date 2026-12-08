@@ -12,6 +12,8 @@ Keep every section, an empty one included.
 
 ## Improvements
 
+- **Traefik sends no usage data and logs fewer warnings.** HELIOS turns off the daily version check of Traefik, which also sent usage data. Traefik now rejects request paths with an encoded null character. This removes a warning from the Traefik log at startup.
+
 ## Fixes
 
 ## Maintenance

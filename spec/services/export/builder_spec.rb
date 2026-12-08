@@ -599,6 +599,21 @@ RSpec.describe Export::Builder do
       )
     end
 
+    it 'disables the Traefik version check' do
+      traefik = Compose.load.services.find('traefik')
+      expect(traefik.config['command']).to include('--global.checknewversion=false')
+    end
+
+    it 'denies encoded null characters on every entrypoint' do
+      command = Compose.load.services.find('traefik').config['command']
+      expect(command).to include(
+        '--entrypoints.web.http.encodedCharacters.allowEncodedNullCharacter=false',
+        '--entrypoints.websecure.http.encodedCharacters.allowEncodedNullCharacter=false',
+        '--entrypoints.helios.http.encodedCharacters.allowEncodedNullCharacter=false',
+      )
+      expect(command).to(be_none { |arg| arg.include?('allowEncodedBackSlash') })
+    end
+
     it 'removes dashboard ports' do
       compose = Compose.load
       dashboard = compose.services.find('dashboard')
@@ -1094,9 +1109,10 @@ RSpec.describe Export::Builder do
       end
     end
 
-    # `aliasHeadersStrategy` arrived in Traefik 3.7. An older Traefik does not
-    # just ignore the unknown flag, it refuses to start ("failed to decode
-    # configuration from flags: field not found"), so HELIOS must not emit it.
+    # `aliasHeadersStrategy` arrived in Traefik 3.7, `encodedCharacters` in
+    # 3.6.4. An older Traefik does not just ignore an unknown flag, it refuses
+    # to start ("failed to decode configuration from flags: field not found"),
+    # so HELIOS must not emit it.
     context 'with a Traefik older than 3.7' do
       before do
         configuration.update('reverse_proxy', {
@@ -1107,9 +1123,40 @@ RSpec.describe Export::Builder do
         described_class.new(configuration).write!
       end
 
-      it 'emits no alias headers strategy' do
+      it 'emits no entrypoint option' do
         command = Compose.load.services.find('traefik').config['command']
-        expect(command).to(be_none { |arg| arg.include?('aliasHeadersStrategy') })
+        expect(command).to(be_none { |arg| arg.match?(/aliasHeadersStrategy|encodedCharacters/) })
+      end
+    end
+
+    # An imported command that already decides on the encoded null or on the
+    # version check keeps that decision, and gets no second flag for it.
+    context 'with an imported Traefik that sets encoded characters and the version check' do
+      before do
+        configuration.update('reverse_proxy', {
+                               'mode' => 'internal',
+                               'app_host' => 'solar.example.com',
+                               'command' => [
+                                 '--global.checkNewVersion',
+                                 '--providers.docker=true',
+                                 '--entrypoints.web.address=:80',
+                                 '--entrypoints.websecure.address=:443',
+                                 '--entryPoints.web.http.encodedCharacters.allowEncodedNullCharacter=true',
+                               ],
+                               'ports' => %w[80:80 443:443],
+                             })
+        described_class.new(configuration).write!
+      end
+
+      it 'preserves the imported values and fills in only the other entrypoint' do
+        command = Compose.load.services.find('traefik').config['command']
+        expect(command).to include(
+          '--global.checkNewVersion',
+          '--entryPoints.web.http.encodedCharacters.allowEncodedNullCharacter=true',
+          '--entrypoints.websecure.http.encodedCharacters.allowEncodedNullCharacter=false',
+        )
+        expect(command.grep(/checknewversion/i).size).to eq(1)
+        expect(command.grep(/\A--entrypoints\.web\..*allowEncodedNullCharacter/i).size).to eq(1)
       end
     end
 
@@ -1125,9 +1172,9 @@ RSpec.describe Export::Builder do
         described_class.new(configuration).write!
       end
 
-      it 'emits no alias headers strategy' do
+      it 'emits no entrypoint option' do
         command = Compose.load.services.find('traefik').config['command']
-        expect(command).to(be_none { |arg| arg.include?('aliasHeadersStrategy') })
+        expect(command).to(be_none { |arg| arg.match?(/aliasHeadersStrategy|encodedCharacters/) })
       end
     end
 
@@ -1139,21 +1186,22 @@ RSpec.describe Export::Builder do
         configuration.update('reverse_proxy', {
                                'mode' => 'internal',
                                'app_host' => 'solar.example.com',
-                               'image' => 'traefik:v3.6',
+                               'image' => 'traefik:v3.6.2',
                                'command' => [
                                  '--providers.docker=true',
                                  '--entrypoints.web.address=:80',
                                  '--entrypoints.web.http.aliasHeadersStrategy=delete',
+                                 '--entrypoints.web.http.encodedCharacters.allowEncodedNullCharacter=false',
                                ],
                                'ports' => %w[80:80],
                              })
         described_class.new(configuration).write!
       end
 
-      it 'strips the flag the old Traefik would choke on' do
+      it 'strips the flags the old Traefik would choke on' do
         command = Compose.load.services.find('traefik').config['command']
         expect(command).to include('--entrypoints.web.address=:80')
-        expect(command).to(be_none { |arg| arg.include?('aliasHeadersStrategy') })
+        expect(command).to(be_none { |arg| arg.match?(/aliasHeadersStrategy|encodedCharacters/) })
       end
     end
 
