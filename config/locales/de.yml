@@ -211,7 +211,7 @@ de:
         installation: 'Installation'
         access: 'Zugriff & Sicherheit'
         data: 'Daten'
-        energy_management: 'Energiemanagement'
+        energy_management: 'Dynamische Strompreise'
         dashboard: 'Dashboard'
 
   supports:
@@ -449,8 +449,8 @@ de:
         title: 'MQTT'
         description: 'Liest Werte, die Geräte über einen Broker veröffentlichen.'
       tibber:
-        title: 'Dynamische Strompreise'
-        description: 'Erfasst die Tibber-Preise. Mit lokal abgefragtem SENEC-Speicher zusätzlich die preisoptimierte Beladung aus dem Netz.'
+        title: 'Tibber'
+        description: 'Holt die Preise eines dynamischen Tibber-Tarifs. Mit lokal abgefragtem SENEC-Speicher zusätzlich die preisoptimierte Beladung aus dem Netz.'
       shelly:
         title: 'Shelly'
         description: 'Fragt Shelly-Geräte direkt ab, lokal oder per Hersteller-Cloud.'

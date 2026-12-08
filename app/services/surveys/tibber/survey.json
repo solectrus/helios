@@ -2,12 +2,12 @@
   "locale": "de",
   "clearInvisibleValues": "onHidden",
   "title": {
-    "de": "Dynamische Strompreise",
-    "default": "Dynamic electricity prices"
+    "de": "Tibber",
+    "default": "Tibber"
   },
   "description": {
-    "de": "Holt die individuellen Strompreise von Tibber.",
-    "default": "Fetches the individual electricity prices from Tibber."
+    "de": "Holt die Preise eines dynamischen Tibber-Tarifs.",
+    "default": "Fetches the prices of a dynamic Tibber tariff."
   },
   "pages": [
     {
@@ -21,12 +21,12 @@
           "type": "boolean",
           "name": "enabled",
           "title": {
-            "de": "Dynamische Strompreise erfassen",
-            "default": "Collect dynamic electricity prices"
+            "de": "Tibber-Preise abrufen",
+            "default": "Fetch Tibber prices"
           },
           "description": {
-            "de": "Voraussetzung ist ein Tibber-Vertrag mit dynamischem Tarif.",
-            "default": "Requires a Tibber contract with a dynamic tariff."
+            "de": "Nur während der Laufzeit eines dynamischen Tibber-Tarifs.",
+            "default": "Only while a dynamic Tibber tariff runs."
           },
           "defaultValue": false
         },

@@ -29,6 +29,15 @@ RSpec.describe Surveys::Tibber::Survey do
         .to include('rechnet damit noch nicht')
     end
 
+    it 'points the dashboard of the development channel at a price sensor' do
+      Configuration.current.update('dashboard', { 'image' => 'ghcr.io/solectrus/solectrus:develop' })
+
+      expect(find_survey_element(result, 'dashboard_info')['html']).to include(
+        'default' => a_string_including('electricity price sensor'),
+        'de' => a_string_including('Strompreis-Sensor'),
+      )
+    end
+
     it 'gates the Tibber pages on the prices being collected and clears them otherwise' do
       expect(result['clearInvisibleValues']).to eq('onHidden')
       expect(page_named(result, 'p_token')['visibleIf']).to eq('{enabled} = true')

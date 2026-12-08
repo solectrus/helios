@@ -235,7 +235,7 @@ en:
         installation: 'Installation'
         access: 'Access & Security'
         data: 'Data'
-        energy_management: 'Energy management'
+        energy_management: 'Dynamic electricity prices'
         dashboard: 'Dashboard'
 
   supports:
@@ -473,8 +473,8 @@ en:
         title: 'MQTT'
         description: 'Reads values that devices publish over a broker.'
       tibber:
-        title: 'Dynamic electricity prices'
-        description: 'Collects the Tibber prices. With a locally-queried SENEC battery, also the price-optimized charging from the grid.'
+        title: 'Tibber'
+        description: 'Fetches the prices of a dynamic Tibber tariff. With a locally-queried SENEC battery, also the price-optimized charging from the grid.'
       shelly:
         title: 'Shelly'
         description: 'Queries Shelly devices directly, locally or via the vendor cloud.'
