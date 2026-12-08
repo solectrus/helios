@@ -75,9 +75,10 @@ RSpec.describe Export::Services::PublicDataCollector do
         expect(described_class.enabled?(develop_config)).to be(true)
       end
 
-      # Energy-Charts quotes the price in the currency of the bidding zone.
-      it 'is enabled for another currency' do
-        expect(described_class.enabled?(develop_config(system: { 'country' => 'PL', 'currency' => 'PLN' }))).to be(true)
+      # Energy-Charts quotes the price in euros for every zone.
+      it 'is disabled for another currency' do
+        config = develop_config(system: { 'country' => 'PL', 'currency' => 'PLN' })
+        expect(described_class.enabled?(config)).to be(false)
       end
 
       # The collector stops at start without BIDDING_ZONE there.

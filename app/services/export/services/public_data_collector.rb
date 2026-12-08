@@ -58,9 +58,11 @@ module Export
       private_class_method :heating_comparison?
 
       # Only the dashboard of the Development channel reads the electricity
-      # values.
+      # values. Energy-Charts quotes the day-ahead price in euros for every
+      # zone, and the dashboard reads it in its own currency.
       def self.public_grid?(configuration)
-        configuration.dashboard_develop? && NO_SINGLE_ZONE_COUNTRIES.exclude?(configuration.country)
+        configuration.dashboard_develop? && configuration.currency == 'EUR' &&
+          NO_SINGLE_ZONE_COUNTRIES.exclude?(configuration.country)
       end
       private_class_method :public_grid?
 
