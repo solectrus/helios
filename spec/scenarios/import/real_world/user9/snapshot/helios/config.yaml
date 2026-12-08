@@ -6,7 +6,7 @@
 # Use the HELIOS web interface to modify your configuration.
 # ============================================================
 ---
-_schema_version: 11
+_schema_version: 12
 system:
   admin_password: AAAAA
   installation_date: '2020-11-27'
@@ -98,6 +98,8 @@ sensors:
     measurement: Dishwasher
     name: Dishwasher
     source: external
+  electricity_price_1:
+    source: tibber
   grid_export_limit:
     source: senec
   grid_export_power:

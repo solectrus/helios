@@ -1115,6 +1115,14 @@ RSpec.describe 'Configurations::Settings', :with_admin_password do
         Configuration.current
       end
 
+      it 'is set up with the first free number once Tibber is switched on' do
+        with_config_yaml('sensors' => { 'electricity_price_1' => { 'source' => 'external' } })
+
+        config = switch(true, token: 'abc', measurement: 'Prices')
+
+        expect(config.sensor_config('electricity_price_2').to_h).to eq('source' => 'tibber')
+      end
+
       it 'stays when Tibber is switched off, still reading where the collector wrote' do
         with_config_yaml(
           'tibber' => { 'token' => 'abc', 'measurement' => 'Tibber' },
@@ -1127,6 +1135,28 @@ RSpec.describe 'Configurations::Settings', :with_admin_password do
           expect(config.tibber_enabled?).to be(false)
           expect(config.effective_sensor_mappings).to eq('electricity_price_1' => 'Tibber:amount')
           expect(Export::Services::TibberCollector.enabled?(config)).to be(false)
+        end
+      end
+
+      it 'is not set up twice when Tibber comes back for a new contract' do
+        with_config_yaml(
+          'tibber' => { 'measurement' => 'Prices' },
+          'sensors' => { 'electricity_price_3' => { 'source' => 'tibber' } },
+        )
+
+        config = switch(true, token: 'abc', measurement: 'Prices')
+
+        expect(config.sensors_with_source('tibber').keys).to eq(%w[electricity_price_3])
+      end
+
+      it 'starts no dashboard on a stack without one' do
+        with_config_yaml
+
+        config = switch(true, token: 'abc', measurement: 'Prices')
+
+        aggregate_failures do
+          expect(config.tibber_enabled?).to be(true)
+          expect(config.enabled_sensors).to be_empty
         end
       end
 

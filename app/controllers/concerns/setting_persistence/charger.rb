@@ -13,12 +13,14 @@ module SettingPersistence
     def persist_tibber(data)
       enabled = data.delete('enabled') == true
       charging = data.delete('charging') == true
+      was_enabled = @configuration.tibber_enabled?
 
       data = retained_tibber_fields unless enabled
       apply_senec_charger!(data, charging: enabled && charging)
       preserve_software_owned_image!(data) if enabled
 
       @configuration.update('tibber', data)
+      @configuration.auto_enable_tibber_price_sensor! if enabled && !was_enabled
     end
 
     # Whether this survey run actually put the charging question on screen:

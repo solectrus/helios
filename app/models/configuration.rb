@@ -755,6 +755,19 @@ class Configuration # rubocop:disable Metrics/ClassLength
     tibber.token.present?
   end
 
+  # The Tibber prices reach the dashboard through a price sensor. Switching
+  # Tibber on sets up the first free one, unless a sensor reads through Tibber
+  # already, from an earlier contract for example. A stack without a
+  # dashboard gets none, as the sensor would start one. Returns its name or
+  # nil.
+  def auto_enable_tibber_price_sensor!
+    return unless tibber_enabled? && dashboard_required? && sensors_with_source('tibber').empty?
+
+    name = SensorRegistry::PRICE_SENSORS.find { it.start_with?('electricity_price') && !sensor_enabled?(it) }
+    add_sensors([name], 'tibber') if name
+    name
+  end
+
   # Only the dashboard of the Development channel reads the price sensors so
   # far. A price sensor already set up stays on display, so it can go again.
   def price_sensors_offered?

@@ -39,6 +39,7 @@ module Import
       sensor_persister.persist!(config) unless collectors_only?
       mark_balcony_sensor!(config)
       config.auto_enable_forecast_band_sensors!
+      config.auto_enable_tibber_price_sensor!
       # Snapshot which env keys HELIOS will canonically emit. Runs after the
       # singleton sections have been persisted (so Configuration is fully
       # populated) but before unmanaged detection consumes the snapshot.
