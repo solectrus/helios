@@ -16,6 +16,7 @@ Keep every section, an empty one included.
 ## Improvements
 
 - **CSV import can use the development version.** Under "Advanced options" on the import page, a switch selects the Stable or the Development version of the CSV importer for this one import. Development is only necessary if a format or a fix is not in the Stable version yet.
+- **Traefik 3.8 is the new recommended version.** A new installation starts with Traefik 3.8. An installation with an older Traefik 3 shows "Upgrade recommended" on the Traefik service. The upgrade starts only when it is confirmed there.
 - **A restore keeps the backup settings of this host.** Destination, automatic backup and retention stay as set on this host. The values in the restored backup no longer replace them.
 
 ## Fixes

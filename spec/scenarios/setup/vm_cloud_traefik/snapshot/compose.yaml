@@ -283,7 +283,7 @@ services:
   # +----------------------------------------------------------+
   #
   traefik:
-    image: traefik:v3.7
+    image: traefik:v3.8
     command:
     - "--log.level=INFO"
     - "--providers.docker=true"

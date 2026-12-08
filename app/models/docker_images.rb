@@ -223,10 +223,11 @@ module DockerImages # rubocop:disable Metrics/ModuleLength
   }.freeze
 
   TRAEFIK = {
-    current: 'traefik:v3.7',
+    current: 'traefik:v3.8',
 
     legacy: %w[
       traefik:v3
+      traefik:v3.7
       traefik:v3.6
       traefik:v3.5
       traefik:v3.4
