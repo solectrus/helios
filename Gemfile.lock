@@ -151,7 +151,7 @@ GEM
     docker-api (2.5.0)
       base64
       excon (>= 0.64.0)
-    drb (2.2.3)
+    drb (2.3.0)
     erb (6.0.7)
     erubi (1.13.1)
     excon (1.13.0)
