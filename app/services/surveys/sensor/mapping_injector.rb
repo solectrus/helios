@@ -1,7 +1,7 @@
 module Surveys
   module Sensor
     # Injects InfluxDB mapping defaults into the sensor survey. For
-    # fixed-source collectors (senec, forecast), measurement and field are
+    # fixed-source collectors (senec, forecast, tibber), measurement and field are
     # dictated by the collector and normalized server-side on save, so the
     # mapping page is hidden entirely.
     class MappingInjector

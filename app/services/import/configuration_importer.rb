@@ -284,6 +284,7 @@ module Import
         excluded_sensors: sensors_extractor.excluded_sensor_names,
         senec_measurement: senec_extractor.measurement,
         forecast_measurement: forecast_extractor.measurement,
+        tibber_measurement: tibber_extractor.measurement,
       )
     end
 

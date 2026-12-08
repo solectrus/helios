@@ -27,6 +27,10 @@ module Surveys
           en: "Forecast Collector\n\nRuns as its own service and queries PVNode, forecast.solar, or Solcast directly.",
           de: "Forecast-Collector\n\nLäuft als eigener Dienst und fragt pvnode, forecast.solar oder Solcast direkt ab.",
         ),
+        'tibber' => Base.localized(
+          en: "Tibber Collector\n\nRuns as its own service and fetches the prices of the Tibber contract.",
+          de: "Tibber-Collector\n\nLäuft als eigener Dienst und holt die Preise des Tibber-Vertrags.",
+        ),
         'external' => Base.localized(
           en: "External\n\nAnother software, such as Home Assistant or ioBroker, " \
               'writes the measurement into InfluxDB externally.',
@@ -49,7 +53,7 @@ module Surveys
         return unless element
 
         element['choices'] = offered.map { |source| { 'value' => source, 'text' => TEXTS[source] || source } }
-        element['description'] = hint(dropped: sources.size > offered.size)
+        element['description'] = hint(sources - offered)
       end
 
       private
@@ -93,14 +97,23 @@ module Surveys
 
       # Named so that missing choices do not look like a defect. Dashboard-only
       # mode has a reason of its own and states that instead.
-      def hint(dropped:)
+      def hint(dropped)
         return forecast_value_hint if forecast_value_missing?
+        return tibber_hint if dropped.include?('tibber')
         return dashboard_only_hint if configuration.dashboard_only?
-        return unless dropped
+        return if dropped.empty?
 
         Base.localized(
           en: 'Further sources appear here once they are switched on under Data Sources.',
           de: 'Weitere Quellen erscheinen hier, sobald sie unter Datenquellen eingeschaltet sind.',
+        )
+      end
+
+      # Tibber is not a data source but a setting of its own.
+      def tibber_hint
+        Base.localized(
+          en: 'Tibber appears here once it is switched on under Settings.',
+          de: 'Tibber erscheint hier, sobald es unter Einstellungen eingeschaltet ist.',
         )
       end
 

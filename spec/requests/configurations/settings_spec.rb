@@ -1327,6 +1327,16 @@ RSpec.describe 'Configurations::Settings', :with_admin_password do
         expect(save(mqtt('Prices', 'amount'))).to be_empty
       end
 
+      it 'lets a price sensor read what the Tibber collector writes, storing no mapping of its own' do
+        Configuration.current.update('tibber', { 'token' => 'xyz' })
+
+        patch configuration_setting_path(setting: 'sensor', name: 'electricity_price_1'), params: {
+          data: { 'source' => 'tibber', 'measurement' => 'Prices', 'field' => 'amount' }.to_json,
+        }
+
+        expect(Configuration.current.sensor_config('electricity_price_1').to_h).to eq('source' => 'tibber')
+      end
+
       it 'refuses MQTT in the measurement of the public-data collector' do
         Configuration.current.update('dashboard', { 'image' => 'ghcr.io/solectrus/solectrus:develop' })
         Configuration.current.update_sensor('car_odometer', mqtt('car', 'odometer'))

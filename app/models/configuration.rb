@@ -251,9 +251,9 @@ class Configuration # rubocop:disable Metrics/ClassLength
   # Sources allowed for sensors in dashboard_only mode. Device collectors
   # (senec/shelly/mqtt) talk to local hardware and run on a remote
   # collectors_only host that pushes into the dashboard's InfluxDB. The
-  # forecast collector only fetches from public APIs and may run alongside
-  # the dashboard, so it stays available together with `external`.
-  DASHBOARD_ONLY_SOURCES = %w[external forecast].freeze
+  # forecast and the Tibber collector only fetch from public APIs and may run
+  # alongside the dashboard, so they stay available together with `external`.
+  DASHBOARD_ONLY_SOURCES = %w[external forecast tibber].freeze
 
   # All valid setting names (real singletons + mini-survey IDs + software +
   # read-only pseudo-settings). Software has its own translation layer (see
@@ -473,6 +473,8 @@ class Configuration # rubocop:disable Metrics/ClassLength
   # open. A sensor can no longer bring a source into being, that decision is
   # made on the data sources screen alone (see #offered_sources).
   def source_available?(source)
+    return tibber_enabled? if source == 'tibber'
+
     source == 'external' || source_droppable?(source)
   end
 
@@ -1416,6 +1418,7 @@ class Configuration # rubocop:disable Metrics/ClassLength
   SENSOR_FIELDS_BY_SOURCE = {
     'senec' => %w[source measurement field is_balcony],
     'forecast' => %w[source measurement field],
+    'tibber' => %w[source measurement field],
     'external' => %w[source measurement field name exclude_from_house_power is_balcony],
     'shelly' => %w[
       source measurement field name shelly_connection shelly_host shelly_interval shelly_password
@@ -1871,7 +1874,7 @@ class Configuration # rubocop:disable Metrics/ClassLength
     allowed = SENSOR_FIELDS_BY_SOURCE.fetch('external')
     sensors.transform_values! do |config|
       next config unless config.is_a?(Hash)
-      next config if %w[external forecast].include?(config['source'])
+      next config if DASHBOARD_ONLY_SOURCES.include?(config['source'])
 
       config.merge('source' => 'external').slice(*allowed)
     end

@@ -402,6 +402,34 @@ RSpec.describe Surveys::Sensor::Survey do
       end
     end
 
+    # Tibber is a setting of its own, not a data source, so the hint names the
+    # settings instead.
+    describe 'the sources of a price sensor' do
+      let(:survey) { described_class.new(sensor_name: 'electricity_price_1').call }
+
+      before { with_config_yaml }
+
+      it 'offers the Tibber collector once the prices are collected' do
+        with_config_yaml('tibber' => { 'token' => 'abc' })
+
+        expect(offered_sources(survey)).to eq(%w[tibber external])
+      end
+
+      it 'leaves out the Tibber collector without a token and says where to switch it on' do
+        expect(offered_sources(survey)).to eq(%w[external])
+        expect(source_description(survey)).to include(
+          'default' => a_string_including('Settings'),
+          'de' => a_string_including('Einstellungen'),
+        )
+      end
+
+      it 'locks the mapping while the price comes from Tibber' do
+        mapping = survey['pages'].find { it['name'] == 'p_mapping' }
+
+        expect(mapping['visibleIf']).to eq("{source} != 'tibber'")
+      end
+    end
+
     describe 'source choices in dashboard_only mode' do
       before { with_config_yaml('deployment' => { 'mode' => 'dashboard_only' }) }
 

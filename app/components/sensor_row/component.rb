@@ -5,6 +5,7 @@ module SensorRow
       'shelly' => 'badge-outline text-pink-300',
       'mqtt' => 'badge-outline text-amber-300',
       'forecast' => 'badge-outline text-sky-300',
+      'tibber' => 'badge-outline text-emerald-300',
       'external' => 'badge-outline text-slate-300',
     }.freeze
 

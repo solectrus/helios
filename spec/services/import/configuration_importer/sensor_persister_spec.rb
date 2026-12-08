@@ -16,5 +16,33 @@ RSpec.describe Import::ConfigurationImporter::SensorPersister do
       expect(config.sensor_config('custom_power_01').to_h)
         .to include('source' => 'shelly', 'measurement' => 'Pumps', 'field' => 'power_d')
     end
+
+    describe 'a price sensor next to a Tibber collector' do
+      def persist(sensors_data)
+        config = Configuration.current
+        described_class.new(sensors_data:, devices: [], enabled_collectors: [], mqtt_mappings: [],
+                            tibber_measurement: 'Tibber').persist!(config)
+        config
+      end
+
+      it 'reads through Tibber when it reads what the collector writes' do
+        config = persist('electricity_price_1' => 'Tibber:amount')
+
+        expect(config.sensor_config('electricity_price_1').to_h).to eq('source' => 'tibber')
+      end
+
+      it 'stays external when it reads somewhere else' do
+        config = persist('electricity_price_2' => 'Tibber:level')
+
+        expect(config.sensor_config('electricity_price_2').to_h)
+          .to include('source' => 'external', 'measurement' => 'Tibber', 'field' => 'level')
+      end
+
+      it 'keeps a feed-in price external, which Tibber does not deliver' do
+        config = persist('feed_in_price_1' => 'Tibber:amount')
+
+        expect(config.sensor_config('feed_in_price_1').source).to eq('external')
+      end
+    end
   end
 end

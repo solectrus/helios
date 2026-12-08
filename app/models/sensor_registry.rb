@@ -1,6 +1,6 @@
 class SensorRegistry
   # Available data sources for sensors
-  SOURCES = %w[senec shelly mqtt forecast external].freeze
+  SOURCES = %w[senec shelly mqtt forecast tibber external].freeze
 
   # Sensors that can be flagged as a balcony power plant. A balcony generator
   # feeds directly into the home grid and distorts inverter-reported
@@ -199,8 +199,10 @@ class SensorRegistry
     'inverter_power_forecast_max' => { unit: 'W', sources: %w[forecast external] },
     'outdoor_temp_forecast' => { unit: '°C', sources: %w[forecast external] },
 
-    # Prices
-    **PRICE_SENSORS.index_with { { unit: PRICE_UNIT, sources: %w[external] } },
+    # Prices: tibber-collector writes the electricity price alone
+    **PRICE_SENSORS.index_with do |name|
+      { unit: PRICE_UNIT, sources: name.start_with?('electricity_price') ? %w[tibber external] : %w[external] }
+    end,
 
     # Custom
     'custom_power_01' => { unit: 'W', sources: %w[shelly mqtt external] },

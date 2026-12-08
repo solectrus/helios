@@ -2,7 +2,7 @@
 class SensorMappings
   # Sources whose measurement+field are fixed by the collector configuration
   # rather than chosen per-sensor.
-  FIXED_SOURCES = %w[senec forecast].freeze
+  FIXED_SOURCES = %w[senec forecast tibber].freeze
 
   # What a fixed-source collector writes into when nothing tells it otherwise.
   # Each name is the compiled-in default of the collector itself, capital F
@@ -82,8 +82,13 @@ class SensorMappings
     'outdoor_temp_forecast' => %w[Forecast temp],
   }.freeze
 
+  # The final price per kWh that tibber-collector writes for each quarter hour
+  # (github.com/solectrus/tibber-collector, FluxWriter). Its other field,
+  # `level`, is a text like CHEAP.
+  TIBBER_PRICE_FIELD = 'amount'.freeze
+
   # Generic SOLECTRUS defaults, applied to any source that is not tied to a
-  # specific collector (i.e. everything except senec/forecast).
+  # specific collector (i.e. everything except senec/forecast/tibber).
   DEFAULTS = {
     # Inverter
     'inverter_power' => %w[inverter power],
@@ -147,6 +152,7 @@ class SensorMappings
     case source
     when 'senec' then SENEC_DEFAULTS.dig(sensor_name, 0) || 'SENEC'
     when 'forecast' then FORECAST_DEFAULTS.dig(sensor_name, 0) || DEFAULT_MEASUREMENTS['forecast']
+    when 'tibber' then DEFAULT_MEASUREMENTS['tibber']
     else DEFAULTS.dig(sensor_name, 0) || sensor_name
     end
   end
@@ -156,6 +162,7 @@ class SensorMappings
     case source
     when 'senec' then SENEC_DEFAULTS.dig(sensor_name, 1) || sensor_name
     when 'forecast' then FORECAST_DEFAULTS.dig(sensor_name, 1) || 'value'
+    when 'tibber' then TIBBER_PRICE_FIELD
     when 'shelly' then DEFAULTS.dig(sensor_name, 1) || 'power'
     else DEFAULTS.dig(sensor_name, 1) || 'value'
     end

@@ -108,6 +108,16 @@ RSpec.describe ConfigurationMigrations::DeriveFixedSourceMappings do
     end
   end
 
+  # Tibber became a fixed source after this migration. Its section is not
+  # one the migration knows, so an old configuration keeps it as it was.
+  context 'with a Tibber section that names no measurement' do
+    let(:data) { data_with(forecast_sensor(nil), 'forecast' => {}, 'tibber' => { 'token' => 'abc' }) }
+
+    it 'leaves the section alone' do
+      expect(up['tibber']).to eq('token' => 'abc')
+    end
+  end
+
   context 'with a sensor that holds no configuration' do
     let(:data) { data_with('inverter_power' => nil) }
 

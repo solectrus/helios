@@ -9,7 +9,8 @@ module Import
       MQTT_MAPPING_TO_SENSOR_KEY = ConfigSchema::MQTT_MAPPING_SENSOR_KEYS.transform_keys(&:to_sym).freeze
 
       def initialize(sensors_data:, devices:, enabled_collectors:, mqtt_mappings:, # rubocop:disable Metrics/ParameterLists
-                     excluded_sensors: [], senec_measurement: nil, forecast_measurement: nil)
+                     excluded_sensors: [], senec_measurement: nil, forecast_measurement: nil,
+                     tibber_measurement: nil)
         @sensors_data = sensors_data
         @devices = devices
         @enabled_collectors = enabled_collectors
@@ -17,6 +18,7 @@ module Import
         @excluded_sensors = excluded_sensors
         @senec_measurement = senec_measurement
         @forecast_measurement = forecast_measurement
+        @tibber_measurement = tibber_measurement
       end
 
       def persist!(config)
@@ -58,6 +60,7 @@ module Import
         return 'mqtt' if mqtt_mapping_details.key?(sensor_name)
         return 'senec' if senec_provides_sensor?(sensor_name)
         return 'forecast' if forecast_provides_sensor?(sensor_name)
+        return 'tibber' if tibber_provides_sensor?(sensor_name)
         return 'shelly' if shelly_device_provides_sensor?(sensor_name)
 
         'external'
@@ -76,6 +79,14 @@ module Import
       # would misclassify whichever collector loses the canonical alias.
       def forecast_provides_sensor?(sensor_name)
         @enabled_collectors.include?(:forecast) && SensorMappings::FORECAST_DEFAULTS.key?(sensor_name)
+      end
+
+      # A price sensor that reads exactly what the Tibber collector writes. The
+      # mapping then says nothing the source does not, so none is stored.
+      def tibber_provides_sensor?(sensor_name)
+        return false unless @tibber_measurement && SensorRegistry.sources_for(sensor_name).include?('tibber')
+
+        @sensors_data[sensor_name] == "#{@tibber_measurement}:#{SensorMappings::TIBBER_PRICE_FIELD}"
       end
 
       # A shelly device claims a sensor whose mapping is
@@ -101,6 +112,7 @@ module Import
         case source
         when 'senec' then merge_fixed_source_overrides!(data, sensor_name, 'senec', @senec_measurement)
         when 'forecast' then merge_fixed_source_overrides!(data, sensor_name, 'forecast', @forecast_measurement)
+        when 'tibber' then nil # the collector dictates the mapping
         when 'shelly' then merge_shelly_sensor_data!(data, sensor_name)
         when 'mqtt' then merge_mqtt_sensor_data!(data, sensor_name)
         else merge_raw_mapping!(data, sensor_name)

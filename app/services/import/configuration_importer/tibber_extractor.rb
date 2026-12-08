@@ -11,6 +11,13 @@ module Import
         @reader.services.key?('tibber-collector')
       end
 
+      # Where the collector writes the prices, its own default included.
+      def measurement
+        return nil unless enabled?
+
+        service_env('tibber-collector')['INFLUX_MEASUREMENT'].presence || SensorMappings::DEFAULT_MEASUREMENTS['tibber']
+      end
+
       def section_data
         return unless enabled?
 

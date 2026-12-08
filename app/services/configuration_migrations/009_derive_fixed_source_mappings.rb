@@ -34,7 +34,7 @@ module ConfigurationMigrations
       sensors = data['sensors']
       return data unless sensors.is_a?(Hash)
 
-      SensorMappings::FIXED_SOURCES.each { |source| settle(source, data, sensors) }
+      LEGACY_DEFAULT_MEASUREMENTS.each_key { |source| settle(source, data, sensors) }
       data
     end
 

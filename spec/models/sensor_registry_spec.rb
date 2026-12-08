@@ -86,9 +86,9 @@ RSpec.describe SensorRegistry do
       )
     end
 
-    it 'reads a price from outside' do
+    it 'reads the electricity price from Tibber or from outside, the feed-in price from outside alone' do
       aggregate_failures do
-        expect(described_class.sources_for('electricity_price_3')).to eq(%w[external])
+        expect(described_class.sources_for('electricity_price_3')).to eq(%w[tibber external])
         expect(described_class.sources_for('feed_in_price_3')).to eq(%w[external])
       end
     end

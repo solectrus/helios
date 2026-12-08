@@ -558,6 +558,7 @@ de:
         shelly: 'Shelly'
         mqtt: 'MQTT'
         forecast: 'Forecast'
+        tibber: 'Tibber'
         external: 'Extern'
 
   sensors:

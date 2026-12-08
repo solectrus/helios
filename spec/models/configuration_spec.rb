@@ -690,6 +690,7 @@ RSpec.describe Configuration do
             'custom_power_01' => { 'source' => 'shelly', 'shelly_host' => 'shelly.local',
                                    'measurement' => 'fridge', 'field' => 'power' },
             'inverter_power_forecast' => { 'source' => 'forecast' },
+            'electricity_price_1' => { 'source' => 'tibber' },
           },
         )
         described_class.current.update('deployment',
@@ -734,6 +735,10 @@ RSpec.describe Configuration do
 
       it 'leaves forecast sensors alone' do
         expect(described_class.current.sensor_config('inverter_power_forecast').source).to eq('forecast')
+      end
+
+      it 'leaves a price sensor on Tibber, which still runs here' do
+        expect(described_class.current.sensor_config('electricity_price_1').source).to eq('tibber')
       end
     end
 
@@ -1180,6 +1185,27 @@ RSpec.describe Configuration do
       expect(config.effective_sensor_mappings).to include(
         'inverter_power' => 'SENEC:inverter_power',
       )
+    end
+
+    it 'reads a Tibber price from the measurement the collector writes into' do
+      with_config_yaml(
+        'tibber' => { 'token' => 'tibber-token', 'measurement' => 'Tibber' },
+        'sensors' => { 'electricity_price_1' => { 'source' => 'tibber' } },
+      )
+
+      expect(described_class.current.effective_sensor_mappings).to eq('electricity_price_1' => 'Tibber:amount')
+    end
+  end
+
+  describe '#source_available?' do
+    it 'offers Tibber once the prices are collected' do
+      with_config_yaml('tibber' => { 'token' => 'tibber-token' })
+
+      expect(described_class.current.source_available?('tibber')).to be true
+    end
+
+    it 'withholds Tibber without a token' do
+      expect(described_class.current.source_available?('tibber')).to be false
     end
   end
 

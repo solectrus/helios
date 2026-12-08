@@ -110,6 +110,19 @@ RSpec.describe SensorMappings do
 
       expect(described_class.mapping_for('outdoor_temp_forecast', config)).to eq('forecast:temp')
     end
+
+    it 'reads a price from the field tibber-collector writes' do
+      config = build_config('source' => 'tibber')
+
+      expect(described_class.mapping_for('electricity_price_1', config)).to eq('Prices:amount')
+    end
+
+    it 'follows the measurement the Tibber collector was told to write into' do
+      config = build_config('source' => 'tibber')
+
+      expect(described_class.mapping_for('electricity_price_2', config, source_measurement: 'Tibber'))
+        .to eq('Tibber:amount')
+    end
   end
 
   # Line protocol escapes `,`, `=` and space, so a name carrying one of them

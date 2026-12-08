@@ -48,12 +48,17 @@ RSpec.describe SensorRow::Component, type: :component do
 
     before do
       Configuration.current.update('system_general', { 'currency' => 'CHF' })
-      Configuration.current.update_sensor(sensor_name, { 'source' => 'external' })
+      Configuration.current.update('tibber', { 'token' => 'abc' })
+      Configuration.current.update_sensor(sensor_name, { 'source' => 'tibber' })
     end
 
     it 'renders it with four decimals in the currency of the installation' do
       expect(rendered).to have_text('0.2987')
       expect(rendered).to have_text('CHF/kWh')
+    end
+
+    it 'marks Tibber as its source' do
+      expect(rendered).to have_css('.badge', text: 'Tibber')
     end
   end
 
