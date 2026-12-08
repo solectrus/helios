@@ -2,7 +2,7 @@ module Export
   class Env
     class Sensors < Section
       def call
-        mappings = configuration.effective_sensor_mappings
+        mappings = configuration.exported_sensor_mappings
         return if mappings.blank?
 
         env.add_section('Sensor mappings')

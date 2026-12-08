@@ -18,6 +18,8 @@ module SensorTable
 
     def all_groups
       SensorRegistry::GROUPS.filter_map do |group, sensor_names|
+        next if group == :prices && !configuration.price_sensors_offered?
+
         [group, sensor_names] if sensor_names.any?
       end
     end
@@ -34,6 +36,7 @@ module SensorTable
       **SensorRegistry::CAR_SENSORS.keys.to_h { |number| [:"car_#{number}", 'fa-car'] },
       heatpump: 'fa-fan',
       forecast: 'fa-cloud-sun',
+      prices: 'fa-coins',
       custom: 'fa-gauge',
     }.freeze
     private_constant :SENSOR_GROUP_ICONS

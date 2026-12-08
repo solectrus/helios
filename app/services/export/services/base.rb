@@ -135,7 +135,7 @@ module Export
       end
 
       def sensor_environment
-        configuration.effective_sensor_mappings.filter_map do |sensor, mapping|
+        configuration.exported_sensor_mappings.filter_map do |sensor, mapping|
           "INFLUX_SENSOR_#{sensor.upcase}" if mapping.present?
         end
       end

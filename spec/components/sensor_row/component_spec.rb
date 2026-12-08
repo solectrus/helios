@@ -42,6 +42,21 @@ RSpec.describe SensorRow::Component, type: :component do
     end
   end
 
+  context 'with a price' do
+    let(:sensor_name) { 'electricity_price_1' }
+    let(:reading) { Reading.new(value: 0.29871, time: Time.zone.now) }
+
+    before do
+      Configuration.current.update('system_general', { 'currency' => 'CHF' })
+      Configuration.current.update_sensor(sensor_name, { 'source' => 'external' })
+    end
+
+    it 'renders it with four decimals in the currency of the installation' do
+      expect(rendered).to have_text('0.2987')
+      expect(rendered).to have_text('CHF/kWh')
+    end
+  end
+
   context 'with a boolean reading' do
     let(:sensor_name) { 'car_connected' }
     let(:reading) { Reading.new(value: 'true', time: Time.zone.now) }

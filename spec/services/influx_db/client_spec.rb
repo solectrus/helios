@@ -157,5 +157,22 @@ RSpec.describe InfluxDb::Client do
         a_request(:post, query_url).with(body: /from\(bucket: "test-bucket"\)/),
       ).to have_been_made
     end
+
+    it 'lets a value a little ahead of the clock count as the latest' do
+      stub_request(:post, query_url).to_return(status: 200, body: '')
+
+      client.query_all_latest('inverter_power' => 'SENEC:inverter_power')
+
+      expect(a_request(:post, query_url).with(body: /stop: 1h\)/)).to have_been_made
+    end
+
+    # The prices of the coming hours are already written
+    it 'reads the price of this quarter hour, not one of the coming hours' do
+      stub_request(:post, query_url).to_return(status: 200, body: '')
+
+      client.query_all_latest('electricity_price_1' => 'Prices:amount')
+
+      expect(a_request(:post, query_url).with(body: /stop: now\(\)\)/)).to have_been_made
+    end
   end
 end

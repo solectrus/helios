@@ -29,9 +29,38 @@ RSpec.describe 'Sensors', :with_admin_password do
 
       get sensors_path
 
-      SensorRegistry::GROUPS.each_key do |group|
+      SensorRegistry::GROUPS.except(:prices).each_key do |group|
         title = I18n.t("sensor_groups.#{group}")
         expect(response.body).to include(title)
+      end
+    end
+
+    describe 'price sensors' do
+      before { cookies[:preferences] = { hide_unused: false }.to_json }
+
+      let(:title) { I18n.t('sensor_groups.prices') }
+
+      it 'leaves them out while the dashboard runs on the stable channel' do
+        get sensors_path
+
+        expect(response.body).not_to include('electricity_price_1')
+      end
+
+      it 'offers them on the development channel' do
+        Configuration.current.update('dashboard', { 'image' => 'ghcr.io/solectrus/solectrus:develop' })
+
+        get sensors_path
+
+        expect(response.body).to include(title, 'electricity_price_1', 'feed_in_price_5')
+      end
+
+      it 'keeps a configured one on display after a switch back to stable' do
+        Configuration.current.update_sensor('feed_in_price_1', { 'source' => 'external', 'measurement' => 'prices',
+                                                                 'field' => 'feed_in' })
+
+        get sensors_path
+
+        expect(response.body).to include(title, 'feed_in_price_1')
       end
     end
 

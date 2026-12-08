@@ -753,6 +753,21 @@ class Configuration # rubocop:disable Metrics/ClassLength
     tibber.token.present?
   end
 
+  # Only the dashboard of the Development channel reads the price sensors so
+  # far. A price sensor already set up stays on display, so it can go again.
+  def price_sensors_offered?
+    dashboard_develop? || SensorRegistry::PRICE_SENSORS.any? { sensor_enabled?(it) }
+  end
+
+  # The mappings that .env and compose.yaml hand on. A dashboard of another
+  # channel does not read the price sensors, so they stay out of its
+  # environment.
+  def exported_sensor_mappings
+    return effective_sensor_mappings if dashboard_develop?
+
+    effective_sensor_mappings.except(*SensorRegistry::PRICE_SENSORS)
+  end
+
   # The charger steers the battery over the local API, so it needs a battery
   # that HELIOS queries locally — V2.1/V3 with the local adapter. Cloud access
   # (Home 4, or a V3 in cloud mode) offers no such control, so charging is not

@@ -105,7 +105,8 @@ module SensorRow
     end
 
     def unit
-      SensorRegistry.unit_for(sensor_name)
+      unit = SensorRegistry.unit_for(sensor_name)
+      SensorRegistry.price?(sensor_name) ? "#{configuration.currency}#{unit}" : unit
     end
 
     # Hint shown in the value cell when no live value exists yet: the physical
@@ -165,9 +166,16 @@ module SensorRow
       reading&.boolean? || false
     end
 
-    # A coordinate needs five decimals to place a car to about one meter
+    # A coordinate needs five decimals to place a car to about one meter, and
+    # a price four to show hundredths of a cent
     def formatted_value
-      reading&.formatted(precision: unit == '°' ? 5 : 1) || Reading::EMPTY_DISPLAY
+      reading&.formatted(precision:) || Reading::EMPTY_DISPLAY
+    end
+
+    def precision
+      return 4 if SensorRegistry.price?(sensor_name)
+
+      unit == '°' ? 5 : 1
     end
 
     # Sensors excluded from house power in SOLECTRUS

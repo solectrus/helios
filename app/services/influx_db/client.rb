@@ -41,7 +41,7 @@ module InfluxDb
       return {} if sensor_mappings.blank?
 
       with_http do |http|
-        each_sensor(sensor_mappings) { |m, f| query_latest(http, m, f) }
+        each_sensor(sensor_mappings) { |name, m, f| query_latest(http, m, f, stop: latest_stop(name)) }
       end
     end
 
@@ -82,12 +82,19 @@ module InfluxDb
         measurement, field = mapping.split(':', 2)
         next if measurement.blank? || field.blank?
 
-        results[sensor_name] = yield(measurement, field)
+        results[sensor_name] = yield(sensor_name, measurement, field)
       end
     end
 
-    def query_latest(http, measurement, field)
-      rows = execute_query(http, flux_latest_query(measurement, field))
+    # A price is written ahead for the coming hours, so its latest value
+    # before now is the price of this quarter hour. Any other value may carry
+    # a timestamp a little ahead of the clock of InfluxDB.
+    def latest_stop(sensor_name)
+      SensorRegistry.price?(sensor_name) ? 'now()' : '1h'
+    end
+
+    def query_latest(http, measurement, field, stop:)
+      rows = execute_query(http, flux_latest_query(measurement, field, stop))
       return nil if rows.empty?
 
       row = rows.first
@@ -120,10 +127,10 @@ module InfluxDb
       end
     end
 
-    def flux_latest_query(measurement, field)
+    def flux_latest_query(measurement, field, stop)
       <<~FLUX
         from(bucket: "#{bucket}")
-          |> range(start: -24h, stop: 1h)
+          |> range(start: -24h, stop: #{stop})
           |> filter(fn: (r) => r._measurement == "#{measurement}" and r._field == "#{field}")
           |> last()
       FLUX

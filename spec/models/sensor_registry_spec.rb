@@ -79,6 +79,35 @@ RSpec.describe SensorRegistry do
     end
   end
 
+  describe 'price sensors' do
+    it 'numbers five prices for the electricity bought and five for the electricity fed in' do
+      expect(described_class.sensors_in_group(:prices)).to eq(
+        (1..5).map { "electricity_price_#{it}" } + (1..5).map { "feed_in_price_#{it}" },
+      )
+    end
+
+    it 'reads a price from outside' do
+      aggregate_failures do
+        expect(described_class.sources_for('electricity_price_3')).to eq(%w[external])
+        expect(described_class.sources_for('feed_in_price_3')).to eq(%w[external])
+      end
+    end
+
+    it 'stores a price as a number per kWh' do
+      aggregate_failures do
+        expect(described_class.unit_for('feed_in_price_1')).to eq('/kWh')
+        expect(described_class.payload_type_for('feed_in_price_1')).to eq('float')
+      end
+    end
+
+    it 'tells a price from any other sensor' do
+      aggregate_failures do
+        expect(described_class.price?('electricity_price_5')).to be true
+        expect(described_class.price?('inverter_power')).to be false
+      end
+    end
+  end
+
   describe '.valid?' do
     it 'returns true for known sensor' do
       expect(described_class.valid?('inverter_power')).to be true

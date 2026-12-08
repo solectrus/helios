@@ -26,4 +26,34 @@ RSpec.describe Export::Env::Sensors do
       expect(yaml).to match(/^\s*- INFLUX_SENSOR_CAR_ODOMETER_2$/)
     end
   end
+
+  # Only the dashboard of the Development channel reads them, so a price
+  # sensor set up asks no other dashboard for a restart.
+  describe 'price sensors' do
+    def yaml = Export::Compose.new(Configuration.current).to_yaml
+
+    before do
+      with_config_yaml('sensors' => {
+                         'house_power' => { 'source' => 'external', 'measurement' => 'm', 'field' => 'f' },
+                         'electricity_price_1' => { 'source' => 'external', 'measurement' => 'p', 'field' => 'f' },
+                       })
+    end
+
+    it 'leaves them out next to a dashboard of the stable channel' do
+      aggregate_failures do
+        expect(env).not_to include('INFLUX_SENSOR_ELECTRICITY_PRICE_1')
+        expect(yaml).not_to include('INFLUX_SENSOR_ELECTRICITY_PRICE_1')
+        expect(env).to include('INFLUX_SENSOR_HOUSE_POWER=m:f')
+      end
+    end
+
+    it 'hands them to the dashboard of the development channel' do
+      Configuration.current.update('dashboard', { 'image' => 'ghcr.io/solectrus/solectrus:develop' })
+
+      aggregate_failures do
+        expect(env).to include('INFLUX_SENSOR_ELECTRICITY_PRICE_1=p:f')
+        expect(yaml).to match(/^\s*- INFLUX_SENSOR_ELECTRICITY_PRICE_1$/)
+      end
+    end
+  end
 end

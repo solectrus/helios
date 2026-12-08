@@ -71,6 +71,18 @@ class SensorRegistry
     inverter_power_forecast_max
   ].freeze
 
+  # The prices of a supplier for each quarter hour, gross per kWh: up to five
+  # for the electricity bought and five for the electricity fed in. A price
+  # entry in the dashboard picks one of them. Only the dashboard of the
+  # Development channel reads them so far.
+  PRICE_SENSORS = %w[electricity_price feed_in_price].flat_map do |role|
+    (1..5).map { |number| "#{role}_#{number}" }
+  end.freeze
+
+  # A price is money per kWh. The money is the currency of the installation,
+  # which the sensor list puts in front of this unit.
+  PRICE_UNIT = '/kWh'.freeze
+
   # Sensor groups for UI display
   GROUPS = {
     inverter: %w[
@@ -115,6 +127,7 @@ class SensorRegistry
       inverter_power_forecast_max
       outdoor_temp_forecast
     ],
+    prices: PRICE_SENSORS,
     custom: %w[
       custom_power_01
       custom_power_02
@@ -186,6 +199,9 @@ class SensorRegistry
     'inverter_power_forecast_max' => { unit: 'W', sources: %w[forecast external] },
     'outdoor_temp_forecast' => { unit: '°C', sources: %w[forecast external] },
 
+    # Prices
+    **PRICE_SENSORS.index_with { { unit: PRICE_UNIT, sources: %w[external] } },
+
     # Custom
     'custom_power_01' => { unit: 'W', sources: %w[shelly mqtt external] },
     'custom_power_02' => { unit: 'W', sources: %w[shelly mqtt external] },
@@ -217,6 +233,10 @@ class SensorRegistry
   # car_odometer for car_odometer_2. nil for any other sensor.
   def self.car_role(sensor_name)
     CAR_ROLES[sensor_name]
+  end
+
+  def self.price?(sensor_name)
+    PRICE_SENSORS.include?(sensor_name)
   end
 
   def self.boolean?(sensor_name)

@@ -1183,6 +1183,24 @@ RSpec.describe Configuration do
     end
   end
 
+  describe '#price_sensors_offered?' do
+    it 'offers the price sensors to the dashboard of the development channel' do
+      with_config_yaml('dashboard' => { 'image' => 'ghcr.io/solectrus/solectrus:develop' })
+
+      expect(described_class.current.price_sensors_offered?).to be true
+    end
+
+    it 'withholds them from the stable dashboard' do
+      expect(described_class.current.price_sensors_offered?).to be false
+    end
+
+    it 'keeps them while one of them is set up' do
+      with_config_yaml('sensors' => { 'feed_in_price_2' => { 'source' => 'external' } })
+
+      expect(described_class.current.price_sensors_offered?).to be true
+    end
+  end
+
   describe '#excluded_from_house_power' do
     it 'returns sensor names flagged for exclusion' do
       config = described_class.current
