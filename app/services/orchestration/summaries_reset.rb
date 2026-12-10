@@ -12,7 +12,7 @@ module Orchestration
   # Two modes:
   #   `dates: nil` → TRUNCATE the whole table (used after a full restore
   #                  or when a CSV upload's date range cannot be inferred
-  #                  from filenames).
+  #                  from the importer log or filenames).
   #   `dates: [Date, …]` → DELETE only the supplied days, so summaries
   #                  outside the imported range stay cached.
   #

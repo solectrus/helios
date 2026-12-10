@@ -1,5 +1,5 @@
 RSpec.describe CsvImportRunner::LogParser do
-  # Canary log captured from csv-importer 0dd4738 onward (AppLogger emits
+  # Canary log of an importer that names no days yet (AppLogger emits
   # bare `msg\n` without timestamp or severity prefix). If this fixture
   # stops matching the patterns, the importer's stdout format has drifted
   # and the live progress / success counter will silently break. Bump the
@@ -56,6 +56,56 @@ RSpec.describe CsvImportRunner::LogParser do
       per_file = 'Imported /data/foo.csv (SenecAdapter, 50 rows)'
 
       expect(described_class.total_files(per_file)).to eq(0)
+    end
+  end
+
+  describe '.covered_dates' do
+    let(:log) do
+      <<~LOG
+        Importing data from /data ...
+        Imported /data/week (1).csv (SenecAdapter, 2025-03-29..2025-03-31, 1000 rows)
+        Imported /data/Tagesbericht_20250402.csv (SungrowAdapter, 2025-04-02..2025-04-02, 288 rows)
+        Imported /data/header-only.csv (SenecAdapter, 0 rows)
+        Imported 3 files
+      LOG
+    end
+
+    it 'joins the days of every file, a file without points left out' do
+      expect(described_class.covered_dates(log)).to eq(
+        [Date.new(2025, 3, 29), Date.new(2025, 3, 30), Date.new(2025, 3, 31), Date.new(2025, 4, 2)],
+      )
+    end
+
+    it 'counts a day that two files share once' do
+      log = <<~LOG
+        Imported /data/a.csv (FroniusAdapter, 2025-10-26..2025-10-27, 576 rows)
+        Imported /data/b.csv (FroniusAdapter, 2025-10-27..2025-10-27, 288 rows)
+        Imported 2 files
+      LOG
+
+      expect(described_class.covered_dates(log)).to eq([Date.new(2025, 10, 26), Date.new(2025, 10, 27)])
+    end
+
+    it 'gives up when the line of a file is missing' do
+      expect(described_class.covered_dates(log.sub('Imported 3 files', 'Imported 4 files'))).to be_nil
+    end
+
+    it 'gives up without the final summary line' do
+      expect(described_class.covered_dates(log.sub("Imported 3 files\n", ''))).to be_nil
+    end
+
+    it 'gives up for an importer that names no days' do
+      expect(described_class.covered_dates(sample_log)).to be_nil
+    end
+
+    it 'names no day when no file holds a row' do
+      log = <<~LOG
+        Imported /data/a.csv (SenecAdapter, 0 rows)
+        Imported /data/b.csv (SenecAdapter, 0 rows)
+        Imported 2 files
+      LOG
+
+      expect(described_class.covered_dates(log)).to eq([])
     end
   end
 end

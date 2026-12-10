@@ -1,16 +1,18 @@
 # End-to-end coverage of the CSV import path: HELIOS launches the real
 # csv-importer image against a live InfluxDB and Postgres stack, then
 # the completion thread flushes Redis and runs a scoped DELETE on the
-# `summaries` table — only the days the SENEC weekly file covers (week
-# 22/2026 → Mon 25.05.2026..Sun 31.05.2026) are removed, a row outside
-# that range stays cached.
+# `summaries` table — only the day the importer log names for the rows
+# of the SENEC weekly file (Mon 25.05.2026) is removed. A row on another
+# day of the same week stays cached, so the test fails if HELIOS falls
+# back to the week in the filename (22/2026 → 25.05..31.05.2026).
 #
 # Tagged :integration by its spec/integration/ location. Slow: pulls
 # Postgres, InfluxDB, Redis and csv-importer images, runs a real
 # import.
 RSpec.describe CsvImportRunner, :docker_stack do
   let(:data_path) { Rails.root.join("tmp/csv-import-itest#{ENV.fetch('TEST_ENV_NUMBER', nil)}").to_s }
-  let(:in_range_date) { Date.new(2026, 5, 27) } # within ISO week 22/2026
+  let(:in_range_date) { Date.new(2026, 5, 25) } # the day of the rows, within ISO week 22/2026
+  let(:same_week_date) { Date.new(2026, 5, 27) } # within ISO week 22/2026, no row on it
   let(:out_of_range_date) { Date.new(2026, 4, 1) } # well before
 
   before do
@@ -39,7 +41,7 @@ RSpec.describe CsvImportRunner, :docker_stack do
   end
 
   describe '.start (real csv-importer against a live stack)' do
-    it 'imports a SENEC weekly export and scopes the summaries reset to its 7 days' do
+    it 'imports a SENEC weekly export and scopes the summaries reset to the days the log names' do
       bring_stack_up!
       seed_summaries!
       stage_senec_csv!('S123-week-22-2026.csv')
@@ -52,7 +54,7 @@ RSpec.describe CsvImportRunner, :docker_stack do
         expect(described_class.error_message).to be_nil,
                                                  "import failed: #{described_class.error_message}"
         expect(described_class.success_message).to eq('1')
-        expect(remaining_summary_dates).to eq([out_of_range_date])
+        expect(remaining_summary_dates).to eq([out_of_range_date, same_week_date])
         expect(File).not_to exist(CsvImportUploader.extract_directory)
         expect(File).not_to exist(CsvImportUploader.upload_path)
       end
@@ -72,6 +74,7 @@ RSpec.describe CsvImportRunner, :docker_stack do
     create_production_database!
     create_summaries_table!
     seed_summary_row!(in_range_date)
+    seed_summary_row!(same_week_date)
     seed_summary_row!(out_of_range_date)
   end
 

@@ -381,9 +381,8 @@ RSpec.describe CsvImportRunner do
       FileUtils.mkdir_p(File.join(data_path, 'helios', 'csv-imports', 'extracted'))
       File.write(File.join(data_path, 'helios', 'csv-imports', 'upload.zip'), 'zip')
 
-      allow(Open3).to receive(:capture2e).with('docker', 'logs', '--tail', '500', described_class::CONTAINER_NAME)
-                                         .and_return(["Imported 12 files\n",
-                                                      instance_double(Process::Status, success?: true)])
+      allow(Open3).to receive(:capture2e).with('docker', 'logs', '--tail', 'all', described_class::CONTAINER_NAME)
+                                         .and_return(["Imported 12 files\n", process_status])
     end
 
     it 'runs the flushing and summaries-reset phases on success, then cleans up' do
@@ -418,6 +417,43 @@ RSpec.describe CsvImportRunner do
       expect(open3_calls).not_to include(array_including('TRUNCATE TABLE summaries CASCADE'))
     end
 
+    context 'when the importer log names the days' do
+      before do
+        log = "Imported /data/2024/week-01.csv (SenecAdapter, 2026-05-27..2026-05-28, 576 rows)\n" \
+              "Imported 1 file\n"
+        allow(Open3).to receive(:capture2e).with('docker', 'logs', '--tail', 'all', described_class::CONTAINER_NAME)
+                                           .and_return([log, process_status])
+      end
+
+      it 'scopes the summaries reset to them, an unrecognized filename notwithstanding' do
+        described_class.new.process_completion!(
+          'State' => { 'Status' => 'exited', 'ExitCode' => 0 },
+        )
+
+        delete_call = open3_calls.find { |args| args.any? { |a| a.to_s.start_with?('DELETE FROM summaries') } }
+        expect(delete_call.last).to eq(
+          "DELETE FROM summaries WHERE date BETWEEN '2026-05-27' AND '2026-05-28'",
+        )
+      end
+    end
+
+    context 'when no file holds a row' do
+      before do
+        log = "Imported /data/2024/week-01.csv (SenecAdapter, 0 rows)\nImported 1 file\n"
+        allow(Open3).to receive(:capture2e).with('docker', 'logs', '--tail', 'all', described_class::CONTAINER_NAME)
+                                           .and_return([log, process_status])
+      end
+
+      it 'keeps every summary' do
+        described_class.new.process_completion!(
+          'State' => { 'Status' => 'exited', 'ExitCode' => 0 },
+        )
+
+        expect(open3_calls.flatten.grep(/summaries/)).to be_empty
+        expect(described_class.success_message).to eq('1')
+      end
+    end
+
     it 'persists the imported file count parsed from the importer log on success' do
       described_class.new.process_completion!(
         'State' => { 'Status' => 'exited', 'ExitCode' => 0 },
@@ -427,9 +463,8 @@ RSpec.describe CsvImportRunner do
     end
 
     it 'falls back to failure when the importer exited 0 but no file count was parsed' do
-      allow(Open3).to receive(:capture2e).with('docker', 'logs', '--tail', '500', described_class::CONTAINER_NAME)
-                                         .and_return(['no summary line here',
-                                                      instance_double(Process::Status, success?: true)])
+      allow(Open3).to receive(:capture2e).with('docker', 'logs', '--tail', anything, described_class::CONTAINER_NAME)
+                                         .and_return(['no summary line here', process_status])
 
       described_class.new.process_completion!(
         'State' => { 'Status' => 'exited', 'ExitCode' => 0 },
@@ -470,6 +505,16 @@ RSpec.describe CsvImportRunner do
       expect(open3_calls).not_to include(array_including('TRUNCATE TABLE summaries CASCADE'))
       expect(open3_calls).not_to include(array_including(a_string_starting_with('DELETE FROM summaries')))
       expect(described_class.error_message).to include('image pull failed')
+    end
+
+    it 'appends the log tail to the Docker error on non-zero exit' do
+      allow(Open3).to receive(:capture2e).with('docker', 'logs', '--tail', '500', described_class::CONTAINER_NAME)
+                                         .and_return(["RuntimeError: boom\n", process_status])
+
+      raw = { 'State' => { 'Status' => 'exited', 'ExitCode' => 1, 'Error' => 'out of memory' } }
+      described_class.new.process_completion!(raw)
+
+      expect(described_class.error_message).to eq("out of memory\n\nRuntimeError: boom")
     end
   end
 end

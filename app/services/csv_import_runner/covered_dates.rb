@@ -1,9 +1,10 @@
 class CsvImportRunner
   # Scans CSV filenames in the extract directory and returns the union
   # of dates the upload covers, or nil if at least one filename's date
-  # range cannot be determined unambiguously. CsvImportRunner uses this
-  # to scope the post-import summaries reset to the imported days
-  # instead of wiping the whole table.
+  # range cannot be determined unambiguously. CsvImportRunner falls back
+  # to this when the importer log names no days (an older importer), to
+  # scope the post-import summaries reset to the imported days instead
+  # of wiping the whole table.
   #
   # Recognized patterns:
   #   SENEC      `…week-WW-YYYY.csv`           → 7 days (Mon..Sun, ISO week)

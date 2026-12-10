@@ -17,9 +17,10 @@ require 'timeout'
 #   2. importing  — csv-importer container writes points to InfluxDB
 #   3. flushing   — Redis cache flush so the dashboard rebuilds aggregates
 #   4. truncating — reset summaries so daily aggregates refill from raw.
-#                   When CoveredDates can infer the imported days from
-#                   filenames we DELETE only those rows; otherwise we
-#                   TRUNCATE the whole table.
+#                   When the importer log names the imported days (or,
+#                   for an older importer, CoveredDates can infer them
+#                   from filenames) we DELETE only those rows; otherwise
+#                   we TRUNCATE the whole table.
 #
 # Phases 3 and 4 run inside a completion thread (so the /show poll request
 # does not block on them) and their results are part of the user-visible
@@ -414,11 +415,15 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
   # thread and only write the success file if BOTH succeed — a partial
   # failure leaves the dashboard cached and is surfaced to the user as
   # a failure rather than a silent warning in the log.
+  #
+  # The whole log, not a tail: the summaries reset needs the line of every
+  # file, and an upload can hold more files than a tail has lines.
   def capture_outcome!(raw)
-    count = LogParser.total_files(container_log_tail(500))
+    log = container_log_tail(:all)
+    count = LogParser.total_files(log)
     return capture_failure!(raw) unless count.positive?
 
-    failures = run_remaining_phases!
+    failures = run_remaining_phases!(log)
     if failures.empty?
       State.write_success!(count.to_s)
     else
@@ -426,10 +431,10 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
     end
   end
 
-  def run_remaining_phases!
+  def run_remaining_phases!(log)
     failures = []
     failures << error(:redis_flush_failed) unless run_phase!(:flushing) { flush_redis_cache! }
-    failures << error(:summaries_reset_failed) unless run_phase!(:truncating) { reset_summaries! }
+    failures << error(:summaries_reset_failed) unless run_phase!(:truncating) { reset_summaries!(log) }
     failures
   end
 
@@ -454,11 +459,12 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
   # Daily summaries are an aggregated cache too — the dashboard would
   # otherwise stick with the pre-import aggregates for the imported range.
   # SOLECTRUS rebuilds the table from raw points on demand, so wiping is
-  # the official reset path. We scope the reset to the days CoveredDates
-  # extracts from filenames when possible; an unrecognized filename in
-  # the upload flips us back to a full TRUNCATE. Skipped in
-  # collectors_only mode (no local postgres there).
-  def reset_summaries!
+  # the official reset path. We scope the reset to the days the importer
+  # log names, and skip it when no file holds a row. An importer too old
+  # to name them falls back to the days CoveredDates extracts from
+  # filenames, and an unrecognized filename flips us back to a full
+  # TRUNCATE. Skipped in collectors_only mode (no local postgres there).
+  def reset_summaries!(log)
     return true if Configuration.current.collectors_only?
 
     # Defense against re-entry: if a previous process_completion! already
@@ -469,7 +475,9 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
     # summaries table.
     return true if extracted_csv_paths.empty?
 
-    dates = CoveredDates.scan(CsvImportUploader.extract_directory)
+    dates = LogParser.covered_dates(log) || CoveredDates.scan(CsvImportUploader.extract_directory)
+    return true if dates == []
+
     Orchestration::SummariesReset.call(dates: dates)
   end
 
