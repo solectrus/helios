@@ -1,4 +1,4 @@
-# Accepts either a ZIP of CSV exports (SENEC, Sungrow, SolarEdge) or a
+# Accepts either a ZIP of CSV exports (SENEC, Sungrow, SolarEdge, Fronius) or a
 # single bare CSV file and stages it where the csv-importer container
 # reads it via bind mount.
 #

@@ -98,6 +98,7 @@ en:
         senec: 'SENEC (mein-senec.de)'
         sungrow: 'Sungrow (iSolarCloud)'
         solaredge: 'SolarEdge (Monitoring)'
+        fronius: 'Fronius (Solar.web)'
       advanced: 'Advanced options'
       channel: 'CSV importer'
       channels:
@@ -161,7 +162,7 @@ en:
       title: 'Data Sources'
       csv_import:
         title: 'Import historical data'
-        body: 'One-time import of historical readings from CSV files (SENEC, Sungrow, SolarEdge).'
+        body: 'One-time import of historical readings from CSV files (SENEC, Sungrow, SolarEdge, Fronius).'
     mqtt_topics:
       index:
         title: 'MQTT topics'
