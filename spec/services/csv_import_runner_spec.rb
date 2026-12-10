@@ -305,11 +305,13 @@ RSpec.describe CsvImportRunner do
     end
 
     # The total is the number of extracted CSV files, the count comes off the
-    # container log.
+    # whole container log: a tail stops counting once an upload has more
+    # files than the tail has lines.
     it 'counts imported files against the extracted ones while importing' do
-      allow(described_class).to receive(:log_tail).and_return("Importing week-01.csv\n")
+      log = "Imported /data/2024/week-01.csv (SenecAdapter, 12 rows)\n"
+      allow(described_class).to receive(:log_tail).with(:all).and_return(log)
 
-      expect(described_class.progress).to include(phase: :importing, total: 1)
+      expect(described_class.progress).to eq(phase: :importing, done: 1, total: 1)
     end
   end
 

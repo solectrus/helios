@@ -2,9 +2,9 @@ module CsvImportProgress
   # Single panel for the full CSV-import lifecycle. Modelled after
   # BackupProgress::Component — four live phases the user sees as a
   # check-list: preparing → importing → flushing → truncating. The
-  # csv-importer image emits per-file `Done, …` log lines we already
-  # parse, so the importing phase additionally carries a live X/Y
-  # progress bar.
+  # csv-importer image logs one line per file (see
+  # CsvImportRunner::LogParser), so the importing phase additionally
+  # carries a live X/Y progress bar.
   class Component < ViewComponent::Base
     Step = Data.define(:key, :label, :state)
 

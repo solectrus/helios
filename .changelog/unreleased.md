@@ -18,4 +18,6 @@ Keep every section, an empty one included.
 
 ## Fixes
 
+- **The CSV import progress counts every file.** The progress bar now also reaches the end for an upload with more than 1000 files.
+
 ## Maintenance

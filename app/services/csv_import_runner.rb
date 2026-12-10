@@ -151,7 +151,7 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
       return { phase: :preparing, done: 0, total: 0 } if preparing?
       return { phase: completion_phase, done: 0, total: 0 } if completing?
 
-      done = LogParser.progress(log_tail(1000))[:done]
+      done = LogParser.progress(log_tail(:all))[:done]
       total = Dir.glob(
         "#{CsvImportUploader.extract_directory}/**/*.csv", File::FNM_CASEFOLD
       ).size
