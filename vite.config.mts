@@ -48,7 +48,7 @@ export default defineConfig(() => ({
     chunkSizeWarningLimit: 1500,
   },
   server: {
-    port: 3036,
+    port: 4000 + Number(process.env.DEV_PORT_OFFSET ?? 0),
     hmr: {
       host: 'vite.helios.localhost',
       clientPort: 443,
