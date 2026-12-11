@@ -11,7 +11,7 @@ Regenerate with `bin/rake licenses:generate`.
 
 ## @fontsource-variable/inter
 
-- Version: 5.3.0
+- Version: 5.3.1
 - License: OFL-1.1
 - Homepage: https://fontsource.org/fonts/inter
 
@@ -113,7 +113,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## @fontsource-variable/roboto-mono
 
-- Version: 5.3.0
+- Version: 5.3.1
 - License: OFL-1.1
 - Homepage: https://fontsource.org/fonts/roboto-mono
 
