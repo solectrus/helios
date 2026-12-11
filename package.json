@@ -33,7 +33,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "daisyui": "^5.8.3",
     "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.1.9",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "happy-dom": "^21.0.4",
     "playwright": "^1.65.2",
