@@ -13,8 +13,8 @@
         "@rails/actioncable": "^8.1.401",
         "highlight.js": "^11.12.0",
         "stimulus-vite-helpers": "^3.1.0",
-        "survey-core": "^3.3.0",
-        "survey-js-ui": "^3.3.0",
+        "survey-core": "^3.3.1",
+        "survey-js-ui": "^3.3.1",
       },
       "devDependencies": {
         "@eslint/js": "^10.0.1",
@@ -489,9 +489,9 @@
 
     "supports-preserve-symlinks-flag": ["supports-preserve-symlinks-flag@1.0.0", "", {}, "sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w=="],
 
-    "survey-core": ["survey-core@3.3.0", "", {}, "sha512-eQdJxiuxI4Cs3kpSX/IBCjPtdd4rHzOEUjLetVL68PSMMjUjUpVK+VLCQ8PfI3D9ZlAKBPFymwqFunXbL0xVsA=="],
+    "survey-core": ["survey-core@3.3.1", "", {}, "sha512-asbGXQJUcn56g4rYsROg5mjr2YnNHzKZe2OBIPY9g7ahOZBobmDXkpRzpLl8nng/u7cpZ7YZia6pB1QSsO7xsA=="],
 
-    "survey-js-ui": ["survey-js-ui@3.3.0", "", { "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "survey-core": "3.3.0" } }, "sha512-XYyYmvj73pQwP5loDHOU4wdu5QiR/yq+YjrExNxoSvviFOhekQPVIjW0rfu+RYM8v1OpUSQhr1X/HMz4NdELrw=="],
+    "survey-js-ui": ["survey-js-ui@3.3.1", "", { "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "survey-core": "3.3.1" } }, "sha512-0ippldMRbBMWAGm0mCktwhpCzVcSF4eLTshYazsUS6R/b5ECjntteQvwC2I90/LLxKXwF48S2lPVL3iiSOZuig=="],
 
     "synckit": ["synckit@0.12.3", "", { "dependencies": { "@dual-bundle/import-meta-resolve": "^4.2.1", "@pkgr/core": "^0.3.6" } }, "sha512-U+/AXT6LWsxnj2vz9HeUuPWBNgdWxjyIEjEPdbJARC9txmgPzo2VEdqnFo4hHaNyMPtycyVJrSaQYeQv/PoyyA=="],
 
