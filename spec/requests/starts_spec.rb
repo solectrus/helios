@@ -85,6 +85,28 @@ RSpec.describe 'Starts' do
       end
     end
 
+    context 'when the stack contains a second dashboard' do
+      let(:dir) { without_config_yaml }
+
+      before do
+        File.write(File.join(dir, 'compose.yaml'), <<~YAML)
+          services:
+            dashboard:
+              image: ghcr.io/solectrus/solectrus:latest
+            dashboard-dev:
+              image: ghcr.io/solectrus/solectrus:develop
+        YAML
+        File.write(File.join(dir, '.env'), "TZ=Europe/Berlin\n")
+      end
+
+      it 'names the way out' do
+        get start_path
+
+        expect(response.body).to include('dashboard-dev')
+          .and include(I18n.t('starts.show.unsupported_second_dashboard_hint'))
+      end
+    end
+
     # The broker and a proxy in front of it each get a way out of their own.
     context 'when the stack contains a broker and a proxy that fronts it' do
       let(:dir) { without_config_yaml }

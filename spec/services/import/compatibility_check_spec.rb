@@ -97,6 +97,27 @@ RSpec.describe Import::CompatibilityCheck do
       expect(names).to contain_exactly('mosquitto', 'pgadmin', 'traefik')
     end
 
+    # The import takes over one dashboard, the one named `dashboard` or else
+    # the first. The export would drop any further one.
+    {
+      'beside the one named dashboard' => %w[dashboard-dev dashboard],
+      'after the first one' => %w[app dashboard-dev],
+    }.each do |description, names|
+      it "flags a second dashboard #{description}" do
+        reader = instance_double(
+          Import::StackReader,
+          raw_compose: {
+            'services' => names.index_with { |_| { 'image' => 'ghcr.io/solectrus/solectrus:latest' } },
+          },
+        )
+        allow(reader).to receive(:service) { |name| reader.raw_compose['services'][name] }
+
+        expect(described_class.new(reader).unsupported_services).to contain_exactly(
+          'service' => 'dashboard-dev', 'image' => 'ghcr.io/solectrus/solectrus:latest', 'reason' => 'second_dashboard',
+        )
+      end
+    end
+
     it 'flags an unknown third-party image' do
       expect(check_for('with_unknown').unsupported_services)
         .to contain_exactly('service' => 'nginx', 'image' => 'nginx:alpine')

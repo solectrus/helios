@@ -26,7 +26,7 @@ services:
   # +----------------------------------------------------------+
   #
   dashboard:
-    image: ghcr.io/solectrus/solectrus:pr-3747
+    image: ghcr.io/solectrus/solectrus:latest
     environment:
     - TZ
     - ADMIN_PASSWORD

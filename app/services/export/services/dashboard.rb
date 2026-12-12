@@ -22,7 +22,7 @@ module Export
 
       def to_h
         config = {
-          image: configuration.dashboard.image,
+          image:,
           environment: dashboard_environment,
           depends_on: healthy_depends_on(%i[postgresql redis influxdb]),
           restart: 'unless-stopped',
@@ -49,6 +49,11 @@ module Export
       end
 
       private
+
+      def image
+        image = configuration.dashboard.image
+        DockerImages.choices(:DASHBOARD).include?(image) ? image : DockerImages.current(:DASHBOARD)
+      end
 
       def dashboard_environment
         passthrough_vars + explicit_vars + optional_vars + sensor_environment

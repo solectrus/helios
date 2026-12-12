@@ -117,6 +117,10 @@
                       <% end %>
                     </p>
                   <% end %>
+
+                  <% if reasons.include?('second_dashboard') %>
+                    <p><%= t('.unsupported_second_dashboard_hint') %></p>
+                  <% end %>
                 </div>
               <% end %>
 

@@ -72,6 +72,48 @@ RSpec.describe Export::Compose do
     end
   end
 
+  describe 'the image of the dashboard' do
+    subject(:image) { YAML.safe_load(yaml).dig('services', 'dashboard', 'image') }
+
+    context 'with the official image on the Development channel' do
+      before { with_config_yaml('dashboard' => { 'image' => 'ghcr.io/solectrus/solectrus:develop' }) }
+
+      it 'keeps it' do
+        expect(image).to eq('ghcr.io/solectrus/solectrus:develop')
+      end
+    end
+
+    context 'with an image of another repository' do
+      before { with_config_yaml('dashboard' => { 'image' => 'example/solectrus:latest' }) }
+
+      it 'uses the recommended image instead' do
+        expect(image).to eq(DockerImages.current(:DASHBOARD))
+      end
+    end
+
+    context 'with another tag of the official repository' do
+      before { with_config_yaml('dashboard' => { 'image' => 'ghcr.io/solectrus/solectrus:custom' }) }
+
+      it 'uses the recommended image instead' do
+        expect(image).to eq(DockerImages.current(:DASHBOARD))
+      end
+    end
+
+    context 'with a dashboard image in an unmanaged service' do
+      before do
+        with_config_yaml(
+          '_unmanaged' => {
+            'services' => { 'app' => { 'image' => 'ghcr.io/solectrus/solectrus:my-build' } },
+          },
+        )
+      end
+
+      it 'leaves the unmanaged service out' do
+        expect(YAML.safe_load(yaml)['services']).not_to include('app')
+      end
+    end
+  end
+
   # The second way an external reverse proxy reaches the stack: it is on a Docker
   # network the two stacks share, finds every service there by name, and the stack
   # publishes no host port at all.

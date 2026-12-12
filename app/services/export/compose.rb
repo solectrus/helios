@@ -66,6 +66,29 @@ module Export
       SERVICE_ORDER.select { |klass| klass.enabled?(configuration) }
     end
 
+    # The unmanaged services this configuration renders, shared with
+    # Export::Env::Unmanaged so compose and .env agree.
+    #
+    # A managed service of the same name always wins: compose has one entry
+    # per name, so emitting both would let whichever is written last decide.
+    # This happens when a service HELIOS once passed through verbatim became
+    # managed (tibber-collector, senec-charger) and the stale passthrough
+    # survived — configuring it would otherwise report success while the
+    # container kept running the old inline environment.
+    # ConfigurationMigrations::PromoteTibberAndSenecCharger clears what it
+    # can; this covers what it deliberately leaves behind.
+    #
+    # The dashboard runs only as the managed service, on an official image
+    # (see Export::Services::Dashboard#image and Orchestration::DashboardImage).
+    def self.unmanaged_services(configuration)
+      managed = active_service_classes(configuration).to_set(&:service_name)
+
+      configuration.unmanaged.services.to_h.reject do |name, config|
+        config.blank? || managed.include?(name) ||
+          Import::StackReader.image_matches?(config['image'], Import::StackReader::SERVICE_IMAGE_PREFIXES['dashboard'])
+      end
+    end
+
     # Service classes that persist data to a host volume. Single source of
     # truth for "which services have a volume_path?" — read off the existing
     # `volume_env_key` declarations on each service class.
@@ -172,24 +195,7 @@ module Export
     end
 
     def add_unmanaged_services(compose)
-      unmanaged = configuration.unmanaged
-      return if unmanaged.services.blank?
-
-      managed = active_service_classes.to_set(&:service_name)
-
-      unmanaged.services.each do |name, config|
-        next if config.blank?
-        # A managed service of the same name always wins: compose has one entry
-        # per name, so emitting both would let whichever is written last decide.
-        # This happens when a service HELIOS once passed through verbatim became
-        # managed (tibber-collector, senec-charger) and the stale passthrough
-        # survived — configuring it would otherwise report success while the
-        # container kept running the old inline environment.
-        # ConfigurationMigrations::PromoteTibberAndSenecCharger clears what it
-        # can; this covers what it deliberately leaves behind.
-        # Export::Env::Unmanaged skips the same names, so .env agrees.
-        next if managed.include?(name)
-
+      self.class.unmanaged_services(configuration).each do |name, config|
         # env_values is HELIOS-internal state (values for the environment list,
         # rendered into .env on export) — not a compose key.
         service_config = config.to_h.except('env_values')

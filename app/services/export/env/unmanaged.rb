@@ -2,30 +2,15 @@ module Export
   class Env
     class Unmanaged < Section
       def call
-        unmanaged = configuration.unmanaged
-        service_env_section(unmanaged)
-        orphan_env_section(unmanaged)
+        service_env_section
+        orphan_env_section(configuration.unmanaged)
       end
 
       private
 
-      # Names of the services the managed exporters render for this
-      # configuration — read off the same list Export::Compose renders from.
-      def managed_service_names
-        @managed_service_names ||= Compose.active_service_classes(configuration).to_set(&:service_name)
-      end
-
-      def service_env_section(unmanaged)
-        return if unmanaged.services.blank?
-
-        unmanaged.services.each do |name, config|
-          # A managed service of the same name wins, so Export::Compose leaves
-          # this one out of compose.yaml entirely — writing its environment to
-          # .env would describe a container that isn't in the stack. Mirrors the
-          # skip in Export::Compose#add_unmanaged_services.
-          next if managed_service_names.include?(name)
-
-          values = config&.env_values
+      def service_env_section
+        Compose.unmanaged_services(configuration).each do |name, config|
+          values = config.env_values
           next if values.blank?
 
           fresh_groups = fresh_groups(values)

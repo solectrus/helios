@@ -49,6 +49,26 @@ RSpec.describe Export::Env::Unmanaged do
     end
   end
 
+  # Export::Compose leaves such a service out, so .env must not describe it.
+  context 'with a dashboard image in an unmanaged service' do
+    before do
+      with_config_yaml(
+        '_unmanaged' => {
+          'services' => {
+            'app' => {
+              'image' => 'ghcr.io/solectrus/solectrus@sha256:local-build',
+              'env_values' => { 'APP_EXTRA' => 'value' },
+            },
+          },
+        },
+      )
+    end
+
+    it 'writes no environment for it' do
+      expect(env).not_to include('APP_EXTRA', 'app — service environment')
+    end
+  end
+
   context 'when every orphan is shadowed by a managed section' do
     before do
       with_config_yaml(
