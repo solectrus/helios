@@ -338,8 +338,30 @@ RSpec.describe Orchestration::Runner do
 
   # spec/integration/orchestration/runner_spec.rb proves the sweep against real
   # containers. This is what keeps it wired into every `up` without Docker.
+  describe 'refreshing the dashboard image' do
+    before do
+      allow(Orchestration::DetachedContainers).to receive(:sweep)
+      allow(Orchestration::DashboardImage).to receive(:refresh)
+      allow(described_class).to receive(:run_compose_with_conflict_recovery)
+    end
+
+    it 'pulls the dashboard image before the dashboard comes up' do
+      described_class.reconcile('postgresql', 'dashboard')
+
+      expect(Orchestration::DashboardImage).to have_received(:refresh).ordered
+      expect(described_class).to have_received(:run_compose_with_conflict_recovery).ordered
+    end
+
+    it 'pulls nothing for other services' do
+      described_class.start('redis')
+
+      expect(Orchestration::DashboardImage).not_to have_received(:refresh)
+    end
+  end
+
   describe 'sweeping before every up' do
     before do
+      allow(Orchestration::DashboardImage).to receive(:refresh)
       allow(described_class).to receive(:run_compose_with_conflict_recovery)
       allow(described_class).to receive(:run_compose).and_return(
         Orchestration::CommandResult.new(output: '', exit_status: 0),

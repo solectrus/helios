@@ -230,10 +230,12 @@ module Orchestration
       # user-launched sidecars are not affected.
       def compose_up(services, detach: true)
         DetachedContainers.sweep
+        services = services.flatten.compact
+        DashboardImage.refresh if services.include?(DashboardImage::SERVICE)
 
         args = %w[up --no-build --remove-orphans]
         args << '-d' if detach
-        run_compose_with_conflict_recovery(*args, *services.flatten.compact)
+        run_compose_with_conflict_recovery(*args, *services)
       end
 
       # Runs a compose command and, if it fails because a container name is

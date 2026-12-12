@@ -253,6 +253,10 @@ rm -rf "$INFLUX_STAGED_DIR" || true
 if [ "$RESTART_AFTER" = "1" ]; then
   set_phase starting_services
   START_LOG="$WORK_DIR/compose-up.log"
+  # Same as Orchestration::DashboardImage: the pull puts the name of the
+  # dashboard back on the published image. Without a connection, or without
+  # a dashboard in the stack, the pull fails and the local image starts.
+  compose pull --quiet dashboard > /dev/null 2>&1 || true
   # See SERVICES note above for why this is unquoted.
   # shellcheck disable=SC2086
   if ! compose up --no-build -d $SERVICES > "$START_LOG" 2>&1; then

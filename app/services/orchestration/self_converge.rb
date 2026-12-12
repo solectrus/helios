@@ -11,6 +11,7 @@ module Orchestration
       # Same reason as in Runner#compose_up: compose would start a detached
       # container as-is, so it has to go before anything comes up.
       DetachedContainers.sweep
+      DashboardImage.refresh
 
       DetachedCompose.up(remove_orphans: true)
     end

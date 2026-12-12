@@ -35,6 +35,15 @@ RSpec.describe Orchestration::SelfConverge do
       )
     end
 
+    it 'pulls the dashboard image before compose up' do
+      allow(Orchestration::DashboardImage).to receive(:refresh)
+
+      described_class.call
+
+      expect(Orchestration::DashboardImage).to have_received(:refresh).ordered
+      expect(Open3).to have_received(:capture2e).with('docker', 'run', any_args).ordered
+    end
+
     it 'never forces a recreate, so an unchanged service keeps running' do
       described_class.call
 
