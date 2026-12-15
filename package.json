@@ -32,7 +32,7 @@
     "@size-limit/file": "^14.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "daisyui": "^5.8.3",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "happy-dom": "^21.0.4",
