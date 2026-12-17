@@ -9,11 +9,16 @@ plugins:
 AllCops:
   NewCops: enable
   TargetRubyVersion: 4.0
+  # Keep the defaults of RuboCop (.git, node_modules, tmp, vendor). Without the
+  # merge, this list replaces them.
+  inherit_mode:
+    merge:
+      - Exclude
   Exclude:
     - bin/**/*
     - db/schema.rb
     - db/*_schema.rb
-    - vendor/**/*
+    - stack/**/*
 
 # Align with SyntaxTree formatting
 Style/StringLiterals:
