@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Ruby (see [`.ruby-version`](../../.ruby-version))
-- [Bun](https://bun.com/) (version pinned via `engines.bun` in [`package.json`](../../package.json))
+- [Bun](https://bun.com/) (minimum version set via `engines.bun` in [`package.json`](../../package.json))
 - Docker Desktop or Docker Engine
 - Docker Compose CLI
 - [Caddy](https://caddyserver.com/) — terminates TLS for `https://helios.localhost` in development

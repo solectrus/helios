@@ -330,10 +330,10 @@ namespace :licenses do
     summary_path.write(render_summary(base, ruby_specs, js_deps))
     notices_path.write(render_notices(js_deps))
 
-    # Prettier aligns the Markdown table columns; the raw `| --- |` output is
+    # `bun fmt` aligns the Markdown table columns; the raw `| --- |` output is
     # valid but visually unpleasant. Run it inline so the generator output is
     # immediately review-ready and nobody has to remember a follow-up step.
-    sh 'bunx', 'prettier', '--write',
+    sh 'bun', 'fmt',
        '--log-level=warn', summary_path.to_s, notices_path.to_s
 
     puts 'Wrote docs/legal/THIRD_PARTY_LICENSES.md ' \

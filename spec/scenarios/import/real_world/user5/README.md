@@ -59,8 +59,8 @@ Anonymized but otherwise untouched.
   recognizes `fluxbackup` as the InfluxDB-S3 backup service and rewrites
   the literal to `INFLUXDB_TOKEN=${INFLUX_ADMIN_TOKEN}` on re-export.
 - **Backup service images** — `backup.postgresql.image:
-  ghcr.io/solectrus/postgres-s3-backup:18` and `backup.influxdb.image:
-  ghcr.io/solectrus/influxdb2-s3-backup:latest` survive verbatim.
+ghcr.io/solectrus/postgres-s3-backup:18` and `backup.influxdb.image:
+ghcr.io/solectrus/influxdb2-s3-backup:latest` survive verbatim.
 - **Heat pump with `INFLUX_SENSOR_HEATPUMP_POWER=Consumer:power`** —
   unusual measurement choice (`Consumer` instead of the default `HEATPUMP`)
   preserved as `source: external` with `measurement: Consumer, field: power`.
@@ -112,8 +112,8 @@ Anonymized but otherwise untouched.
   must re-enter all S3 secrets via the HELIOS UI after import.
 - **Custom `command:` overrides dropped.** InfluxDB ran with explicit
   `influxd run --bolt-path /var/lib/influxdb2/influxd.bolt --engine-path
-  /var/lib/influxdb2/engine --store disk`; Redis ran with `--appendonly no
-  --maxmemory 500mb --maxmemory-policy allkeys-lru`. Both replaced by
+/var/lib/influxdb2/engine --store disk`; Redis ran with `--appendonly no
+--maxmemory 500mb --maxmemory-policy allkeys-lru`. Both replaced by
   image defaults.
 - **Inverter `_4` and `_5` and custom-power slots `_03..05`, `_07`,
   `_10..20`** referenced in compose but blank or absent in `.env` —

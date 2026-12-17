@@ -57,7 +57,7 @@ Anonymized but otherwise untouched.
   `mqtt_host: ''`, the HELIOS UI flags the MQTT settings section with
   the `incomplete` badge (via
   `Configuration#incomplete_sources` / `SOURCE_REQUIRED_FIELDS['mqtt']
-  = 'mqtt_host'`), and the moment the user fills in a real broker
+= 'mqtt_host'`), and the moment the user fills in a real broker
   host through the UI the collector and env section reappear on the
   next export. First fixture exercising the host-blank skip gate.
 - **GSA Shelly: device-name vs measurement vs sensor-reference triangle
@@ -68,7 +68,7 @@ Anonymized but otherwise untouched.
   `INFLUX_SENSOR_CUSTOM_POWER_03=gsa:power` — pointing at a measurement
   literally called `gsa`, which nobody writes to. HELIOS keeps both
   halves intact: `shelly.devices` carries the working `{ name: gsa,
-  measurement: gas, host: 192.168.2.51 }` pair, and the exported
+measurement: gas, host: 192.168.2.51 }` pair, and the exported
   `INFLUX_MEASUREMENT` CSV lists `gas` in its slot; `custom_power_03`
   lands as `{ name: gsa, measurement: gsa, source: external }` —
   flagged as external because no managed source produces the `gsa`
@@ -169,8 +169,8 @@ Anonymized but otherwise untouched.
   `${INFLUX_MEASUREMENT_FORECAST}`. Neither lands in `_unmanaged`.
 - **Single InfluxDB token reused across all four roles** — donor sets
   `INFLUX_ADMIN_TOKEN = INFLUX_TOKEN_WRITE = INFLUX_TOKEN_READ =
-  my-super-secret-admin-token` (with the candid `.env` comment "*to
-  keep things simple, we use ONE token*"). HELIOS preserves all three
+my-super-secret-admin-token` (with the candid `.env` comment "_to
+  keep things simple, we use ONE token_"). HELIOS preserves all three
   plus the synthesized `INFLUX_TOKEN_READWRITE` at the same value
   rather than rotating them to distinct secrets — same passthrough as
   user21.
@@ -183,7 +183,7 @@ Anonymized but otherwise untouched.
   re-export.
 - **Watchtower synthesized from defaults** — donor has
   `containrrr/watchtower` (no tag) running with `--scope solectrus
-  --cleanup`. HELIOS canonicalizes the image to
+--cleanup`. HELIOS canonicalizes the image to
   `containrrr/watchtower:latest` and re-emits the service with
   `WATCHTOWER_POLL_INTERVAL=86400` / `WATCHTOWER_SCOPE=solectrus` /
   `WATCHTOWER_CLEANUP=true` from `WATCHTOWER_DEFAULTS`, so the donor

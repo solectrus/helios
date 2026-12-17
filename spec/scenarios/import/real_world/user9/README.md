@@ -23,7 +23,7 @@ not model — so this fixture is also the one that pins down what happens then
   `SENEC_USERNAME` / `SENEC_PASSWORD` / `SENEC_TOTP_URI` / `SENEC_SYSTEM_ID`
   round-trip as `senec.adapter: cloud` with the four cloud credentials. The
   local-adapter siblings the donor left in `.env` (`SENEC_HOST=senec.fritz.box`,
-  `SENEC_SCHEMA=https`, `SENEC_LANGUAGE=de`) are *not* idle here — the donor's
+  `SENEC_SCHEMA=https`, `SENEC_LANGUAGE=de`) are _not_ idle here — the donor's
   `senec-charger` reads them. They fall away only because that charger is
   dropped (see "Lost or degraded"); with it gone, nothing consumes them and the
   canonical SENEC section emits the cloud credentials alone.
@@ -150,7 +150,7 @@ or the value is simply re-spelled.
   identical credentials.
 - **InfluxDB `command:` override dropped.** Donor spelled out
   `influxd run --bolt-path /var/lib/influxdb2/influxd.bolt
-  --engine-path /var/lib/influxdb2/engine --store disk` — these are the
+--engine-path /var/lib/influxdb2/engine --store disk` — these are the
   InfluxDB 2.x defaults under the image. Same as user7/user8.
 - **Forecast routed through Ingest in donor compose, canonicalized direct.**
   Donor wires `forecast-collector` to write via `INFLUX_HOST=${INGEST_HOST}`

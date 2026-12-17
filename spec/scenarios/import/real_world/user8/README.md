@@ -159,7 +159,7 @@ or the value is simply re-spelled.
   would produce identical credentials.
 - **InfluxDB `command:` override dropped.** Donor spelled out
   `influxd run --bolt-path /var/lib/influxdb2/influxd.bolt
-  --engine-path /var/lib/influxdb2/engine --store disk` — these are
+--engine-path /var/lib/influxdb2/engine --store disk` — these are
   the InfluxDB 2.x defaults, identical behavior under the image
   default. Same as user7.
 - **Inline literal `INFLUX_TOKEN=${INFLUX_TOKEN_READ/WRITE/ADMIN_TOKEN}`**

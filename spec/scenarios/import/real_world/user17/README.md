@@ -103,7 +103,7 @@ its absence as part of this fixture going in.
   inline `INFLUX_SENSOR_*=my-pv-measurement:<field>` plus the
   `INFLUX_MEASUREMENT=my-pv-measurement` writer var picks it up via
   `service_env`. Every sensor ends up with `measurement:
-  my-pv-measurement` in `config.yaml`.
+my-pv-measurement` in `config.yaml`.
 - **`docker-compose.yml.bak` filename variant — fifth in this
   slot.** Same `Compose::FILENAMES` slot as user3/4/12/16; the
   other three slots are covered by user1/2/5/7..11/14/15
@@ -145,7 +145,7 @@ its absence as part of this fixture going in.
   service-discovery layer and drops the variables from the
   collector env blocks.
 - **InfluxDB explicit `command: influxd run --bolt-path ...
-  --engine-path ... --store disk` override dropped.** Same
+--engine-path ... --store disk` override dropped.** Same
   explicit-defaults override as user7-16 — donor pins the same
   paths the image's default entrypoint would use anyway.
 - **`DB_USER=postgres` / `INFLUX_USERNAME=admin` dropped from

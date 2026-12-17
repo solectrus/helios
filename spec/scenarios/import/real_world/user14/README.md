@@ -176,7 +176,7 @@ Anonymized but otherwise untouched.
   feature; bridge-network service discovery makes them no-ops. Same as
   user12/13.
 - **InfluxDB `command: influxd run --bolt-path ... --engine-path ...
-  --store disk` dropped.** Donor's explicit-defaults override removed
+--store disk` dropped.** Donor's explicit-defaults override removed
   (same as user7-13).
 - **`INFLUX_HOST=influxdb` / `INFLUX_PORT=8086` / `INFLUX_SCHEMA=http`
   / `INFLUX_USERNAME=admin` dropped from `.env`.** Same as user10-13:

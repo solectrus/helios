@@ -9,13 +9,10 @@
 .github
 .gitignore
 .herb.yml
-.prettierignore
-.prettierrc.json
 .rspec
 .rubocop.yml
 .ruby-lsp
 .simplecov
-.vscode
 **/*.DS_Store
 AGENTS.md
 bin/brakeman

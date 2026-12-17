@@ -17,7 +17,7 @@ German comments. Anonymized (tokens, passwords) but otherwise untouched.
 
 The fixture exercises the **mixed Shelly representation** that no prior
 fixture covers: the same eight physical Shellys appear both as
-per-device collector services *and* as `INFLUX_SENSOR_CUSTOM_POWER_*`
+per-device collector services _and_ as `INFLUX_SENSOR_CUSTOM_POWER_*`
 mappings on the dashboard. The importer (since `0f234539`, "represent
 each device once, on its sensor") now folds each Shelly onto its
 consuming sensor and emits **no** standalone `shelly.devices` entry, so
@@ -31,9 +31,9 @@ path.
 The crash in #5662 (shelly-collector dying on
 `SHELLY_HOST count (9) must match INFLUX_MEASUREMENT count (16)`) is
 **not** reproduced by this `.bak` → import round-trip, because the
-import bug is already fixed. The donor migrated to HELIOS *before*
+import bug is already fixed. The donor migrated to HELIOS _before_
 `0f234539`, so their persisted `config.yaml` carries every Shelly
-*twice* — once as a `custom_power` sensor and once as a standalone
+_twice_ — once as a `custom_power` sensor and once as a standalone
 `shelly.devices` entry. Upgrading HELIOS does not re-import, so the
 corrupted `config.yaml` survives and the **export** side still
 concatenates both representations into mismatched CSVs. That remaining

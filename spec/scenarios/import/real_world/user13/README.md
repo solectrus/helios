@@ -140,7 +140,7 @@ the value is simply re-spelled, or the var was already dead at runtime.
   power-splitter.** Legacy compose feature; modern bridge-network
   service discovery makes it a no-op. Same as user12.
 - **InfluxDB `command: influxd run --bolt-path ... --engine-path ...
-  --store disk` dropped.** Donor sets the InfluxDB 2.x image defaults
+--store disk` dropped.** Donor sets the InfluxDB 2.x image defaults
   explicitly; HELIOS drops the redundant override (same as
   user7/user8/user9/user10/user11/user12).
 - **InfluxDB UI port stays unpublished.** Donor doesn't expose 8086;

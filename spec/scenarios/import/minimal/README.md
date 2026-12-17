@@ -1,6 +1,6 @@
 # minimal
 
-Special case: **no `config.yaml`**, so this fixture is *not* part of the
+Special case: **no `config.yaml`**, so this fixture is _not_ part of the
 round-trip suite in `spec/services/scenarios_spec.rb`. It is used only by the
 low-level parser specs:
 

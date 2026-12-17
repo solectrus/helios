@@ -152,7 +152,7 @@ the value is simply re-spelled, or the var was already dead at runtime.
   canonical `TZ=Europe/Berlin` in the general block. Same shape as
   user7.
 - **InfluxDB `command: influxd run --bolt-path ... --engine-path ...
-  --store disk` dropped.** Donor's explicit-defaults override removed
+--store disk` dropped.** Donor's explicit-defaults override removed
   (same as user7-14).
 - **InfluxDB UI port stays unpublished.** Donor doesn't expose 8086;
   import captures no `influxdb.publish_port` flag, and re-export

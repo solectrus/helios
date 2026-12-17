@@ -53,7 +53,7 @@ entirely). Anonymized but otherwise untouched.
   use" shortcut endorsed by the upstream `.env` template comments
   (lines 44-45). Round-trip keeps all three byte-identical and adds
   `INFLUX_TOKEN_READWRITE` (auto-synthesized from the admin token for
-  the auto-added power-splitter — see *Equivalent on re-export*).
+  the auto-added power-splitter — see _Equivalent on re-export_).
   Same shape as user13/15.
 - **Watchtower `nickfedor/watchtower:latest` with `command` split to
   env vars.** Donor runs the `nickfedor/` fork (same as user13/14)
@@ -123,7 +123,7 @@ entirely). Anonymized but otherwise untouched.
   every collector.** Legacy compose feature; modern bridge-network
   service discovery makes them no-ops. Same as user12/13/14/15.
 - **InfluxDB `command: influxd run --bolt-path ... --engine-path ...
-  --store disk` dropped.** Donor's explicit-defaults override removed
+--store disk` dropped.** Donor's explicit-defaults override removed
   (same as user7-15).
 - **`INFLUX_HOST=influxdb` / `INFLUX_SCHEMA=http` / `INFLUX_PORT=8086`
   / `INFLUX_USERNAME=admin` dropped from `.env`.** HELIOS bakes the
@@ -177,7 +177,7 @@ entirely). Anonymized but otherwise untouched.
 - **Healthcheck timings normalized.** Donor's per-service intervals
   (`30s` / `10s`) and start-periods (`30s` / `60s`) replaced with
   HELIOS's standard `interval: 10s` / `timeout: 5s` / `start_interval:
-  2s`. Same probes, faster startup feedback.
+2s`. Same probes, faster startup feedback.
 - **`dozzle` preserved as unmanaged service.** Donor's
   `amir20/dozzle:latest` log-viewer with port `8080:8080` and the
   watchtower scope label survives the round-trip under `_unmanaged`.

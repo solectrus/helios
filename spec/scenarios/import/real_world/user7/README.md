@@ -109,7 +109,7 @@ or the value is simply re-spelled.
   so the global default has no effect on the running stack.
 - **InfluxDB `command:` override dropped.** Donor spelled out
   `influxd run --bolt-path /var/lib/influxdb2/influxd.bolt --engine-path
-  /var/lib/influxdb2/engine --store disk` — these are the InfluxDB 2.x
+/var/lib/influxdb2/engine --store disk` — these are the InfluxDB 2.x
   defaults, identical behavior under the image default.
 - **Inline literal `INFLUX_TOKEN=${INFLUX_TOKEN_READ/WRITE/ADMIN_TOKEN}`**
   rewritten to plain `INFLUX_TOKEN`, pulling from the consolidated

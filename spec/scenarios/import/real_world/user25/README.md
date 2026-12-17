@@ -16,7 +16,7 @@ prior fixture combines:
 
 - **Two Shellys wired as separate balcony PV inverters.** `Fence:power`
   and `Fence2:power` map to `INFLUX_SENSOR_INVERTER_POWER_2/3`, so the
-  importer stores them as `source: shelly` *inverter* sensors (not
+  importer stores them as `source: shelly` _inverter_ sensors (not
   consumers). Each feeds a measurement distinct from the main SENEC
   inverter (and from each other), so the balcony detector flags **both**
   `inverter_power_2` and `inverter_power_3` `is_balcony: true` — two
@@ -27,7 +27,7 @@ prior fixture combines:
   on adoption. In the `.bak`, every `shelly-collector-*` writes with
   `INFLUX_HOST=influxdb`, i.e. **straight into InfluxDB, bypassing
   `ingest`**; only `senec-collector` and `mqtt-collector` go through
-  the proxy. But two of those Shellys *are* PV inverters
+  the proxy. But two of those Shellys _are_ PV inverters
   (`Fence`/`Fence2`), so their generation never reaches the ingest
   house-power correction and the donor's `HOUSE_POWER_CALCULATED` is
   wrong. On import HELIOS recognizes them as inverter sources behind a

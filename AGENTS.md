@@ -25,7 +25,7 @@ After changing code, run the matching linter and fix what it reports:
 - ERB: `bun run erb:format` + `bin/herb lint`
 - TypeScript / JavaScript: `bun run lint`, plus `bun run tsc` for `.ts`
 - Shell: `shellcheck`
-- JSON/YAML/Markdown/CSS: `bunx prettier --write`
+- TypeScript/JavaScript/JSON/YAML/Markdown/CSS: `bun fmt`
 
 Run them before you call the change done. `bin/brakeman` occasionally for security scans, not per change.
 

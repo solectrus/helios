@@ -24,7 +24,7 @@ secondary balcony inverter.
   `SENEC_IGNORE=wallbox_charge_power` to stop the senec-collector from
   fighting the MQTT writer. The other foreign sensors here
   (`inverter_power_2` → `Garage`, `wallbox_car_connected` → `Car_Opel`)
-  write into different measurements, so they are *not* ignored.
+  write into different measurements, so they are _not_ ignored.
 - **`car_battery_soc`, `wallbox_car_connected`** from HomeAssistant MQTT topics.
 - **Unknown env var `INFLUX_MEASUREMENT_TIBBER=my-tibber`** preserved under
   `_unmanaged.env_vars`.

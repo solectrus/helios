@@ -93,7 +93,7 @@ the value is simply re-spelled, or the var was already dead at runtime.
 - **`SENEC_IGNORE` not imported — auto-derived, and empty here.** HELIOS
   no longer stores the donor's `SENEC_IGNORE`; it recomputes the list on
   export, ignoring a SENEC field only when a foreign-sourced sensor
-  reuses SENEC's *own* `measurement:field`. Here `system_status`,
+  reuses SENEC's _own_ `measurement:field`. Here `system_status`,
   `wallbox_power`, and `wallbox_car_connected` come from external, but
   they write into measurement `pv` (not `SENEC`), so there is no
   overlap and nothing is ignored — the senec-collector keeps writing
