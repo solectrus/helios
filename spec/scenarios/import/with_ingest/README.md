@@ -13,7 +13,8 @@ secondary balcony inverter.
   `inverter_power_1` comes from SENEC.
 - **Split InfluxDB tokens** (`INFLUX_TOKEN_READ` / `INFLUX_TOKEN_WRITE`) —
   collapsed by import.
-- **1-0-beta dashboard tag** (`solectrus:1-0-beta`) preserved as-is.
+- **1-0-beta dashboard tag** (`solectrus:1-0-beta`) kept in `config.yaml`,
+  but exported as `:latest`.
 - **Empty MQTT credentials** (`MQTT_PASSWORD=''`, `MQTT_USERNAME=''`) must be
   imported as empty strings, not stripped.
 - **`SENEC_IGNORE` auto-derived — the switched-vendor collision.**

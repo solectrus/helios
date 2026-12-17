@@ -12,9 +12,8 @@ into manually.
 ## Highlights
 
 - **Dashboard preview tag** `ghcr.io/solectrus/solectrus:pr-4588` →
-  preserved. The tag is on `DockerImages::DASHBOARD[:legacy]`, so the
-  service row shows an "Update available" badge that recommends
-  `:latest` once the user clicks it.
+  kept in `config.yaml`, but exported as `:latest`, because the dashboard
+  runs on official channels only.
 - **Old InfluxDB tag** `influxdb:2.5-alpine` → preserved. Listed under
   `DockerImages::INFLUXDB[:legacy]`; the user is offered an upgrade to
   `:2.8-alpine` via the badge.

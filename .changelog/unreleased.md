@@ -12,6 +12,8 @@ Keep every section, an empty one included.
 
 ## Improvements
 
+- **HELIOS ensures a valid Docker image for the dashboard.** Each start installs the newest version of the selected release channel.
+
 ## Fixes
 
 ## Maintenance

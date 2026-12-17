@@ -14,8 +14,8 @@ DB service it depends on. Anonymized but otherwise untouched.
   called `app:` (like user1) and the PostgreSQL service is called `db:`,
   not the canonical `dashboard:` / `postgresql:`. Both are aliased via
   `SERVICE_IMAGE_PREFIXES` and re-exported under the new names.
-- **Stale `solectrus:1-0-beta` image tag** — preserved verbatim instead of
-  being normalized to a release tag, so the user can decide when to upgrade.
+- **Stale `solectrus:1-0-beta` image tag** — kept in `config.yaml`, but
+  exported as `:latest`, because the dashboard runs on official channels only.
 - **`postgres:15-alpine`** — old PostgreSQL major version preserved instead
   of being bumped to the HELIOS default.
 - **Five shelly-collector services with numeric suffixes** — the source

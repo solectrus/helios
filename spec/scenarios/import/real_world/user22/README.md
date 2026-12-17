@@ -20,12 +20,10 @@ Anonymized but otherwise untouched.
 - **Legacy `ghcr.io/solectrus/solectrus:1-0-beta` image** — donor pins
   the historical Dashboard repository (`solectrus/solectrus`, before
   the `dashboard` rename) at the `1-0-beta` release-candidate tag.
-  Preserved verbatim through
   `SERVICE_IMAGE_PREFIXES['dashboard'] = %w[ghcr.io/solectrus/solectrus]`
-  rather than auto-rewritten to `ghcr.io/solectrus/dashboard`, so the
-  user keeps running the exact image+tag they already pull. Same
-  preservation path as user21, but pinned to a specific release tag
-  instead of `:latest`.
+  recognizes it. `dashboard.image` in `config.yaml` keeps the tag, but
+  the export writes `:latest` to `compose.yaml`, because the dashboard
+  runs on official channels only.
 - **MQTT mapping `...` placeholder in compose env list** — donor's
   `mqtt-collector` declares twenty-plus `MAPPING_0_*` slots and then a
   literal `- ... # weitere Mappings bei Bedarf` line (German for

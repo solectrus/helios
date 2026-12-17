@@ -67,11 +67,9 @@ to attach it to).
   importer never sees a host to attach to that device.
 - **Dashboard pinned to a PR build (`ghcr.io/solectrus/solectrus:pr-3747`).**
   First fixture where the donor runs a pull-request preview build
-  rather than `:latest` / `:develop` / a semver tag. The full tag
-  survives byte-identical through `dashboard.image` in `config.yaml`
-  and the `dashboard:` block in `compose.yaml`. HELIOS treats it as
-  an opaque string — no validation, no nudge to switch back to a
-  stable channel.
+  rather than `:latest` / `:develop` / a semver tag. `dashboard.image`
+  in `config.yaml` keeps the tag, but the export writes `:latest` to
+  `compose.yaml`, because the dashboard runs on official channels only.
 - **`SENEC_SCHEMA=https`** preserved alongside `SENEC_HOST=192.168.3.100`.
   Donor uses HTTPS for the local SENEC (most fixtures use the default
   `http`). The value rides through `senec.schema: https` in

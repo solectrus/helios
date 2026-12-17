@@ -3,9 +3,10 @@
 # `:current` is either a tag string, or an Array of image strings when the
 # user can pick a variant (first entry is the default).
 #
-# Nothing here is ever rewritten automatically: `:current` is only
-# consulted when generating defaults for a fresh setup; `:legacy` only
-# powers the UI hint. The user decides when to switch.
+# `:current` supplies the defaults for a fresh setup, `:legacy` only powers
+# the UI hint. The user decides when to switch. The dashboard is the
+# exception: it runs on an image from `:current` only, and the export replaces
+# any other (see Export::Services::Dashboard#image).
 #
 # A legacy entry without a tag matches the repo with any tag (used to flag
 # moves away from a deprecated repo, e.g. `containrrr/watchtower`).
