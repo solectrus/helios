@@ -1,4 +1,5 @@
 require 'open3'
+require 'tempfile'
 require 'timeout'
 
 module Orchestration
@@ -76,18 +77,46 @@ module Orchestration
     PULL_RETRY_DELAY = 2
     LEASE_LOST = 'unable to lease content'.freeze
 
-    def pull_image(image)
+    # Docker gives up on its own when the registry does not answer, but a
+    # download that stalls halfway waits forever. `timeout` (seconds) ends the
+    # attempt, nil waits as long as Docker does.
+    def pull_image(image, timeout: nil)
       output = nil
 
       PULL_ATTEMPTS.times do |attempt|
         sleep(PULL_RETRY_DELAY) if attempt.positive?
-        output, status = Open3.capture2e('docker', 'pull', image)
+        output, status = capture2e_within(timeout, 'docker', 'pull', image)
         return [true, output] if status.success?
         break unless output.include?(LEASE_LOST)
       end
 
       [false, output]
     end
+
+    # Open3.capture2e with a time limit. Timeout.timeout around capture2e is
+    # not enough: on its way out, capture2e still waits for the process.
+    def capture2e_within(seconds, *command)
+      return Open3.capture2e(*command) unless seconds
+
+      Tempfile.create('helios-docker') do |log|
+        process = Process.detach(Process.spawn(*command, in: ::File::NULL, out: log.path, err: %i[child out]))
+        timed_out = process.join(seconds).nil?
+        kill_process(process.pid) if timed_out
+        status = process.value
+
+        output = ::File.read(log.path)
+        output += "\nno result after #{seconds} seconds\n" if timed_out
+        [output, status]
+      end
+    end
+    private_class_method :capture2e_within
+
+    def kill_process(pid)
+      Process.kill('KILL', pid)
+    rescue Errno::ESRCH
+      # Ended by itself at the last moment.
+    end
+    private_class_method :kill_process
 
     # Names of the Docker networks on the host, or nil when the daemon does
     # not answer. Nil is not the empty list: a caller that refuses a network

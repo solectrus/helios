@@ -71,11 +71,12 @@ fail() {
   exit 1
 }
 
+# COMPOSE_TIMEOUT (seconds) limits the run, unset means no limit.
 compose() {
   if [ -f "$HOST_DATA_PATH/.env" ]; then
-    docker compose -f "$COMPOSE_PATH" --project-directory "$HOST_DATA_PATH" --env-file "$HOST_DATA_PATH/.env" --progress plain "$@"
+    ${COMPOSE_TIMEOUT:+timeout "$COMPOSE_TIMEOUT"} docker compose -f "$COMPOSE_PATH" --project-directory "$HOST_DATA_PATH" --env-file "$HOST_DATA_PATH/.env" --progress plain "$@"
   else
-    docker compose -f "$COMPOSE_PATH" --project-directory "$HOST_DATA_PATH" --progress plain "$@"
+    ${COMPOSE_TIMEOUT:+timeout "$COMPOSE_TIMEOUT"} docker compose -f "$COMPOSE_PATH" --project-directory "$HOST_DATA_PATH" --progress plain "$@"
   fi
 }
 
@@ -256,7 +257,7 @@ if [ "$RESTART_AFTER" = "1" ]; then
   # Same as Orchestration::DashboardImage: the pull puts the name of the
   # dashboard back on the published image. Without a connection, or without
   # a dashboard in the stack, the pull fails and the local image starts.
-  compose pull --quiet dashboard > /dev/null 2>&1 || true
+  (COMPOSE_TIMEOUT=180 && compose pull --quiet dashboard) > /dev/null 2>&1 || true
   # See SERVICES note above for why this is unquoted.
   # shellcheck disable=SC2086
   if ! compose up --no-build -d $SERVICES > "$START_LOG" 2>&1; then

@@ -16,7 +16,7 @@ RSpec.describe Orchestration::DashboardImage do
     it 'pulls the image of the dashboard' do
       described_class.refresh
 
-      expect(Orchestration::DockerCli).to have_received(:pull_image).with(image)
+      expect(Orchestration::DockerCli).to have_received(:pull_image).with(image, timeout: described_class::PULL_TIMEOUT)
     end
 
     # Such a host gets no updates either.

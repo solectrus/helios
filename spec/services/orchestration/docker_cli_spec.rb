@@ -104,6 +104,43 @@ RSpec.describe Orchestration::DockerCli do
       expect(described_class.pull_image('influxdb:nope')).to eq([false, "manifest unknown\n"])
       expect(Open3).to have_received(:capture2e).once
     end
+
+    context 'with a timeout' do
+      let(:bin_dir) { Dir.mktmpdir }
+
+      around do |example|
+        path = ENV.fetch('PATH')
+        ENV['PATH'] = "#{bin_dir}:#{path}"
+        example.run
+      ensure
+        ENV['PATH'] = path
+        FileUtils.rm_rf(bin_dir)
+      end
+
+      # A real process in place of docker, because the point is that it ends.
+      def fake_docker(script)
+        file = File.join(bin_dir, 'docker')
+        File.write(file, "#!/bin/sh\n#{script}\n")
+        File.chmod(0o755, file)
+      end
+
+      it 'reports the result of a pull that finishes in time' do
+        fake_docker('echo "$@"')
+
+        expect(described_class.pull_image('redis:8', timeout: 10)).to eq([true, "pull redis:8\n"])
+      end
+
+      it 'ends a pull that stalls' do
+        fake_docker("echo Downloading\nexec sleep 30")
+
+        started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        pulled, output = described_class.pull_image('redis:8', timeout: 0.5)
+
+        expect(pulled).to be(false)
+        expect(output.lines.last).to eq("no result after 0.5 seconds\n")
+        expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 10
+      end
+    end
   end
 
   describe '.network_names' do

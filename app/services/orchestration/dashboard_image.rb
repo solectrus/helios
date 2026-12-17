@@ -5,11 +5,16 @@ module Orchestration
   # the registry publishes.
   #
   # A host that cannot reach the registry starts the image it has. Such a host
-  # gets no updates either.
+  # gets no updates either. The same goes for a pull that takes too long, so
+  # that a broken connection never keeps the dashboard down.
   module DashboardImage
     extend Loggable
 
     SERVICE = 'dashboard'.freeze
+
+    # Seconds. The image has about 80 MB, so this is enough from 4 Mbit/s on.
+    # restore.sh carries the same limit.
+    PULL_TIMEOUT = 180
 
     module_function
 
@@ -17,7 +22,7 @@ module Orchestration
       image = ::Compose.load.services.find(SERVICE)&.image
       return unless image
 
-      pulled, output = DockerCli.pull_image(image)
+      pulled, output = DockerCli.pull_image(image, timeout: PULL_TIMEOUT)
       return if pulled
 
       logger.warn("starting the dashboard from the local image, the pull of #{image} failed: " \
