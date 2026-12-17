@@ -99,11 +99,9 @@ module Import
     # empty when every service is recognized. A service refused for the
     # broker carries a 'reason' as well (see #refusal_reason).
     def unsupported_services
-      extra = extra_dashboards
-
       service_configs
-        .reject { |name, config| extra.exclude?(name) && supported?(config) }
-        .map { |name, config| unsupported_entry(name, config, extra) }
+        .reject { |_name, config| supported?(config) }
+        .map { |name, config| unsupported_entry(name, config) }
     end
 
     # Networks a service joins that the export would not write again. The
@@ -163,20 +161,8 @@ module Import
       StackReader.image_matches?(image, ALLOWED_IMAGE_PREFIXES)
     end
 
-    # Every dashboard but the one the import takes over (see
-    # StackReader#aliased_services). The export would drop it, because the
-    # dashboard runs only as the managed service.
-    def extra_dashboards
-      configs = service_configs
-      names = configs.filter_map do |name, config|
-        name if StackReader.image_matches?(config['image'], StackReader::SERVICE_IMAGE_PREFIXES['dashboard'])
-      end
-      names - [configs.key?('dashboard') ? 'dashboard' : names.first]
-    end
-
-    def unsupported_entry(name, config, extra_dashboards)
-      reason = extra_dashboards.include?(name) ? 'second_dashboard' : refusal_reason(config)
-      { 'service' => name, 'image' => config['image'], 'reason' => reason }.compact
+    def unsupported_entry(name, config)
+      { 'service' => name, 'image' => config['image'], 'reason' => refusal_reason(config) }.compact
     end
 
     # The way out differs for the broker: 'broker' for the broker itself,
