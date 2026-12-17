@@ -1,10 +1,15 @@
 #!/usr/bin/env ruby
 require 'bundler/setup'
+require 'etc'
 require 'fileutils'
 
 # Start from a clean slate so bin/coverage only collates this run's results,
 # not stale per-worker results merged from earlier runs. A NO_COVERAGE run
 # records nothing, so it leaves the results of the last real run alone.
 FileUtils.rm_f('coverage/.resultset.json') unless ENV['NO_COVERAGE']
+
+# More workers are slower, not faster: on a Mac with 20 cores, 8 workers load in
+# 3 seconds and 20 workers in 14, because they compete inside the kernel.
+ENV['PARALLEL_TEST_PROCESSORS'] ||= [Etc.nprocessors, 8].min.to_s
 
 load Gem.bin_path('turbo_tests', 'turbo_tests')
