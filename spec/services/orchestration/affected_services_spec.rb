@@ -414,6 +414,18 @@ RSpec.describe Orchestration::AffectedServices do
       # Verify cache was populated with fresh hashes
       expect(Orchestration::Runner).to have_received(:config_hashes).once
     end
+
+    it 'keeps the previous baseline when docker compose fails' do
+      write_deployed_hashes('redis' => 'old_redis')
+      allow(Orchestration::Runner).to receive(:config_hashes).and_raise(
+        Orchestration::Runner::CommandError,
+        'command failed',
+      )
+
+      described_class.store_deployed_hashes!
+
+      expect(JSON.parse(File.read(deployed_hashes_path))).to eq('redis' => 'old_redis')
+    end
   end
 
   describe 'the reason for a restart' do
