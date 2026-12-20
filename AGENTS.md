@@ -23,7 +23,7 @@ After changing code, run the matching linter and fix what it reports:
 
 - Ruby: `bin/rubocop --autocorrect`
 - ERB: `bun run erb:format` + `bin/herb lint`
-- TypeScript / JavaScript: `bun run lint`, plus `bun run tsc` for `.ts`
+- TypeScript / JavaScript: `bun run lint`, plus `bun run check` for `.ts`
 - Shell: `shellcheck`
 - TypeScript/JavaScript/JSON/YAML/Markdown/CSS: `bun fmt`
 

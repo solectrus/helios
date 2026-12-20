@@ -17,7 +17,7 @@
       "Bash(bun run format:*)",
       "Bash(bun run lint:*)",
       "Bash(bun run test:*)",
-      "Bash(bun run tsc:*)",
+      "Bash(bun run check:*)",
       "Bash(docker compose:*)"
     ],
     "ask": [

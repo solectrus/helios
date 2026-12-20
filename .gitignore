@@ -51,9 +51,6 @@
 /stack/.env
 /stack/.env.bak
 
-# Ignore ESLint cache
-.eslintcache
-
 # Playwright
 /test-results/
 /playwright-report/

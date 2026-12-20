@@ -3,7 +3,6 @@
 .claude
 .dockerignore
 .env*
-.eslint*
 .git
 .gitattributes
 .github
@@ -37,7 +36,6 @@ coverage
 Dockerfile
 docs
 !docs/legal
-eslint.config.mjs
 log/*
 node_modules
 Procfile*
