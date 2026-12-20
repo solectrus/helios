@@ -9,6 +9,10 @@ minimumReleaseAge = 259200 # seconds (3 days)
 # applies to `bun run` and `bun <bin>`, but not to `bunx`.
 bun = true
 
+[test]
+root = "spec/frontend"
+environment = "happy-dom"
+
 [lint]
 # CI installs the gems here.
 ignorePatterns = ["vendor/"]

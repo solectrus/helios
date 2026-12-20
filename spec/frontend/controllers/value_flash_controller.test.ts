@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'bun:test';
 import { Application } from '@hotwired/stimulus';
 import ValueFlashController from '@/controllers/value_flash_controller';
 

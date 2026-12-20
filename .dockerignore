@@ -45,7 +45,6 @@ spec
 stack
 storage/development*
 storage/test*
-vitest.config.mts
 
 tmp/*
 !/tmp/pids/

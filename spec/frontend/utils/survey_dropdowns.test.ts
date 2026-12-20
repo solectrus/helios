@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'bun:test';
 import { SurveyDropdowns } from '@/utils/survey_dropdowns';
 
 // The popup model SurveyJS hands out for a dropdown question, reduced to what

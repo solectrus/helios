@@ -6,7 +6,7 @@ import {
   beforeEach,
   afterEach,
   vi,
-} from 'vitest';
+} from 'bun:test';
 import type { FrameElement } from '@hotwired/turbo';
 import { reloadFrame, startFrameRecovery } from '@/utils/frame_recovery';
 

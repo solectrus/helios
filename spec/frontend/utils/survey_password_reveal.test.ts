@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
 import { wirePasswordReveal } from '@/utils/survey_password_reveal';
 
 // What SurveyJS renders for a masked text question: the input sits in a

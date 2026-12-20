@@ -10,8 +10,8 @@
     "format:check": "bun fmt --check",
     "screenshots": "bun script/screenshots.mjs",
     "check": "bun check",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
     "deps:check": "npm ls --all > /dev/null"
   },
   "dependencies": {
@@ -38,8 +38,7 @@
     "size-limit": "^14.3.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.4",
-    "vite-plugin-compression2": "^2.5.4",
-    "vitest": "^5.1.2"
+    "vite-plugin-compression2": "^2.5.4"
   },
   "size-limit": [
     {

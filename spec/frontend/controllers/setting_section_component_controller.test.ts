@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach } from 'bun:test';
 import { Application } from '@hotwired/stimulus';
 import SettingSectionComponentController from '@components/setting_section/component_controller';
 

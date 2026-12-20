@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
 import { Application } from '@hotwired/stimulus';
 import DialogModalController from '@/controllers/dialog_modal_controller';
 

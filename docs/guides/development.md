@@ -74,7 +74,7 @@ bin/rspec --tag integration                    # integration specs only (real Do
 bin/turbo_tests                                # full suite, sharded across cores
 bin/coverage                                   # merged coverage report (after bin/turbo_tests)
 SKIP_INTEGRATION=1 bin/ci                      # full CI without the integration specs (~1 min)
-bun run test                                   # Vitest (frontend specs)
+bun run test                                   # frontend specs (Bun test runner)
 bats --recursive spec/bats/                    # shell scripts
 ```
 
@@ -92,7 +92,7 @@ The gate applies to the fast suite alone. CI runs the integration specs in a sep
 - `spec/requests/` — HTTP-level specs per controller (plus nested folders for nested controllers)
 - `spec/system/` — currently only `smoke_spec.rb` (Playwright); most flows are covered at the request level
 - `spec/integration/` — slow specs that drive real Docker stacks (auto-tagged `:integration` by location; run on CI, locally only with `--tag integration`). Among them, the backup specs guard the pinned sidecar image versions — see [ADR-0006](../adr/0006-image-versioning-strategy.md#verifying-a-bump)
-- `spec/frontend/` — Vitest specs for Stimulus controllers and frontend utils
+- `spec/frontend/` — Bun test specs for Stimulus controllers and frontend utils
 - `spec/bats/` — Bats specs for shell scripts (e.g. `spec/bats/bootstrap/` for the bootstrap installer)
 - `spec/scenarios/` — whole configurations recorded end to end, each with the input HELIOS starts from and the snapshot it must produce: `setup/` (the answers of a new installation), `import/` (a foreign stack), `export/` (a `config.yaml` of an older release). Record the snapshots anew with `UPDATE_SNAPSHOTS=1 bin/rspec spec/scenarios`; see `spec/scenarios/README.md`
 - `spec/support/` — RSpec helpers and shared setup

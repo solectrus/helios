@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'bun:test';
 import { Application } from '@hotwired/stimulus';
 import ServiceRowComponentController from '@components/service_row/component_controller';
 
