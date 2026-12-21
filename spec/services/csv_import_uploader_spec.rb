@@ -154,17 +154,16 @@ RSpec.describe CsvImportUploader do
     end
 
     # A malicious archive can understate its entry size in the central
-    # directory, so the cap is enforced mid-stream as well.
-    it 'aborts mid-stream when an entry lies about its size' do
+    # directory to get past the cap on the declared size.
+    it 'rejects an archive when an entry lies about its size' do
       stub_const('CsvImportUploader::MAX_EXTRACTED_BYTES', 100)
-      allow_any_instance_of(Zip::Entry).to receive(:size).and_return(1) # rubocop:disable RSpec/AnyInstance
 
-      uploaded = build_upload('senec.zip', zip_with('big.csv' => 'x' * 200))
+      uploaded = build_upload('senec.zip', understate_size(zip_with('big.csv' => 'x' * 200), 1))
 
       expect { described_class.start(uploaded) }
-        .to raise_error(CsvImportUploader::Error,
-                        I18n.t('csv_imports.uploader.errors.too_large_extracted'))
-      expect(File).not_to exist(File.join(described_class.extract_directory, 'big.csv'))
+        .to raise_error(CsvImportUploader::Error, /#{I18n.t('csv_imports.uploader.errors.extract_failed',
+                                                            message: '')}.*big\.csv/)
+      expect(File).not_to exist(described_class.extract_directory)
     end
 
     it 'reports a ZIP that cannot be written to the staging directory' do
@@ -217,6 +216,13 @@ RSpec.describe CsvImportUploader do
       end
       File.binread(t.path)
     end
+  end
+
+  # Overwrites the uncompressed size (offset 24) in the first central
+  # directory header.
+  def understate_size(archive, size)
+    header = archive.index("PK\x01\x02".b)
+    archive.dup.tap { |bytes| bytes[header + 24, 4] = [size].pack('V') }
   end
 
   def build_upload(filename, content, content_type: 'application/zip')
