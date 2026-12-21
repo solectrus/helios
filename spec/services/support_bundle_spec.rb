@@ -150,6 +150,26 @@ RSpec.describe SupportBundle do
       end
     end
 
+    it 'scrubs the values an imported service carries inline' do
+      File.write(File.join(data_path, 'helios', 'config.yaml'), <<~YAML)
+        system:
+          app_host: solar.example.com
+        reverse_proxy: { mode: internal, environment: { CF_DNS_API_TOKEN: dns-secret } }
+        _unmanaged:
+          services:
+            evcc:
+              image: evcc/evcc
+              environment: [TZ, EVCC_API_TOKEN=evcc-secret]
+      YAML
+      File.write(File.join(data_path, 'compose.yaml'), Export::Compose.new(Configuration.current).to_yaml)
+      stub_container_logs('logs/evcc.log' => "login with evcc-secret\n")
+
+      result = entries
+      expect(result['compose.yaml']).to include('CF_DNS_API_TOKEN', 'EVCC_API_TOKEN')
+      expect(result.values.join).not_to match(/dns-secret|evcc-secret/)
+      expect(result['config.yaml']).to match(/- EVCC_API_TOKEN=[A-Z]{5}$/)
+    end
+
     it 'does not sweep a boolean out of every file' do
       File.write(
         File.join(data_path, 'helios', 'config.yaml'),

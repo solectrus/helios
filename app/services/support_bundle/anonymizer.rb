@@ -181,6 +181,7 @@ module SupportBundle
 
       redact_yaml_sections(data)
       redact_yaml_sensors(data['sensors'])
+      redact_environment(data['reverse_proxy'])
       redact_yaml_unmanaged(data['_unmanaged'])
 
       YAML.dump(data)
@@ -195,7 +196,12 @@ module SupportBundle
     def redact_yaml_unmanaged(unmanaged)
       return unless unmanaged.is_a?(Hash)
 
-      unmanaged['services']&.each_value { |service| redact_env_values(service['env_values']) if service.is_a?(Hash) }
+      unmanaged['services']&.each_value do |service|
+        next unless service.is_a?(Hash)
+
+        redact_env_values(service['env_values'])
+        redact_environment(service)
+      end
       service_env = unmanaged['service_env']
       service_env.each_value { |values| redact_env_values(values) } if service_env.is_a?(Hash)
     end
@@ -247,6 +253,17 @@ module SupportBundle
       values.each do |key, value|
         values[key] = placeholder_for(key, value) if sensitive_pair?(key, value.to_s)
       end
+    end
+
+    # The `environment` an imported service brought along, a hash or a list.
+    def redact_environment(service)
+      return unless service.is_a?(Hash)
+
+      environment = service['environment']
+      redact_env_values(environment)
+      return unless environment.is_a?(Array)
+
+      service['environment'] = environment.map { |entry| entry.is_a?(String) ? anonymize_env_line(entry) : entry }
     end
 
     def anonymize_env_line(line)
@@ -355,7 +372,15 @@ module SupportBundle
       env_content.each_line.flat_map { |line| line_redactions(line) }
     end
 
-    # The same pairs for variables that are already a hash.
+    # Name and value of every entry of an `environment`, a hash or a list, that
+    # carries its value inline.
+    def environment_pairs(environment)
+      return environment.to_a if environment.is_a?(Hash)
+
+      Array(environment).grep(/=/).map { |entry| entry.split('=', 2) }
+    end
+
+    # The same pairs for variables that are already split into name and value.
     def env_redactions(env)
       env.flat_map do |key, value|
         next [] unless sensitive_pair?(key, value.to_s)
