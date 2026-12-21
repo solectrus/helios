@@ -508,6 +508,23 @@ RSpec.describe SupportBundle::Anonymizer do
       )
     end
 
+    it 'masks secrets inside the extra variables of a managed service' do
+      yaml = <<~YAML
+        _unmanaged:
+          service_env:
+            senec-collector:
+              VENDOR_API_KEY: vendor-key
+              NEW_OPTION: '1'
+      YAML
+
+      parsed = YAML.safe_load(described_class.anonymize_yaml(yaml))
+
+      expect(parsed['_unmanaged']['service_env']['senec-collector']).to eq(
+        'VENDOR_API_KEY' => 'AAAAA',
+        'NEW_OPTION' => '1',
+      )
+    end
+
     it 'leaves unmanaged env_values that reference compose interpolations alone' do
       yaml = <<~YAML
         _unmanaged:

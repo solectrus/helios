@@ -72,6 +72,71 @@ RSpec.describe Export::Compose do
     end
   end
 
+  describe 'extra variables under _unmanaged.service_env' do
+    def environment_of(service, service_env, config = {})
+      with_config_yaml(config.merge('_unmanaged' => { 'service_env' => service_env }))
+      YAML.safe_load(described_class.new(Configuration.current).to_yaml).dig('services', service, 'environment')
+    end
+
+    let(:senec) do
+      {
+        'senec' => { 'adapter' => 'local', 'host' => 'senec.local' },
+        'sensors' => { 'house_power' => { 'source' => 'senec' } },
+      }
+    end
+
+    it 'adds them to the managed service' do
+      env = environment_of('senec-collector', { 'senec-collector' => { 'NEW_OPTION' => '4900:0.37,5200:0.48' } }, senec)
+
+      expect(env).to include('NEW_OPTION=4900:0.37,5200:0.48', 'SENEC_HOST')
+    end
+
+    it 'leaves the other services alone' do
+      env = environment_of('influxdb', { 'senec-collector' => { 'NEW_OPTION' => '1' } }, senec)
+
+      expect(env).not_to include('NEW_OPTION=1')
+    end
+
+    it 'does not replace a variable HELIOS writes itself' do
+      env = environment_of('senec-collector', { 'senec-collector' => { 'SENEC_HOST' => 'other.local' } }, senec)
+
+      expect(env).to include('SENEC_HOST')
+      expect(env).not_to include('SENEC_HOST=other.local')
+    end
+
+    it 'merges into an environment that is a hash' do
+      proxy = {
+        'system' => { 'app_host' => 'solar.example.com' },
+        'reverse_proxy' => { 'mode' => 'internal', 'environment' => { 'DNS_TOKEN' => 'original' } },
+      }
+      env = environment_of('traefik', { 'traefik' => { 'DNS_TOKEN' => 'other', 'NEW_OPTION' => '1' } }, proxy)
+
+      expect(env).to eq('DNS_TOKEN' => 'original', 'NEW_OPTION' => '1')
+    end
+
+    it 'passes a dollar sign on literally, but keeps a reference in braces' do
+      extra = { 'NEW_PATH' => '$.power', 'NEW_SECRET' => 'abc$xyz', 'NEW_TOKEN' => '${INFLUX_TOKEN_READ}' }
+      env = environment_of('senec-collector', { 'senec-collector' => extra }, senec)
+
+      expect(env).to include('NEW_PATH=$$.power', 'NEW_SECRET=abc$$xyz', 'NEW_TOKEN=${INFLUX_TOKEN_READ}')
+    end
+
+    it 'writes every value as a string into an environment that is a hash' do
+      proxy = {
+        'system' => { 'app_host' => 'solar.example.com' },
+        'reverse_proxy' => { 'mode' => 'internal', 'environment' => { 'DNS_TOKEN' => 'original' } },
+      }
+      env = environment_of('traefik', { 'traefik' => { 'NEW_DATE' => Date.new(2026, 1, 1), 'NEW_LIST' => [1] } }, proxy)
+
+      expect(env).to include('NEW_DATE' => '2026-01-01', 'NEW_LIST' => '[1]')
+    end
+
+    it 'ignores an entry that is not a mapping' do
+      expect(environment_of('redis', { 'redis' => 'NEW_OPTION=1' }, senec)).to eq(['TZ'])
+      expect(environment_of('redis', 'NEW_OPTION=1', senec)).to eq(['TZ'])
+    end
+  end
+
   describe 'the image of the dashboard' do
     subject(:image) { YAML.safe_load(yaml).dig('services', 'dashboard', 'image') }
 

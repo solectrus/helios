@@ -58,11 +58,13 @@ module SupportBundle
   # Values taken from the live .env, so anything echoed elsewhere (a
   # forecast collector URL with lat/lng in a log, MQTT credentials on a
   # failed connect, the domain inside a Traefik label) gets masked with the
-  # same placeholders used in the .env entry.
+  # same placeholders used in the .env entry. The extra variables of a
+  # managed service never reach the .env, so they come from the configuration.
   def value_redactions
-    return [] unless File.exist?(Env.path)
+    env_content = File.exist?(Env.path) ? TextEncoding.utf8(File.read(Env.path)) : ''
+    extra = Configuration.current.unmanaged_service_envs.values
 
-    Anonymizer.value_redactions(TextEncoding.utf8(File.read(Env.path)))
+    Anonymizer.value_redactions(env_content) + extra.flat_map { |env| Anonymizer.env_redactions(env) }
   end
 
   def filename

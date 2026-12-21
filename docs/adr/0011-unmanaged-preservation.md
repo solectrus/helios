@@ -19,6 +19,23 @@ Keep a closed-world list of services and env-var keys that HELIOS owns (the "man
 - A second list (`INFRASTRUCTURE_ENV_KEYS`) names well-known SOLECTRUS env vars that HELIOS doesn't generate but also doesn't need to surface as "unmanaged"; these are suppressed to keep the import quiet
 - Dynamic managed keys (per-sensor `INFLUX_SENSOR_*`, indexed forecast/pvnode vars, MQTT `MAPPING_N_*`) are computed at import time so they don't leak into `_unmanaged`
 
+### Extra variables for a managed service
+
+A user can add variables to a service that HELIOS manages. The purpose is to test a new setting of a service before HELIOS adds it to the UI. It is not a permanent replacement for a setting in the UI. The section is written by hand, and there is no UI for it:
+
+```yaml
+_unmanaged:
+  service_env:
+    senec-collector:
+      SENEC_WALLBOX_POWER_FACTORS: '4900:0.37,5200:0.48'
+```
+
+The export writes each entry into the `environment` of that service. If HELIOS writes a variable of the same name itself, the entry is ignored. So when a later version of HELIOS supports the setting and writes the variable, the entry has no effect and the user can delete it. The import does not fill this section.
+
+The service receives a `$` in a value as it is written. A reference in braces, for example `${INFLUX_TOKEN_READ}`, is the exception: Docker Compose replaces it with the value from `.env`.
+
+This is narrower than the `service_overrides` that [ADR-0016](0016-helios-owns-its-routing.md) removed. It covers variables only, no labels, ports or volumes.
+
 This pairs with ADR-0008 (file handling rules) — together they guarantee round-trip fidelity for anything HELIOS wasn't asked to manage.
 
 ## Consequences

@@ -1352,6 +1352,18 @@ class Configuration # rubocop:disable Metrics/ClassLength
     save!
   end
 
+  # Extra variables for a service HELIOS manages, added by hand under
+  # `_unmanaged.service_env.<service>`. The way to set a variable HELIOS does
+  # not know yet. There is no UI for it.
+  def unmanaged_service_env(name)
+    unmanaged_service_envs[name.to_s] || {}
+  end
+
+  # The same for every service at once, keyed by service name.
+  def unmanaged_service_envs
+    unmanaged_section('service_env').select { |_, env| env.is_a?(Hash) }.transform_values(&:stringify_keys)
+  end
+
   # True when `name` is a service preserved verbatim from an existing
   # installation (under `_unmanaged.services`) — HELIOS exports it but does
   # not manage its definition, so it can only be removed, never re-added.
@@ -1531,8 +1543,12 @@ class Configuration # rubocop:disable Metrics/ClassLength
   # would pay for on every rendered service row, and which
   # #remove_unmanaged_service must not write back into config.yaml.
   def unmanaged_services
-    services = @data[UNMANAGED_KEY]&.dig('services')
-    services.is_a?(Hash) ? services : {}
+    unmanaged_section('services')
+  end
+
+  def unmanaged_section(key)
+    section = @data[UNMANAGED_KEY]&.dig(key)
+    section.is_a?(Hash) ? section : {}
   end
 
   # Synthesises the payload a read-only pseudo-setting's survey prefills

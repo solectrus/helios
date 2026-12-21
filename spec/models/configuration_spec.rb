@@ -161,6 +161,24 @@ RSpec.describe Configuration do
       end
     end
 
+    describe '#unmanaged_service_env' do
+      before do
+        with_config_yaml('_unmanaged' => { 'service_env' => { 'redis' => { 'NEW_OPTION' => '1' } } })
+      end
+
+      it 'returns the variables of the service' do
+        expect(described_class.current.unmanaged_service_env('redis')).to eq('NEW_OPTION' => '1')
+        expect(described_class.current.unmanaged_service_env('influxdb')).to eq({})
+      end
+
+      it 'keeps them when another setting is saved' do
+        config = described_class.current
+        config.update('system', config.system.to_h.merge('timezone' => 'Europe/Vienna'))
+
+        expect(described_class.new(described_class.path).unmanaged_service_env('redis')).to eq('NEW_OPTION' => '1')
+      end
+    end
+
     describe '#remove_unmanaged_service' do
       before do
         with_config_yaml(

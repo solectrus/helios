@@ -96,6 +96,12 @@ module Export
       SERVICE_ORDER.select(&:persistent?)
     end
 
+    # Compose reads `$` as the start of a reference. A reference in braces, like
+    # `${INFLUX_TOKEN}`, stays one, every other `$` is meant literally.
+    def self.escape_dollars(value)
+      value.gsub(/\$(?!\{[A-Za-z_])/) { '$$' }
+    end
+
     def initialize(configuration)
       @configuration = configuration
     end
@@ -150,7 +156,28 @@ module Export
       service_hash[:labels] = (Array(service_hash[:labels]) + [WATCHTOWER_LABEL]).uniq
       join_proxy_network!(service_class, service_hash)
       bind_published_ports!(service_hash)
+      add_extra_environment!(service_class, service_hash)
       sort_environment!(service_hash)
+    end
+
+    # Variables the user added by hand under `_unmanaged.service_env`. HELIOS
+    # wins on a name it writes itself, so an entry cannot break what the
+    # configuration derives.
+    def add_extra_environment!(service_class, service_hash)
+      extra = configuration.unmanaged_service_env(service_class.service_name)
+      return if extra.empty?
+
+      extra = extra.transform_values { |value| self.class.escape_dollars(value.to_s) }
+      service_hash[:environment] = merge_environment(service_hash[:environment], extra)
+    end
+
+    # An environment is a list, except for an adopted Traefik, which can bring
+    # a hash.
+    def merge_environment(env, extra)
+      return extra.merge(env) if env.is_a?(Hash)
+
+      taken = Array(env).map { |entry| env_name(entry) }
+      Array(env) + extra.except(*taken).map { |key, value| "#{key}=#{value}" }
     end
 
     # In the "external Traefik" reverse-proxy mode the stack publishes host
@@ -181,9 +208,13 @@ module Export
       return unless env.is_a?(Array)
 
       service_hash[:environment] = env.sort_by do |entry|
-        name = entry.to_s.split('=', 2).first
+        name = env_name(entry)
         [name == 'TZ' ? 0 : 1, natural_sort_key(name)]
       end
+    end
+
+    def env_name(entry)
+      entry.to_s.split('=', 2).first
     end
 
     def natural_sort_key(string)

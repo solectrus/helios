@@ -149,6 +149,10 @@ module SupportBundle
     # would otherwise be replaced everywhere it appears as plain text).
     LOG_REDACTION_MIN_LENGTH = 4
 
+    # A switch like `DISABLE_TOKEN_CHECK=true` has a name that looks secret.
+    # Swept as a literal, its value would garble every other switch.
+    BOOLEAN = /\A(?:true|false)\z/i
+
     # The standard mask is always exactly this many letters wide — the same
     # length regardless of the original value, so nothing about the input's
     # shape (or length) leaks through the bundle.
@@ -177,7 +181,7 @@ module SupportBundle
 
       redact_yaml_sections(data)
       redact_yaml_sensors(data['sensors'])
-      data.dig('_unmanaged', 'services')&.each_value { |service| redact_unmanaged_env_values(service) }
+      redact_yaml_unmanaged(data['_unmanaged'])
 
       YAML.dump(data)
     end
@@ -186,6 +190,14 @@ module SupportBundle
       YAML_KEYS.each { |section, keys| redact_fields(data[section], keys) }
       YAML_BUCKET_KEYS.each { |section, keys| redact_bucket_fields(data[section], keys) }
       YAML_HOST_KEYS.each { |section, keys| redact_host_fields(data[section], keys) }
+    end
+
+    def redact_yaml_unmanaged(unmanaged)
+      return unless unmanaged.is_a?(Hash)
+
+      unmanaged['services']&.each_value { |service| redact_env_values(service['env_values']) if service.is_a?(Hash) }
+      service_env = unmanaged['service_env']
+      service_env.each_value { |values| redact_env_values(values) } if service_env.is_a?(Hash)
     end
 
     def redact_yaml_sensors(sensors)
@@ -226,18 +238,14 @@ module SupportBundle
     end
 
     # Unmanaged services keep their env vars as a free-form `env_values`
-    # hash, so secrets land here under their original spelling rather than
-    # under any name HELIOS knows.
-    def redact_unmanaged_env_values(service)
-      values = service.is_a?(Hash) ? service['env_values'] : nil
+    # hash, and `service_env` holds the ones a user added by hand. So secrets
+    # land here under their original spelling rather than under any name HELIOS
+    # knows.
+    def redact_env_values(values)
       return unless values.is_a?(Hash)
 
       values.each do |key, value|
-        next if value.blank?
-        next if value.is_a?(String) && value.start_with?('${')
-        next unless line_sensitive?(key, value.to_s)
-
-        values[key] = placeholder_for(key, value)
+        values[key] = placeholder_for(key, value) if sensitive_pair?(key, value.to_s)
       end
     end
 
@@ -347,6 +355,24 @@ module SupportBundle
       env_content.each_line.flat_map { |line| line_redactions(line) }
     end
 
+    # The same pairs for variables that are already a hash.
+    def env_redactions(env)
+      env.flat_map do |key, value|
+        next [] unless sensitive_pair?(key, value.to_s)
+
+        compose_spellings(value.to_s).flat_map { |spelling| build_redactions(key.upcase, spelling) }
+      end
+    end
+
+    # A value as it can stand in compose.yaml: each line indented on its own,
+    # a `$` doubled for Compose and a single quote doubled for YAML.
+    def compose_spellings(value)
+      value.lines.map(&:strip)
+           .flat_map { |line| [line, Export::Compose.escape_dollars(line)] }
+           .flat_map { |line| [line, line.gsub("'", "''")] }
+           .uniq
+    end
+
     # Applies redaction pairs to free-form text (e.g. container logs) so
     # the same secrets present in .env are masked when they leak through
     # other channels. Replacement may be a String or a callable — the
@@ -385,7 +411,7 @@ module SupportBundle
     end
 
     def secret_redactions(value)
-      return [] if value.length < LOG_REDACTION_MIN_LENGTH || safe_value?(value)
+      return [] if value.length < LOG_REDACTION_MIN_LENGTH || safe_value?(value) || BOOLEAN.match?(value)
 
       [[value, mask(value)]]
     end
@@ -421,11 +447,12 @@ module SupportBundle
       return nil if line.lstrip.start_with?('#')
 
       match = line.match(ENV_LINE)
-      return nil unless match
-      return nil if match[:value].empty? || match[:value].start_with?('${')
-      return nil unless line_sensitive?(match[:key], match[:value])
+      match if match && sensitive_pair?(match[:key], match[:value])
+    end
 
-      match
+    # An interpolation like `${INFLUX_TOKEN}` carries no value of its own.
+    def sensitive_pair?(key, value)
+      value.present? && !value.start_with?('${') && line_sensitive?(key, value)
     end
 
     def line_sensitive?(key, value)

@@ -10,6 +10,8 @@ Keep every section, an empty one included.
 
 ## New features
 
+- **Services accept extra environment variables.** The section `_unmanaged.service_env` in `config.yaml` holds them for each service. HELIOS keeps them on every update. A variable that HELIOS sets itself stays as it is.
+
 ## Improvements
 
 - **HELIOS ensures a valid Docker image for the dashboard.** Each start installs the newest version of the selected release channel.
