@@ -170,6 +170,21 @@ RSpec.describe SupportBundle do
       expect(result['config.yaml']).to match(/- EVCC_API_TOKEN=[A-Z]{5}$/)
     end
 
+    it 'scrubs an inline value with a doubled dollar sign as the service logs it' do
+      File.write(File.join(data_path, 'helios', 'config.yaml'), <<~YAML)
+        _unmanaged:
+          services:
+            evcc:
+              image: evcc/evcc
+              environment: [EVCC_API_TOKEN=abc$$word]
+      YAML
+      stub_container_logs('logs/evcc.log' => "login with abc$word\n")
+
+      result = entries
+      expect(result['logs/evcc.log']).to match(/\Alogin with [A-Z]{5}\n\z/)
+      expect(result['config.yaml']).not_to include('word')
+    end
+
     it 'does not sweep a boolean out of every file' do
       File.write(
         File.join(data_path, 'helios', 'config.yaml'),

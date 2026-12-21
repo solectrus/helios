@@ -390,10 +390,11 @@ module SupportBundle
     end
 
     # A value as it can stand in compose.yaml: each line indented on its own,
-    # a `$` doubled for Compose and a single quote doubled for YAML.
+    # a `$` doubled for Compose and a single quote doubled for YAML. An imported
+    # service brings the doubled `$` along, while its log shows a single one.
     def compose_spellings(value)
       value.lines.map(&:strip)
-           .flat_map { |line| [line, Export::Compose.escape_dollars(line)] }
+           .flat_map { |line| [line, Export::Compose.escape_dollars(line), line.gsub('$$', '$')] }
            .flat_map { |line| [line, line.gsub("'", "''")] }
            .uniq
     end
