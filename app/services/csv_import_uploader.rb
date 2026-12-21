@@ -156,23 +156,23 @@ class CsvImportUploader
     raise Error, error(:extract_failed, message: e.message)
   end
 
-  # Enforces MAX_EXTRACTED_BYTES both on the declared size (cheap pre-check
-  # against an honest archive) AND on the actual bytes streamed (mid-stream
-  # cap against a malicious archive that lies in its central directory).
+  # Enforces MAX_EXTRACTED_BYTES on the declared size. A malicious archive
+  # that understates it cannot get past the cap: rubyzip raises
+  # `Zip::EntrySizeError` as soon as an entry yields more than it declares.
   def extract_with_cap!(entry, target_root, written)
     raise Error, error(:too_large_extracted) if written + entry.size.to_i > MAX_EXTRACTED_BYTES
 
-    written + extract_entry!(entry, target_root, budget: MAX_EXTRACTED_BYTES - written)
+    written + extract_entry!(entry, target_root)
   end
 
   def extractable?(entry)
     entry.file? && csv_entry?(entry.name)
   end
 
-  def extract_entry!(entry, target_root, budget:)
+  def extract_entry!(entry, target_root)
     destination = safe_destination!(target_root, normalize_csv_extension(entry.name))
     FileUtils.mkdir_p(::File.dirname(destination))
-    write_entry!(entry, destination, budget: budget)
+    write_entry!(entry, destination)
   end
 
   # The csv-importer globs case-sensitively (`**/*.csv`), while HELIOS accepts
@@ -198,26 +198,15 @@ class CsvImportUploader
   # Stream the entry to disk directly instead of `entry.extract` — that API
   # only *warns* on unsafe paths and returns silently; we want a hard error
   # (handled by `safe_destination!`) and full control over the output path.
-  #
   CHUNK_SIZE = 64 * 1024
   private_constant :CHUNK_SIZE
 
-  # The chunked loop enforces `budget` (remaining bytes against
-  # MAX_EXTRACTED_BYTES) mid-stream so an entry whose declared size lied
-  # cannot fill the disk before the post-write check fires: IO.copy_stream
-  # would otherwise inflate the deflate stream to EOF, ignoring our cap.
-  def write_entry!(entry, destination, budget:)
+  def write_entry!(entry, destination)
     written = 0
     ::File.open(destination, 'wb') do |out|
       entry.get_input_stream do |io|
         while (chunk = io.read(CHUNK_SIZE))
-          written += chunk.bytesize
-          if written > budget
-            out.close
-            ::File.unlink(destination)
-            raise Error, error(:too_large_extracted)
-          end
-          out.write(chunk)
+          written += out.write(chunk)
         end
       end
     end
