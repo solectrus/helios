@@ -23,8 +23,8 @@
     "@rails/actioncable": "^8.1.401",
     "highlight.js": "^11.13.0",
     "stimulus-vite-helpers": "^3.1.0",
-    "survey-core": "^3.3.1",
-    "survey-js-ui": "^3.3.1"
+    "survey-core": "^3.4.0",
+    "survey-js-ui": "^3.4.0"
   },
   "devDependencies": {
     "@herb-tools/formatter": "^0.11.3",
