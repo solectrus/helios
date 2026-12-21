@@ -6,7 +6,7 @@
 # drift: nothing failed loudly, the services just fell back to their defaults.
 #
 # So check the exported compose.yaml of every scenario against
-# spec/fixtures/service_env_contract.yml, which records the variables each
+# spec/fixtures/files/service_env_contract.yml, which records the variables each
 # service actually reads — taken from its source, not its documentation.
 RSpec.describe 'Service env contract' do
   # The exporter's own output, one compose.yaml per scenario snapshot — a wider set
@@ -19,7 +19,7 @@ RSpec.describe 'Service env contract' do
     compose_path.dirname.parent.relative_path_from(Rails.root.join('spec/scenarios'))
   end
 
-  let(:contract) { YAML.safe_load_file(Rails.root.join('spec/fixtures/service_env_contract.yml')) }
+  let(:contract) { YAML.safe_load_file(file_fixture('service_env_contract.yml')) }
 
   # Only HELIOS-generated services. Everything else in a scenario's compose.yaml
   # is an unmanaged service passed through verbatim from the user's stack
@@ -63,7 +63,7 @@ RSpec.describe 'Service env contract' do
   it 'covers every managed service' do
     expect(managed_names - contract.keys).to be_empty,
                                              'Managed service without a contract entry — add it to ' \
-                                             'spec/fixtures/service_env_contract.yml'
+                                             'spec/fixtures/files/service_env_contract.yml'
   end
 
   describe 'every variable an exporter emits is one the service reads' do
