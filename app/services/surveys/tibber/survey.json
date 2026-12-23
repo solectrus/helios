@@ -120,8 +120,8 @@
             "default": "Charge the SENEC battery from the grid during cheap periods"
           },
           "description": {
-            "de": "Beladen wird nur bei leerem Speicher, wenn zu wenig Solarstrom in Sicht ist und der Netzstrom deutlich unter dem Durchschnittspreis liegt.",
-            "default": "Charging only happens with an empty battery, when too little solar power is in sight and grid power is clearly below the average price."
+            "de": "Beladen wird nur bei leerem Speicher, wenn zu wenig Solarstrom in Sicht ist und der Netzstrom deutlich unter dem Durchschnittspreis liegt. Richtet den Dienst SENEC-Charger ein.",
+            "default": "Charging only happens with an empty battery, when too little solar power is in sight and grid power is clearly below the average price. Sets up the SENEC Charger service."
           },
           "defaultValue": false
         },
