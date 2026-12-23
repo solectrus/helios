@@ -28,6 +28,7 @@ class SensorMappings
     wallbox_charge_power wallbox_charge_power0 wallbox_charge_power1 wallbox_charge_power2 wallbox_charge_power3
     ev_connected grid_power_plus grid_power_minus current_state current_state_code current_state_ok
     application_version response_duration
+    grid_voltage_l1 grid_voltage_l2 grid_voltage_l3 grid_frequency
   ].freeze
 
   # Each mapping is [measurement, field].

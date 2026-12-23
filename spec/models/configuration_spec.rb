@@ -986,6 +986,14 @@ RSpec.describe Configuration do
         expect(config.senec_ignore_fields).to eq(['wallbox_charge_power1'])
       end
 
+      it 'ignores the fields of the grid meter that an MQTT mapping writes' do
+        config = described_class.current
+        config.add_mqtt_topic('topic' => 'grid/f', 'measurement' => 'SENEC', 'field' => 'grid_frequency')
+        config.add_mqtt_topic('topic' => 'grid/u1', 'measurement' => 'SENEC', 'field' => 'grid_voltage_l1')
+
+        expect(config.senec_ignore_fields).to eq(%w[grid_voltage_l1 grid_frequency])
+      end
+
       it 'keeps a field that a SENEC sensor reads, and leaves out a field SENEC does not write' do
         config = described_class.current
         config.update_sensor('inverter_power', { 'source' => 'senec' })
