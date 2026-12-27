@@ -15,9 +15,9 @@ gem 'aws-sdk-s3'
 gem 'rubyzip'
 
 # Frontend
-gem 'commonmarker'
 gem 'rack-brotli'
 gem 'rails_vite'
+gem 'redcarpet'
 gem 'turbo-rails'
 gem 'view_component'
 

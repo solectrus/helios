@@ -93,7 +93,6 @@ on request at info@solectrus.de.
 | `brotli`               | MIT                |
 | `builder`              | MIT                |
 | `bundler`              | MIT                |
-| `commonmarker`         | MIT                |
 | `concurrent-ruby`      | MIT                |
 | `connection_pool`      | MIT                |
 | `crass`                | MIT                |
@@ -140,6 +139,7 @@ on request at info@solectrus.de.
 | `rake`                 | MIT                |
 | `rbs`                  | BSD-2-Clause, Ruby |
 | `rdoc`                 | Ruby, GPL-2.0-only |
+| `redcarpet`            | MIT                |
 | `reline`               | Ruby               |
 | `rexml`                | BSD-2-Clause       |
 | `rubyzip`              | BSD-2-Clause       |

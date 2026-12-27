@@ -1,5 +1,3 @@
-require 'commonmarker'
-
 module AboutHelper
   PROSE_CLASSES = {
     'h3' => 'text-base-content mt-8 mb-3 text-base font-semibold tracking-tight first:mt-0',
@@ -16,12 +14,8 @@ module AboutHelper
   def render_markdown(markdown)
     return ''.html_safe if markdown.blank?
 
-    html = Commonmarker.to_html(
-      markdown.to_s,
-      options: {
-        render: { escape: true, unsafe: false },
-      },
-    )
+    renderer = Redcarpet::Render::HTML.new(escape_html: true)
+    html = Redcarpet::Markdown.new(renderer).render(markdown.to_s)
     transform_html(html).html_safe # rubocop:disable Rails/OutputSafety
   end
 
