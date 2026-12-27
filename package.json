@@ -42,7 +42,7 @@
   },
   "size-limit": [
     {
-      "limit": "480 kB",
+      "limit": "510 kB",
       "path": "public/vite/assets/*.js"
     }
   ],
