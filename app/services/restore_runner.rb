@@ -76,7 +76,9 @@
 # Mutual exclusion: same CONTAINER_NAME lock as BackupRunner; the
 # cross-runner check (`BackupRunner.running?`) reads docker live, not
 # the IN_PROGRESS_CACHE_TTL cache, so a restore cannot launch against a
-# database that a still-running backup is reading.
+# database that a still-running backup is reading. A second restore is turned
+# away by MUTEX until the first one has its container or its S3 download:
+# before that nothing else shows that a restore is on its way.
 class RestoreRunner < DetachedRunner
   CONTAINER_NAME = 'helios-restore-runner'.freeze
   IMAGE = BackupRunner::IMAGE
@@ -91,6 +93,8 @@ class RestoreRunner < DetachedRunner
   # outside this allowlist falls back to the generic "Restoring…" label.
   KNOWN_PHASES = %i[extracting stopping_services starting_databases
                     restoring_postgres restoring_influx starting_services].freeze
+
+  MUTEX = Mutex.new
 
   SCRIPT = ::File.read(::File.join(__dir__, 'restore_runner', 'restore.sh')).freeze
 
@@ -114,11 +118,28 @@ class RestoreRunner < DetachedRunner
     end
   end
 
-  def start(filename) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
+  def start(filename)
+    raise Error, error(:already_in_progress) unless MUTEX.try_lock
+
+    begin
+      launch(filename)
+    ensure
+      MUTEX.unlock
+    end
+  end
+
+  private
+
+  attr_reader :backup
+
+  def launch(filename) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
     @backup = BackupRepository.find!(filename)
     logger.info("start filename=#{filename} s3=#{BackupRepository.s3?}")
     validate_locks!
     pause_updates!
+    # An update that has only just begun makes the pause wait after all. A
+    # backup or an import can start in the meantime.
+    validate_locks!
     pull_image_if_needed!
     clear_errors!
     RunnerLog.record_started!(:restore)
@@ -147,14 +168,13 @@ class RestoreRunner < DetachedRunner
     raise Error, error(:backup_not_found)
   end
 
-  private
-
-  attr_reader :backup
-
   def validate_locks!
-    raise Error, error(:backup_in_progress) if BackupRunner.running?
+    raise Error, error(:backup_in_progress) if BackupRunner.preparing? || BackupRunner.running?
     raise Error, error(:csv_import_in_progress) if CsvImportRunner.in_progress?
     raise Error, error(:already_in_progress) if self.class.in_progress
+    # A backup or an import waits for the update in its own thread. A restore
+    # starts inside the web request, which must not hang that long.
+    raise Error, error(:update_in_progress) if Orchestration::UpdatePause.update_detected?
   end
 
   def validate_archive!
@@ -277,9 +297,7 @@ class RestoreRunner < DetachedRunner
     Pathname.new(path).absolute? && !path.start_with?("#{host_data_path}/")
   end
 
-  def host_data_path
-    @host_data_path ||= Orchestration::Runner.host_data_path
-  end
+  def host_data_path = @host_data_path ||= Orchestration::Runner.host_data_path
 
   # "1" iff every configured service (minus HELIOS itself) is currently
   # running. The restore script restarts the stack only in that case;

@@ -19,6 +19,7 @@ RSpec.describe RestoreRunner do
   end
 
   before do
+    allow(Orchestration::UpdatePause).to receive(:update_running?).and_return(false)
     allow(Rails.configuration).to receive(:data_path).and_return(data_path)
     FileUtils.mkdir_p(File.join(data_path, 'helios', 'backups'))
     File.write(File.join(data_path, '.env'), "INFLUX_ADMIN_TOKEN=secret-token\n")
@@ -388,6 +389,55 @@ RSpec.describe RestoreRunner do
       allow(BackupRunner).to receive(:running?).and_return(true)
 
       expect { described_class.start(filename) }.to raise_error(described_class::Error, /backup is already/)
+    end
+
+    it 'raises when a backup is still preparing' do
+      allow(BackupRunner).to receive(:preparing?).and_return(true)
+
+      expect { described_class.start(filename) }.to raise_error(described_class::Error, /backup is already/)
+    end
+
+    it 'raises at once while an automatic update is running' do
+      allow(Orchestration::UpdatePause).to receive(:update_running?).and_return(true)
+      allow(Orchestration::UpdatePause).to receive(:pause!)
+
+      expect { described_class.start(filename) }.to raise_error(described_class::Error, /update is currently running/)
+      expect(Orchestration::UpdatePause).not_to have_received(:pause!)
+    end
+
+    [Orchestration::ConnectionError, Docker::Error::ServerError].each do |error|
+      it "leaves a Docker that fails with #{error} to the steps that follow" do
+        allow(Orchestration::UpdatePause).to receive(:update_running?).and_raise(error)
+
+        expect { described_class.start(filename) }.not_to raise_error
+      end
+    end
+
+    it 'raises when a backup has started while the pause waited for an update' do
+      allow(Orchestration::UpdatePause).to receive(:pause!) do
+        allow(BackupRunner).to receive(:preparing?).and_return(true)
+      end
+
+      expect { described_class.start(filename) }.to raise_error(described_class::Error, /backup is already/)
+      expect(state[:open3_calls]).not_to include(array_including('docker', 'run'))
+    end
+
+    it 'turns a second restore away while the first waits for an update' do
+      allow(Orchestration::UpdatePause).to receive(:pause!) do
+        expect { described_class.start(filename) }.to raise_error(described_class::Error, /restore is already/)
+      end
+
+      described_class.start(filename)
+
+      expect(Orchestration::UpdatePause).to have_received(:pause!).once
+      expect(state[:open3_calls].count { |args| args[0..1] == %w[docker run] }).to eq(1)
+    end
+
+    it 'accepts a new restore after a failed one' do
+      allow(BackupRunner).to receive(:running?).and_return(true, false)
+
+      expect { described_class.start(filename) }.to raise_error(described_class::Error, /backup is already/)
+      expect { described_class.start(filename) }.not_to raise_error
     end
 
     it 'raises when a restore is already running' do

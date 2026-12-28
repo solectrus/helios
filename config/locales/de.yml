@@ -352,6 +352,7 @@ de:
         backup_in_progress: 'Eine Sicherung läuft bereits.'
         csv_import_in_progress: 'Ein CSV-Import läuft gerade. Bitte erneut versuchen, sobald er abgeschlossen ist.'
         already_in_progress: 'Eine Wiederherstellung läuft bereits.'
+        update_in_progress: 'Ein automatisches Update läuft gerade. Bitte in einigen Minuten erneut versuchen.'
         backup_not_found: 'Sicherungsdatei wurde nicht gefunden.'
         missing_config: 'Sicherung enthält keine helios/config.yaml.'
         missing_postgres: 'Sicherung enthält keinen PostgreSQL-Datenbank-Dump.'

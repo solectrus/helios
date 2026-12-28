@@ -20,7 +20,7 @@ Keep every section, an empty one included.
 
 - **The support bundle masks secrets of imported services.** This covers passwords and tokens that stand directly in the definition of the service. They are masked in the configuration files and in the logs.
 - **The status stays correct during automatic updates.** A service that still runs counts as running until its new version takes over.
-- **Backups wait for a running update.** An import, a restore and a database upgrade wait too. This prevents that a service stays stopped because HELIOS interrupts its update.
+- **Backups wait for a running update.** An import and a database upgrade wait too, and a restore asks for a new attempt later. This prevents that a service stays stopped because HELIOS interrupts its update.
 - **All services start again after a restore.** This now also works with automatic updates turned on. If a service was stopped before the restore, the other services still stay stopped.
 
 ## Maintenance
