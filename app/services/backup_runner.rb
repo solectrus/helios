@@ -7,6 +7,9 @@
 #   1. `start` (this class, Ruby/HELIOS side)
 #      - validate!         — env, config, tokens, destination, both DB
 #                            services running, no concurrent restore
+#      - mark_pending!     — record the planned filename, so a run that
+#                            dies with HELIOS during the preparation is
+#                            still reported as failed
 #      - pause_updates!    — freeze Watchtower for the whole run, the pull
 #                            included (see Orchestration::UpdatePause)
 #      - pull_image_if_needed!  (docker:cli)
@@ -18,7 +21,6 @@
 #      - run_container!    — `docker run -d` (detached, --rm); the runner
 #                            container outlives the HTTP request and
 #                            even survives a HELIOS restart
-#      - mark_pending!     — record the planned filename for the UI
 #      - start S3 uploader thread if destination == 's3'
 #
 #   2. backup.sh (inside the detached sidecar; positional argv)
@@ -227,13 +229,16 @@ class BackupRunner < DetachedRunner
   # the backup.sh sidecar surfaces its own — an error file in the runtime
   # dir that detect_completion! turns into a red completion card — so the
   # user gets the message on the progress page instead of a button spinner.
-  def run_preparing!
+  def run_preparing! # rubocop:disable Metrics/AbcSize
+    BackupRepository.mark_pending!(backup_filename)
     pause_updates!
     pull_image_if_needed!
     preflight_destination!
     wait_for_starting_databases(POSTGRES_SERVICE, INFLUXDB_SERVICE)
     ensure_databases_available!
     run_container!
+    # Again: the completion of a previous run, still being processed when this
+    # one started, can have removed or replaced the marker.
     BackupRepository.mark_pending!(backup_filename)
     BackupRepository::S3::Uploader.start_async(backup_filename) if BackupRepository.s3?
     self.class.invalidate_in_progress_cache!
@@ -243,9 +248,8 @@ class BackupRunner < DetachedRunner
   end
 
   # Mirror backup.sh's failure contract from the Ruby side: write the message
-  # into /runtime/error.txt and drop a pending marker so detect_completion!
-  # fires even if no /backups poll observed the (possibly very short)
-  # preparing window, then refresh the cache for the next poll.
+  # into /runtime/error.txt and make sure the pending marker is there, so
+  # detect_completion! fires, then refresh the cache for the next poll.
   def capture_preparing_failure!(error)
     BackupRepository.write_error_file!(error.message.presence || "#{error.class}: (no message)")
     BackupRepository.mark_pending!(backup_filename)

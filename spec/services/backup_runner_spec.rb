@@ -257,6 +257,40 @@ RSpec.describe BackupRunner do
         .to eq(I18n.t('backups.runner.unavailable_reasons.postgres_not_running'))
     end
 
+    # An update that replaces HELIOS during the wait takes the preparing thread
+    # with it. The marker is what the next HELIOS reports the lost run from.
+    it 'leaves the pending marker before it waits for an update' do
+      pending = nil
+      allow(Orchestration::UpdatePause).to receive(:pause!) { pending = BackupRepository.storage.pending_filename }
+
+      described_class.start
+
+      expect(pending).to eq('solectrus-backup-20260508-143000.tar')
+    end
+
+    # The completion of a previous run can still be in progress at the start of
+    # this one, and removes the marker when it ends.
+    context 'when a previous completion removes the pending marker meanwhile' do
+      before do
+        allow(Orchestration::UpdatePause).to receive(:pause!) { BackupRepository.storage.clear_pending! }
+      end
+
+      it 'has the marker back once the sidecar runs' do
+        described_class.start
+
+        expect(BackupRepository.storage.pending_filename).to eq('solectrus-backup-20260508-143000.tar')
+      end
+
+      it 'has the marker back when the preparation fails' do
+        allow(Orchestration::DockerCli).to receive(:pull_image).and_return([false, 'no route to host'])
+
+        described_class.start
+
+        expect(find_backup_runner_call).to be_nil
+        expect(BackupRepository.storage.pending_filename).to eq('solectrus-backup-20260508-143000.tar')
+      end
+    end
+
     it 'encodes the filename timestamp in the app timezone' do
       # config.time_zone is Europe/Berlin (set for the whole process), so the
       # filename encodes 14:30 Berlin wall-clock in every thread — web request

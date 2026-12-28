@@ -90,6 +90,7 @@ de:
         backup_in_progress: 'Eine Datensicherung läuft gerade. Bitte später erneut versuchen.'
         restore_in_progress: 'Eine Wiederherstellung läuft gerade. Bitte später erneut versuchen.'
         image_pull_failed: 'Das csv-importer-Image konnte nicht geladen werden: %{output}'
+        interrupted: 'Der Import wurde durch einen Neustart von HELIOS unterbrochen. Bitte die Datei erneut hochladen.'
         start_failed: 'Der csv-importer konnte nicht gestartet werden: %{output}'
         nonzero_exit: 'csv-importer wurde mit Exit-Code %{code} beendet.'
         phases_failed_header: 'Import war erfolgreich, aber die folgenden Schritte sind fehlgeschlagen:'

@@ -91,6 +91,18 @@ RSpec.describe CsvImportRunner do
       end
     end
 
+    # An update that replaces HELIOS during the wait takes the preparing thread
+    # with it, and nothing else would tell that the import never ran.
+    it 'leaves an error behind until the importer is about to start' do
+      while_waiting = nil
+      allow(Orchestration::UpdatePause).to receive(:pause!) { while_waiting = described_class.error_message }
+
+      described_class.start
+
+      expect(while_waiting).to eq(I18n.t('csv_imports.runner.errors.interrupted'))
+      expect(described_class.error_message).to be_nil
+    end
+
     # PostgreSQL has to take requests by the summaries reset that ends the import.
     { 'influxdb' => 'InfluxDB', 'postgresql' => 'PostgreSQL' }.each do |service, name|
       it "launches the importer once a starting #{name} is ready" do

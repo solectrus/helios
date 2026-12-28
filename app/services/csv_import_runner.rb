@@ -84,7 +84,7 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
 
     # True while the background thread is pulling the image + launching the
     # container. Process-local; killed by a HELIOS restart — the user then
-    # simply re-uploads.
+    # gets the error run_preparing! left behind and uploads again.
     def preparing?
       MUTEX.synchronize { @preparing_thread&.alive? || false }
     end
@@ -209,12 +209,18 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
 
   # Body of the preparing thread; surfaces failures into the state file so
   # the UI can show them on the next poll.
+  #
+  # The error written up front is what remains when HELIOS ends during the
+  # preparation, for example because the update that pause_updates! waits for
+  # replaces it. The UI ignores it while this thread is alive.
   def run_preparing!
+    State.write_error!(error(:interrupted))
     pause_updates!
     pull_image_if_needed!
     # PostgreSQL as well: a short import is through before it takes requests,
     # and the summaries reset would then fail.
     wait_for_starting_databases(INFLUXDB_SERVICE, Orchestration::SummariesReset::SERVICE)
+    State.clear_error!
     run_container!
     self.class.invalidate_in_progress_cache!
   rescue StandardError => e
