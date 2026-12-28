@@ -182,16 +182,29 @@ class ComposeJob < ApplicationJob
   # Every errored service is cleaned, not just the one named: `up <service>`
   # (re)starts the service AND its dependencies, so a port-blocked `influxdb`
   # would otherwise be silently revived when `dashboard` is started. A service
-  # carrying a stored error is never cleanly running (a successful operation
-  # clears its error), so removing its container is always safe.
+  # that runs well despite its stored error is left alone: a refused operation
+  # did not touch it, and nothing here would bring it back.
   def remove_errored_containers(action)
     return unless cleanup_action?(action)
 
     Orchestration::ErrorStore.each_key do |name|
+      next if runs_well?(name)
+
       Orchestration::Runner.stop(name)
     rescue Orchestration::Runner::CommandError
       nil
     end
+  end
+
+  def runs_well?(service_name)
+    Orchestration::Container.invalidate_cache
+    container = Orchestration::Container.find(service_name)
+    return true if %i[ok starting].include?(container&.effective_status)
+
+    # Frozen by the update pause of this very job, which reads as stopped.
+    service_name == Orchestration::UpdatePause::SERVICE && container&.status == 'paused'
+  rescue Orchestration::ConnectionError, Docker::Error::DockerError
+    false
   end
 
   # Actions that bring containers up and therefore must start from a clean,

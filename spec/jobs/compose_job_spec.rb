@@ -47,6 +47,50 @@ RSpec.describe ComposeJob do
         expect(Orchestration::Runner).to have_received(:start).with('redis')
       end
 
+      # A refused operation leaves an error at a service that runs well. An
+      # unhealthy one has to go: `up` would leave its container as it is and
+      # fail again for every service that waits for it.
+      { ok: 'keeps', starting: 'keeps', error: 'removes', stopped: 'removes' }.each do |effective_status, verb|
+        it "#{verb} an errored container with status #{effective_status}" do
+          Orchestration::ErrorStore.set('influxdb', 'some error')
+          influxdb = instance_double(Orchestration::Container, effective_status:)
+          allow(Orchestration::Container).to receive(:find).and_return(nil)
+          allow(Orchestration::Container).to receive(:find).with('influxdb').and_return(influxdb)
+          stopped = []
+          allow(Orchestration::Runner).to receive(:stop) { |name| stopped << name }
+
+          described_class.perform_now(:start, 'dashboard')
+
+          expect(stopped).to eq(verb == 'removes' ? ['influxdb'] : [])
+        end
+      end
+
+      # A recreate freezes Watchtower before it cleans up. Removed at that
+      # moment, nothing would bring the automatic updates back.
+      { 'paused' => 'keeps', 'exited' => 'removes' }.each do |status, verb|
+        it "#{verb} an errored Watchtower that is #{status}" do
+          Orchestration::ErrorStore.set('watchtower', 'some error')
+          watchtower = instance_double(Orchestration::Container, effective_status: :stopped, status:)
+          allow(Orchestration::Container).to receive(:find).and_return(nil)
+          allow(Orchestration::Container).to receive(:find).with('watchtower').and_return(watchtower)
+          stopped = []
+          allow(Orchestration::Runner).to receive(:stop) { |name| stopped << name }
+
+          described_class.perform_now(:start, 'dashboard')
+
+          expect(stopped).to eq(verb == 'removes' ? ['watchtower'] : [])
+        end
+      end
+
+      it 'removes the errored container when its state cannot be read' do
+        Orchestration::ErrorStore.set('influxdb', 'port is already allocated')
+        allow(Orchestration::Container).to receive(:find).and_raise(Orchestration::ConnectionError)
+
+        described_class.perform_now(:start, 'redis')
+
+        expect(Orchestration::Runner).to have_received(:stop).with('influxdb')
+      end
+
       it 'does not tear down a healthy service that has no stored error' do
         described_class.perform_now(:start, 'redis')
 
