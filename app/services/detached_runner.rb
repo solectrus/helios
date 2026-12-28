@@ -60,6 +60,11 @@ class DetachedRunner
   INFLUX_STAGING_DIRNAME = 'influx-backup-staging'.freeze
   INFLUX_STAGING_MOUNT = '/influx-backup-staging'.freeze
 
+  # How long a launch waits for a database that is still starting. InfluxDB
+  # with a long history loads its shards for a minute or more on a slow host.
+  DATABASE_START_WAIT = 2.minutes
+  DATABASE_POLL_INTERVAL = 2.seconds
+
   class << self
     delegate :start, to: :new
 
@@ -186,6 +191,38 @@ class DetachedRunner
   # flight, so the next tick thaws Watchtower on its own.
   def pause_updates!
     Orchestration::UpdatePause.pause!(self.class::UPDATE_PAUSE_REASON)
+  end
+
+  # An update counts as finished once the replacement of a container has
+  # started, which is before a database in it takes requests. A database that
+  # is not up in time is left to the run itself, which reports the real cause.
+  def wait_for_starting_databases(*services)
+    deadline = DATABASE_START_WAIT.from_now
+    (DATABASE_START_WAIT / DATABASE_POLL_INTERVAL).to_i.times do
+      return unless database_starting_or_unknown?(services)
+      # A Docker that answers slowly must not stretch the wait.
+      break if Time.current > deadline
+
+      sleep DATABASE_POLL_INTERVAL
+    end
+    logger.warn("#{services.join(', ')} still starting after #{DATABASE_START_WAIT.inspect}, going on anyway")
+  end
+
+  # One failed poll says nothing about the databases, and must not end the run.
+  # A failed inspect does not raise: it leaves `json` empty, and the container
+  # would pass for ready.
+  #
+  # An error counts as starting too: Docker reports a database that loads for
+  # longer than the health check allows as unhealthy, until it is ready.
+  def database_starting_or_unknown?(services)
+    Orchestration::Container.invalidate_cache
+    services.any? do |service|
+      container = Orchestration::Container.find(service)
+      container && (container.json.nil? || %i[starting error].include?(container.effective_status))
+    end
+  rescue StandardError => e
+    logger.warn("cannot check whether #{services.join(', ')} still starts: #{e.class}: #{e.message}")
+    true
   end
 
   # Always pull — every runner points at a floating tag (see each runner's

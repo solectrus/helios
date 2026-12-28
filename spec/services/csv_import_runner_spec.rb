@@ -33,9 +33,10 @@ RSpec.describe CsvImportRunner do
       name: 'solectrus-influxdb-1',
       service_name: 'influxdb',
       running?: true,
+      effective_status: :ok,
       json: { 'NetworkSettings' => { 'Networks' => { 'solectrus_default' => {} } } },
     )
-    postgres_container = instance_double(Orchestration::Container, running?: true)
+    postgres_container = instance_double(Orchestration::Container, running?: true, effective_status: :ok, json: {})
     allow(Orchestration::Container).to receive(:find).with('influxdb').and_return(influx_container)
     allow(Orchestration::Container).to receive(:find).with('postgresql').and_return(postgres_container)
     # The import pauses automatic updates; no Watchtower in this stack.
@@ -88,6 +89,40 @@ RSpec.describe CsvImportRunner do
         expect(cmd).to include('-e', 'INFLUX_BUCKET=solectrus')
         expect(cmd).to include(described_class::IMAGE)
       end
+    end
+
+    # PostgreSQL has to take requests by the summaries reset that ends the import.
+    { 'influxdb' => 'InfluxDB', 'postgresql' => 'PostgreSQL' }.each do |service, name|
+      it "launches the importer once a starting #{name} is ready" do
+        database = Orchestration::Container.find(service)
+        allow(database).to receive(:effective_status).and_return(:starting, :ok)
+        runs_while_waiting = nil
+        allow_any_instance_of(described_class).to receive(:sleep) do # rubocop:disable RSpec/AnyInstance
+          runs_while_waiting = open3_calls.count { |args| args[0..1] == %w[docker run] }
+        end
+
+        described_class.start
+
+        expect(runs_while_waiting).to eq(0)
+        expect(open3_calls.count { |args| args[0..1] == %w[docker run] }).to eq(1)
+      end
+    end
+
+    it 'joins the network of the InfluxDB container that an update has put in place' do
+      replacement = instance_double(
+        Orchestration::Container,
+        service_name: 'influxdb',
+        effective_status: :ok,
+        json: { 'NetworkSettings' => { 'Networks' => { 'replacement_network' => {} } } },
+      )
+      allow(Orchestration::UpdatePause).to receive(:pause!) do
+        allow(Orchestration::Container).to receive(:find).with('influxdb').and_return(replacement)
+      end
+
+      described_class.start
+
+      run = open3_calls.find { |args| args[0..1] == %w[docker run] }
+      expect(run).to include('--network', 'replacement_network')
     end
 
     it 'pulls and runs the image of the chosen channel' do

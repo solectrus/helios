@@ -212,6 +212,9 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
   def run_preparing!
     pause_updates!
     pull_image_if_needed!
+    # PostgreSQL as well: a short import is through before it takes requests,
+    # and the summaries reset would then fail.
+    wait_for_starting_databases(INFLUXDB_SERVICE, Orchestration::SummariesReset::SERVICE)
     run_container!
     self.class.invalidate_in_progress_cache!
   rescue StandardError => e
@@ -315,9 +318,9 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
 
   def image = "#{REPOSITORY}:#{@channel}"
 
-  def influxdb_container
-    @influxdb_container ||= Orchestration::Container.find(INFLUXDB_SERVICE)
-  end
+  # Not memoized: an update can replace the container between validate! and
+  # the launch.
+  def influxdb_container = Orchestration::Container.find(INFLUXDB_SERVICE)
 
   def docker_run_command
     [
@@ -335,15 +338,13 @@ class CsvImportRunner < DetachedRunner # rubocop:disable Metrics/ClassLength
   # the default bridge network is fine.
   def network_args
     return [] if Configuration.current.collectors_only?
-    return [] unless influx_network_name
 
-    ['--network', influx_network_name]
+    network = influx_network_name
+    network ? ['--network', network] : []
   end
 
   def influx_network_name
-    return nil unless influxdb_container
-
-    networks = influxdb_container.json&.dig('NetworkSettings', 'Networks')
+    networks = influxdb_container&.json&.dig('NetworkSettings', 'Networks')
     networks&.keys&.first
   end
 

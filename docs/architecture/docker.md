@@ -289,6 +289,8 @@ The recreate is included because [`ComposeJob`](../../app/jobs/compose_job.rb) r
 
 Before it pauses Watchtower, HELIOS waits up to two minutes for a running update to finish. It recognizes one by the temporary container names that Watchtower uses during a replacement (`NAME-replacement-ID`, `NAME-replaced-ID`). An interrupted update can leave these names behind until the next session of Watchtower, by default a day later. HELIOS therefore ignores them when the newest container of the service is older than 15 minutes. A pause between the stop of the old container and the start of its replacement would leave the service down for the whole operation.
 
+The update is finished as soon as the replacement has started, but a database then still needs time until it takes requests. A backup and a CSV import therefore wait up to two more minutes while the health check of a database reports `starting` or `unhealthy`. Docker reports `unhealthy` when a database loads for longer than the health check allows.
+
 If HELIOS itself still waits for its replacement after these two minutes, HELIOS does not pause Watchtower. Only Watchtower can start the new HELIOS, and only HELIOS can end the pause. The operation then runs without this protection.
 
 The failure mode to avoid is a leaked pause – a stack that silently never sees another update. Hence:

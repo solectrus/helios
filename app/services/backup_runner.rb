@@ -231,6 +231,8 @@ class BackupRunner < DetachedRunner
     pause_updates!
     pull_image_if_needed!
     preflight_destination!
+    wait_for_starting_databases(POSTGRES_SERVICE, INFLUXDB_SERVICE)
+    ensure_databases_available!
     run_container!
     BackupRepository.mark_pending!(backup_filename)
     BackupRepository::S3::Uploader.start_async(backup_filename) if BackupRepository.s3?
@@ -261,6 +263,15 @@ class BackupRunner < DetachedRunner
 
     reason = unavailable_reason
     raise Error, reason if reason
+  end
+
+  # Repeats the database part of validate! right before the launch: the wait
+  # for an update and the pull take minutes, enough for a database container
+  # to disappear. Reads what the last poll of wait_for_starting_databases has
+  # just cached: a fresh inspect that fails would pass for a missing mount.
+  def ensure_databases_available!
+    key = database_unavailable_reason_key
+    raise Error, reason(key) if key
   end
 
   # External-only: probe the destination once via a short-lived sidecar
@@ -309,17 +320,13 @@ class BackupRunner < DetachedRunner
     ::File.join(Orchestration::Runner.host_data_path, 'helios', 'config.yaml')
   end
 
-  def postgres_container_name
-    @postgres_container_name ||= Orchestration::Container.find(POSTGRES_SERVICE)&.name
-  end
+  # Not memoized: an update can replace the containers between validate! and
+  # the launch.
+  def postgres_container_name = Orchestration::Container.find(POSTGRES_SERVICE)&.name
 
-  def influxdb_container_name
-    influxdb_container&.name
-  end
+  def influxdb_container_name = influxdb_container&.name
 
-  def influxdb_container
-    @influxdb_container ||= Orchestration::Container.find(INFLUXDB_SERVICE)
-  end
+  def influxdb_container = Orchestration::Container.find(INFLUXDB_SERVICE)
 
   # The sidecar and the InfluxDB container exchange the dump through the
   # shared INFLUX_STAGING_MOUNT bind mount. A container created before that

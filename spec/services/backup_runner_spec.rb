@@ -23,12 +23,14 @@ RSpec.describe BackupRunner do
 
     allow(Orchestration::Runner).to receive(:host_data_path).and_return(host_data_path)
     allow(Orchestration::Container).to receive(:find).with('postgresql').and_return(
-      instance_double(Orchestration::Container, name: 'solectrus-postgresql-1'),
+      instance_double(Orchestration::Container, name: 'solectrus-postgresql-1', effective_status: :ok, json: {}),
     )
     allow(Orchestration::Container).to receive(:find).with('influxdb').and_return(
       instance_double(
         Orchestration::Container,
         name: 'solectrus-influxdb-1',
+        effective_status: :ok,
+        json: {},
         mount_source: "#{host_data_path}/influx-backup-staging",
       ),
     )
@@ -125,6 +127,134 @@ RSpec.describe BackupRunner do
         ['secret-token', 'solectrus-backup-20260508-143000.tar', '2026-05-08',
          'solectrus-postgresql-1', 'solectrus-influxdb-1'],
       )
+    end
+
+    it 'passes the names of the containers that an update has put in place' do
+      allow(Orchestration::UpdatePause).to receive(:pause!) do
+        %w[postgresql influxdb].each do |service|
+          allow(Orchestration::Container).to receive(:find).with(service).and_return(
+            instance_double(
+              Orchestration::Container,
+              name: "replacement-#{service}", effective_status: :ok, json: {}, mount_source: '/staging',
+            ),
+          )
+        end
+      end
+
+      described_class.start
+
+      expect(find_backup_runner_call.last(2)).to eq(%w[replacement-postgresql replacement-influxdb])
+    end
+
+    # Watchtower is through as soon as the new container has started. InfluxDB
+    # then still loads its shards, and a dump would fail.
+    context 'when a database is still starting' do
+      let(:influxdb) { Orchestration::Container.find('influxdb') }
+
+      it 'launches the dump once the database is ready' do
+        allow(influxdb).to receive(:effective_status).and_return(:starting, :starting, :ok)
+        waits = 0
+        allow_any_instance_of(described_class).to receive(:sleep) do # rubocop:disable RSpec/AnyInstance
+          waits += 1
+          expect(find_backup_runner_call).to be_nil
+        end
+
+        described_class.start
+
+        expect(waits).to eq(2)
+        expect(find_backup_runner_call).not_to be_nil
+      end
+
+      # Docker calls a database unhealthy that loads for longer than the start
+      # period and the retries of its health check.
+      it 'keeps waiting when the database is unhealthy before it is ready' do
+        allow(influxdb).to receive(:effective_status).and_return(:starting, :error, :ok)
+        waits = 0
+        allow_any_instance_of(described_class).to receive(:sleep) { waits += 1 } # rubocop:disable RSpec/AnyInstance
+
+        described_class.start
+
+        expect(waits).to eq(2)
+        expect(find_backup_runner_call).not_to be_nil
+      end
+
+      it 'keeps waiting when a single poll fails' do
+        polls = 0
+        allow(influxdb).to receive(:effective_status) do
+          polls += 1
+          raise Orchestration::ConnectionError, 'timeout' if polls == 1
+
+          :ok
+        end
+        allow_any_instance_of(described_class).to receive(:sleep) # rubocop:disable RSpec/AnyInstance
+
+        described_class.start
+
+        expect(polls).to eq(2)
+        expect(find_backup_runner_call).not_to be_nil
+      end
+
+      # Container swallows the error of a failed inspect. The container then has
+      # neither a health status nor mounts.
+      it 'keeps waiting when a container cannot be inspected' do
+        allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+        raw = instance_double(
+          Docker::Container,
+          id: 'influxdb-id',
+          info: { 'Names' => ['/solectrus-influxdb-1'], 'State' => 'running', 'Labels' => {} },
+        )
+        inspected = { 'Mounts' => [{ 'Destination' => '/influx-backup-staging', 'Source' => '/staging' }] }
+        allow(raw).to receive(:json).and_return(inspected)
+        allow(Orchestration::Container).to receive(:find).with('influxdb') { Orchestration::Container.new(raw) }
+        allow(Orchestration::UpdatePause).to receive(:pause!) do
+          Rails.cache.clear
+          answers = [-> { raise Docker::Error::TimeoutError }, -> { inspected }]
+          allow(raw).to receive(:json) { (answers.shift || -> { raise Docker::Error::TimeoutError }).call }
+        end
+        waits = 0
+        allow_any_instance_of(described_class).to receive(:sleep) { waits += 1 } # rubocop:disable RSpec/AnyInstance
+
+        described_class.start
+
+        expect(waits).to eq(1)
+        expect(find_backup_runner_call).not_to be_nil
+      end
+
+      it 'does not wait longer when Docker answers slowly' do
+        polls = 0
+        allow(influxdb).to receive(:effective_status) do
+          polls += 1
+          freeze_at(frozen_time + (polls * 50.seconds))
+          :starting
+        end
+        allow_any_instance_of(described_class).to receive(:sleep) # rubocop:disable RSpec/AnyInstance
+
+        described_class.start
+
+        expect(polls).to eq(3)
+        expect(find_backup_runner_call).not_to be_nil
+      end
+
+      it 'goes on when the database does not get ready in time' do
+        allow(influxdb).to receive(:effective_status).and_return(:starting)
+        allow_any_instance_of(described_class).to receive(:sleep) # rubocop:disable RSpec/AnyInstance
+
+        described_class.start
+
+        expect(find_backup_runner_call).not_to be_nil
+      end
+    end
+
+    it 'names the missing database when its container is gone by the launch' do
+      allow(Orchestration::UpdatePause).to receive(:pause!) do
+        allow(Orchestration::Container).to receive(:find).with('postgresql').and_return(nil)
+      end
+
+      described_class.start
+
+      expect(find_backup_runner_call).to be_nil
+      expect(BackupRepository.storage.read_error_file)
+        .to eq(I18n.t('backups.runner.unavailable_reasons.postgres_not_running'))
     end
 
     it 'encodes the filename timestamp in the app timezone' do
