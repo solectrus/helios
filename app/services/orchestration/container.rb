@@ -40,14 +40,16 @@ module Orchestration
       end
 
       def find(service_name, project: nil)
-        with_docker_connection(project:) do |proj|
-          raw =
-            project_containers(proj).find do |c|
-              c.info.dig('Labels', COMPOSE_SERVICE_LABEL) == service_name.to_s
-            end
+        by_service(all(project:))[service_name.to_s]
+      end
 
-          raw ? new(raw) : nil
-        end
+      # One container per service. During an update Watchtower keeps the old
+      # container next to its replacement, and both carry the same service
+      # label: first the replacement waits unstarted while the old one still
+      # runs, then the old one lingers stopped while the replacement runs.
+      # Neither the first nor the last of the list is right in both phases.
+      def by_service(containers = all)
+        containers.group_by(&:service_name).transform_values { |group| group.one? ? group.first : current(group) }
       end
 
       # Drops both the container list and all cached container inspects.
@@ -64,6 +66,14 @@ module Orchestration
       end
 
       private
+
+      # Docker lists the newest container first, which settles the case where
+      # none of them is up. A one-off container (`compose run`) carries the
+      # service label too, but never stands in for the service itself.
+      def current(containers)
+        containers = containers.reject(&:one_off?).presence || containers
+        containers.find(&:stoppable?) || containers.first
+      end
 
       def with_docker_connection(project: nil)
         Orchestration::Connection.configure!
@@ -87,11 +97,9 @@ module Orchestration
 
         # Slow path: coalesce so concurrent misses trigger a single Docker call.
         LIST_FETCH_MUTEX.synchronize do
-          Rails
-            .cache
-            .fetch(LIST_CACHE_KEY, expires_in: CACHE_TTL) do
-              Docker::Container.all(all: true)
-            end
+          Rails.cache.fetch(LIST_CACHE_KEY, expires_in: CACHE_TTL) do
+            Docker::Container.all(all: true)
+          end
         end
       end
     end
@@ -116,6 +124,8 @@ module Orchestration
     def service_name
       raw_container.info.dig('Labels', COMPOSE_SERVICE_LABEL)
     end
+
+    def one_off? = raw_container.info.dig('Labels', COMPOSE_ONEOFF_LABEL) == 'True'
 
     def image
       raw_container.info['Image']

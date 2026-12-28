@@ -83,7 +83,7 @@ module Orchestration
       # inspect call.
       def protected?(container)
         container.service_name == Runner::SELF_SERVICE ||
-          container.info.dig('Labels', COMPOSE_ONEOFF_LABEL) == 'True'
+          container.one_off?
       end
 
       def networks(container)

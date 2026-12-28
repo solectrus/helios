@@ -298,6 +298,12 @@ While paused, Watchtower is left out of [`StackStatus`](../../app/services/orche
 
 A "Start all" from the UI is not blocked and brings Watchtower back — an explicit user action outranks the pause. The marker stays consistent, the sweep simply finds the service already running.
 
+### Two Containers per Service During an Update
+
+Since version 1.25, Watchtower creates the replacement before it stops the old container, and removes the old one only after every replacement has started. Until then a service has two containers with the same Compose labels. First the replacement waits unstarted next to the running container, later the stopped old container remains next to the running replacement.
+
+`Orchestration::Container.find` and `.by_service` therefore pick the running container. Code that needs the container of a service must use one of them. `Container.all` returns both containers.
+
 ### Interrupted PostgreSQL Upgrades
 
 The major-version upgrade ([`PostgresqlUpgrade`](../../app/services/orchestration/postgresql_upgrade.rb)) is the one long-running operation that cannot be handed to a detached sidecar: it rewrites `config.yaml` and `compose.yaml` between the Docker calls. It therefore dies with the HELIOS process — and it has a window between emptying the data directory and restoring the dump where dying means the database is gone and only the dump file holds the data.

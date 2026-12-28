@@ -12,7 +12,7 @@ class ServicesController < ApplicationController
     # The orphan check needs the container list either way (it fetches its own
     # when given none), so load it once and hand it to both.
     all_containers = Orchestration::Container.all
-    @containers = all_containers.index_by(&:service_name) if render_rows_eagerly?(all_containers)
+    @containers = Orchestration::Container.by_service(all_containers) if render_rows_eagerly?(all_containers)
 
     @orphaned_containers = Orchestration::OrphanedServices.detect(
       compose_services: compose.services,

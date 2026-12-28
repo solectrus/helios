@@ -101,7 +101,7 @@ module Services
 
     def containers_by_service
       @containers_by_service ||=
-        Orchestration::Container.all.index_by(&:service_name)
+        Orchestration::Container.by_service
     end
   end
 end

@@ -19,5 +19,6 @@ Keep every section, an empty one included.
 ## Fixes
 
 - **The support bundle masks secrets of imported services.** This covers passwords and tokens that stand directly in the definition of the service. They are masked in the configuration files and in the logs.
+- **The status stays correct during automatic updates.** A service that still runs counts as running until its new version takes over.
 
 ## Maintenance

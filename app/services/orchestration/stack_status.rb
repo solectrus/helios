@@ -110,7 +110,7 @@ module Orchestration
     private
 
     def refresh_service_statuses
-      containers_by_name = Orchestration::Container.all.index_by(&:service_name)
+      containers_by_name = Orchestration::Container.by_service
 
       @service_statuses.clear
       counted_services.each do |cs|

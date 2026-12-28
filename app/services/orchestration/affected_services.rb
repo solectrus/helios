@@ -167,7 +167,7 @@ module Orchestration
       end
 
       changed = changed_services(expected, deployed)
-      containers = Container.all.index_by(&:service_name)
+      containers = Container.by_service
       yield(changed, containers)
     rescue Runner::CommandError, ConnectionError => e
       logger.error(e.message)

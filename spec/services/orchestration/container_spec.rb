@@ -54,6 +54,53 @@ RSpec.describe Orchestration::Container do
     end
   end
 
+  describe 'a service with several containers' do
+    def docker_container(name, state, labels = {})
+      instance_double(
+        Docker::Container,
+        id: name,
+        info: {
+          'Names' => ["/#{name}"],
+          'State' => state,
+          'Labels' => {
+            'com.docker.compose.project' => 'solectrus',
+            'com.docker.compose.service' => 'dashboard',
+          }.merge(labels),
+        },
+      )
+    end
+
+    def found(*containers)
+      allow(described_class).to receive(:fetch_all_containers).and_return(containers)
+      described_class.find('dashboard', project: 'solectrus').name
+    end
+
+    # The states a real Watchtower 1.26 update goes through, newest container
+    # first, as Docker lists them.
+    {
+      'the old one while the replacement waits' =>
+        [%w[dashboard-1-replacement-abc created], %w[dashboard-1 running]],
+      'the old one while it is paused' =>
+        [%w[dashboard-1-replacement-abc created], %w[dashboard-1 paused]],
+      'the replacement before it starts' =>
+        [%w[dashboard-1 created], %w[dashboard-1-replaced-abc exited]],
+      'the replacement once it runs' =>
+        [%w[dashboard-1 running], %w[dashboard-1-replaced-abc exited]],
+    }.each do |description, containers|
+      it "picks #{description}" do
+        expect(found(*containers.map { |args| docker_container(*args) })).to eq('dashboard-1')
+      end
+    end
+
+    %w[running exited].each do |state|
+      it "picks the #{state} service container over a one-off container" do
+        one_off = docker_container('dashboard-run-1', 'running', 'com.docker.compose.oneoff' => 'True')
+
+        expect(found(one_off, docker_container('dashboard-1', state))).to eq('dashboard-1')
+      end
+    end
+  end
+
   describe '#config_hash' do
     it 'reads the compose config hash off the labels, and is nil without one' do
       expect(container.config_hash).to be_nil
