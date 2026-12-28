@@ -284,8 +284,9 @@ class RestoreRunner < DetachedRunner
   # "1" iff every configured service (minus HELIOS itself) is currently
   # running. The restore script restarts the stack only in that case;
   # otherwise it leaves manually-stopped services alone after the restore.
+  # Paused is not stopped: pause_updates! has just frozen Watchtower.
   def restart_after_flag
-    running = Orchestration::Container.all.select(&:running?).filter_map(&:service_name)
+    running = Orchestration::Container.all.select { it.running? || it.status == 'paused' }.filter_map(&:service_name)
     (services_except_self - running).empty? ? '1' : '0'
   end
 

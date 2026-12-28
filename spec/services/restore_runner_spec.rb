@@ -260,6 +260,24 @@ RSpec.describe RestoreRunner do
       expect(run[placeholder_index + 7]).to eq('1')
     end
 
+    it 'does not take the paused Watchtower for a stopped service' do
+      names = %w[helios postgresql influxdb watchtower]
+      allow(Compose).to receive(:load).and_return(
+        instance_double(Compose::File, services: instance_double(Compose::ServiceCollection, names:)),
+      )
+      allow(Orchestration::Container).to receive(:all).and_return(
+        names.map do |name|
+          mock_container("solectrus-#{name}-1", name, status: name == 'watchtower' ? 'paused' : 'running')
+        end,
+      )
+
+      described_class.start(filename)
+
+      run = state[:open3_calls].find { |args| args[0..1] == %w[docker run] }
+      placeholder_index = run.index('_')
+      expect(run[placeholder_index + 7]).to eq('1')
+    end
+
     it 'passes restart-after flag "0" when a configured service has no container at all' do
       allow(Orchestration::Container).to receive(:all).and_return(
         [
@@ -693,7 +711,7 @@ RSpec.describe RestoreRunner do
     YAML
   end
 
-  def mock_container(name, service_name, running:)
-    instance_double(Orchestration::Container, name: name, service_name: service_name, running?: running)
+  def mock_container(name, service_name, running: true, status: running ? 'running' : 'exited')
+    instance_double(Orchestration::Container, name:, service_name:, status:, running?: status == 'running')
   end
 end
