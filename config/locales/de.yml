@@ -117,10 +117,11 @@ de:
   orchestration:
     postgresql_upgrade:
       not_upgradable: 'Es ist kein PostgreSQL-Upgrade verfügbar.'
+      update_in_progress: 'Ein automatisches Update läuft gerade. Das PostgreSQL-Upgrade hat nicht stattgefunden. Bitte in einigen Minuten erneut versuchen.'
       dump_failed: 'Datenbank-Sicherung (pg_dumpall) fehlgeschlagen: %{detail}'
       dump_incomplete: 'Die Datenbank-Sicherung (pg_dumpall) ist unvollständig. Das Upgrade wurde abgebrochen, bevor Daten verändert wurden.'
       wipe_failed: 'Das PostgreSQL-Datenverzeichnis konnte nicht geleert werden: %{detail}'
-      not_ready: 'Das aktualisierte PostgreSQL wurde nicht rechtzeitig betriebsbereit.'
+      not_ready: 'PostgreSQL wurde nicht rechtzeitig betriebsbereit.'
       restore_failed: 'Wiederherstellen der Datenbank fehlgeschlagen: %{detail}'
       verify_failed: 'Überprüfung fehlgeschlagen: Die wiederhergestellte Datenbank hat %{actual} Tabellen, erwartet wurden %{expected}.'
       auth_failed: 'Überprüfung fehlgeschlagen: Die aktualisierte Datenbank akzeptiert das konfigurierte Passwort nicht (%{detail}).'

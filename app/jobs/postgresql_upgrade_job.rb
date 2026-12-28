@@ -24,9 +24,13 @@ class PostgresqlUpgradeJob < ApplicationJob
   # an update pause. Unlike the detached runners, this operation finishes
   # inside the HELIOS process, so it can end the pause itself.
   def perform(recover: false)
-    Orchestration::UpdatePause.pause!(:postgresql_upgrade)
     Orchestration::ErrorStore.clear(SERVICE)
-    recover ? Orchestration::PostgresqlUpgrade.recover! : Orchestration::PostgresqlUpgrade.call
+    if recover
+      pause_updates!
+      Orchestration::PostgresqlUpgrade.recover!
+    else
+      Orchestration::PostgresqlUpgrade.call { pause_updates_or_abort! }
+    end
   rescue Orchestration::PostgresqlUpgrade::UpgradeError => e
     logger.error("PostgresqlUpgradeJob failed: #{e.message}")
     Orchestration::ErrorStore.set(SERVICE, e.message)
@@ -42,6 +46,18 @@ class PostgresqlUpgradeJob < ApplicationJob
   end
 
   private
+
+  def pause_updates! = Orchestration::UpdatePause.pause!(:postgresql_upgrade)
+
+  # UpdatePause leaves Watchtower running while HELIOS itself is still to be
+  # replaced. Nothing has been changed yet, so the upgrade can still be refused.
+  def pause_updates_or_abort!
+    pause_updates!
+    return unless Orchestration::UpdatePause.update_running?
+
+    raise Orchestration::PostgresqlUpgrade::UpgradeError,
+          I18n.t('orchestration.postgresql_upgrade.update_in_progress')
+  end
 
   def broadcast
     Orchestration::Container.invalidate_cache

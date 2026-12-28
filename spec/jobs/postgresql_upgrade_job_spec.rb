@@ -124,10 +124,29 @@ RSpec.describe PostgresqlUpgradeJob do
       before do
         allow(Orchestration::UpdatePause).to receive(:pause!)
         allow(Orchestration::UpdatePause).to receive(:resume_if_idle!)
+        allow(Orchestration::UpdatePause).to receive(:update_running?).and_return(false)
+      end
+
+      it 'refuses the upgrade when the update still runs after the wait' do
+        allow(Orchestration::UpdatePause).to receive(:update_running?).and_return(true)
+        upgrade = Orchestration::PostgresqlUpgrade.new
+        allow(Orchestration::PostgresqlUpgrade).to receive(:new).and_return(upgrade)
+        allow(upgrade).to receive(:prepare!)
+        allow(upgrade).to receive(:ensure_running!)
+
+        described_class.perform_now
+
+        aggregate_failures do
+          expect(upgrade).not_to have_received(:prepare!)
+          expect(Orchestration::PostgresqlUpgrade).not_to be_interrupted
+          expect(Orchestration::ErrorStore.get('postgresql'))
+            .to eq(I18n.t('orchestration.postgresql_upgrade.update_in_progress'))
+        end
       end
 
       it 'holds it for the whole run' do
-        allow(Orchestration::PostgresqlUpgrade).to receive(:call) do
+        allow(Orchestration::PostgresqlUpgrade).to receive(:call) do |&before_start|
+          before_start.call
           expect(Orchestration::UpdatePause).to have_received(:pause!).with(:postgresql_upgrade)
           expect(Orchestration::UpdatePause).not_to have_received(:resume_if_idle!)
           true
@@ -136,6 +155,16 @@ RSpec.describe PostgresqlUpgradeJob do
         described_class.perform_now
 
         expect(Orchestration::UpdatePause).to have_received(:resume_if_idle!)
+      end
+
+      it 'holds it for a recovery as well' do
+        allow(Orchestration::PostgresqlUpgrade).to receive(:recover!) do
+          expect(Orchestration::UpdatePause).to have_received(:pause!).with(:postgresql_upgrade)
+        end
+
+        described_class.perform_now(recover: true)
+
+        expect(Orchestration::PostgresqlUpgrade).to have_received(:recover!)
       end
 
       it 'releases it only after the pending flag is cleared' do

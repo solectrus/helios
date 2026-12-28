@@ -17,6 +17,7 @@ module Orchestration
     # phase always describes the worst case that can be true when it is read
     # back (see PostgresqlUpgrade#recover! for what each phase implies):
     #
+    #   waiting     nothing done yet, a running update has to finish first
     #   preparing   dump being written, nothing touched yet
     #   migrating   image bumped in config/compose, cluster still intact
     #   rebuilding  data directory emptied or being refilled — the dump is the
@@ -29,7 +30,7 @@ module Orchestration
     # bundle picks up.
     class Journal
       FILENAME = 'postgresql_upgrade.json'.freeze
-      PHASES = %i[preparing migrating rebuilding finishing].freeze
+      PHASES = %i[waiting preparing migrating rebuilding finishing].freeze
 
       class << self
         def path
@@ -49,9 +50,13 @@ module Orchestration
           nil
         end
 
+        # Recorded before anything is known about the cluster, so that a
+        # HELIOS replaced by the update it waits for still reports the upgrade.
+        def announce! = new(phase: :waiting).tap(&:save!)
+
         def start!(dump_path:, previous_image:, previous_pgdata:, previous_major:, expected_tables:)
           new(
-            phase: PHASES.first, dump_path:, previous_image:, previous_pgdata:,
+            phase: :preparing, dump_path:, previous_image:, previous_pgdata:,
             previous_major:, expected_tables:
           ).tap(&:save!)
         end

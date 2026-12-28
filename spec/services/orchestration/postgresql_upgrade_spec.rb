@@ -232,6 +232,15 @@ RSpec.describe Orchestration::PostgresqlUpgrade do
       expect(recover!).to be(false)
     end
 
+    context 'when it was killed while waiting for an update' do
+      before { journal.announce! }
+
+      it 'reports that nothing happened' do
+        expect { recover! }.to raise_error(described_class::UpgradeError, /interrupted before any data/i)
+        expect(journal.load).to be_nil
+      end
+    end
+
     context 'when it was killed while dumping' do
       before do
         open_journal!(:preparing)
@@ -429,6 +438,52 @@ RSpec.describe Orchestration::PostgresqlUpgrade do
       expect(File).not_to exist(dump_path)
     end
 
+    # The block waits for a running update, which can replace HELIOS itself.
+    # The next boot must then report the upgrade instead of forgetting it.
+    it 'is on record while the block waits' do
+      interrupted = nil
+      upgrade.call { interrupted = described_class.interrupted? }
+
+      expect(interrupted).to be(true)
+      expect(described_class).not_to be_interrupted
+    end
+
+    it 'leaves no journal behind when it fails before the dump' do
+      stub_postgresql_container(running: false)
+
+      expect { call }.to raise_error(described_class::UpgradeError)
+      expect(described_class).not_to be_interrupted
+    end
+
+    # The update that is the reason for the refusal can have stopped PostgreSQL
+    # a moment ago, and brings it back itself.
+    it 'does not start PostgreSQL when the block refuses the upgrade' do
+      stub_postgresql_container(running: false)
+
+      expect { upgrade.call { raise described_class::UpgradeError, 'update running' } }
+        .to raise_error(described_class::UpgradeError, 'update running')
+
+      expect(Orchestration::Runner).not_to have_received(:start)
+      expect(described_class).not_to be_interrupted
+    end
+
+    # An automatic update that has just replaced the container leaves a server
+    # behind that still starts. A dump at that moment fails.
+    context 'when PostgreSQL is still starting' do
+      it 'dumps only once the server takes requests' do
+        answers = [1, 1, 0]
+        allow(Orchestration::Runner).to receive(:compose_exec) do |_service, *command|
+          command.include?('pg_isready') ? ['', '', answers.shift || 0] : [table_count, '', 0]
+        end
+        allow(upgrade).to receive(:sleep) do
+          expect(Orchestration::Runner).not_to have_received(:compose_exec_streaming)
+        end
+
+        expect(call).to be(true)
+        expect(upgrade).to have_received(:sleep).twice
+      end
+    end
+
     context 'when the dump command fails' do
       before do
         allow(Orchestration::Runner).to receive(:compose_exec_streaming).and_return(['permission denied', 1])
@@ -524,8 +579,10 @@ RSpec.describe Orchestration::PostgresqlUpgrade do
       before do
         stub_const("#{described_class}::READY_TIMEOUT", 0.02)
         stub_const("#{described_class}::POLL_INTERVAL", 0.01)
+        # The old server answers, the new one does not.
+        answers = [0]
         allow(Orchestration::Runner).to receive(:compose_exec) do |_service, *command|
-          command.include?('pg_isready') ? ['', '', 1] : [table_count, '', 0]
+          command.include?('pg_isready') ? ['', '', answers.shift || 1] : [table_count, '', 0]
         end
       end
 

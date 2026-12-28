@@ -103,8 +103,8 @@ module Orchestration
       current.present? && target.present? && current < target
     end
 
-    def self.call
-      new.call
+    def self.call(&)
+      new.call(&)
     end
 
     # True when a previous run was killed before it could finish or undo
@@ -119,19 +119,23 @@ module Orchestration
     end
 
     # Raises UpgradeError with a user-facing message on any failure;
-    # returns true on success.
+    # returns true on success. The block runs first, with the upgrade already
+    # on record: it can wait for minutes, and HELIOS can be replaced meanwhile.
     def call
       raise UpgradeError, t('recovery_pending') if self.class.interrupted?
 
+      @journal = Journal.announce!
+      yield if block_given?
+      @cleared_to_start = true
       prepare!
       migrate!
       finish!
       true
     rescue UpgradeError
-      ensure_running!
+      abort_call!
       raise
     rescue StandardError => e
-      ensure_running!
+      abort_call!
       raise UpgradeError, "#{e.class}: #{e.message}"
     end
 
@@ -146,6 +150,7 @@ module Orchestration
     #
     # What "a defined state" means depends on how far the upgrade got:
     #
+    #   waiting     nothing was done at all — only report it
     #   preparing   nothing was changed — drop the half-written dump
     #   migrating   only the configured image was bumped, the old cluster is
     #               untouched — revert to the previous major
@@ -177,7 +182,7 @@ module Orchestration
 
     def recover_from(phase)
       case phase
-      when :preparing then abandon_upgrade!
+      when :waiting, :preparing then abandon_upgrade!
       when :migrating then revert_upgrade!
       when :rebuilding then resume_rebuild!
       when :finishing then finish!
@@ -195,7 +200,7 @@ module Orchestration
       @expected_tables = interrupted.expected_tables
     end
 
-    # Phase :preparing — the dump was still being written, so nothing outside
+    # Phases :waiting and :preparing — at most the dump was written, so nothing outside
     # HELIOS' own data directory was touched. Only the partial dump has to go.
     def abandon_upgrade!
       cleanup_dump
@@ -262,6 +267,10 @@ module Orchestration
       container = Container.find(SERVICE)
       raise UpgradeError, t('not_upgradable') unless self.class.available?(container)
 
+      # An automatic update can have started this container a moment ago (see
+      # UpdatePause). Until the server takes requests, the dump fails.
+      wait_until_ready!
+
       @previous_image = Configuration.current.postgresql.image
       @previous_pgdata = Configuration.current.postgresql.pgdata
       @previous_major = self.class.current_major(container)
@@ -295,6 +304,16 @@ module Orchestration
       reconcile_stack!
       cleanup_dump
       journal&.clear!
+    end
+
+    # An upgrade that never got to its dump leaves nothing to recover from.
+    #
+    # One that was refused before it began leaves PostgreSQL alone, even when
+    # it is down: a running update can be replacing its container right now, and
+    # starts it again itself. A second start would collide with that.
+    def abort_call!
+      journal.clear! if journal&.phase == :waiting
+      ensure_running! if @cleared_to_start
     end
 
     # Brings PostgreSQL back up after an abort that left the original cluster
@@ -456,7 +475,7 @@ module Orchestration
       raise UpgradeError, t('wipe_failed', detail: last_line(stderr))
     end
 
-    # Waits until the freshly started server accepts TCP connections.
+    # Waits until a freshly started server accepts TCP connections.
     #
     # Probed over TCP rather than via the container's healthcheck on purpose:
     # on a first-time start the postgres image runs a temporary bootstrap
