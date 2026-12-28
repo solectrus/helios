@@ -265,6 +265,27 @@ RSpec.describe BackupRepository::S3 do
   end
 
   describe '.download_to_staging!' do
+    # A file under the final name would be taken for a finished backup, and
+    # HELIOS would upload and record it as one.
+    it 'does not pass off an unfinished download as a staged tar' do
+      s3_client.stub_responses(:get_object, body: 'tar-bytes')
+      staged = nil
+
+      described_class.download_to_staging!(
+        filename, progress_callback: ->(*) { staged = described_class.staged_tar_exists?(filename) }
+      )
+
+      expect(staged).to be(false)
+      expect(Dir.children(described_class.directory)).to eq([filename])
+    end
+
+    it 'leaves nothing behind when the object is missing' do
+      s3_client.stub_responses(:get_object, 'NoSuchKey')
+
+      expect { described_class.download_to_staging!(filename) }.to raise_error(BackupRepository::Error)
+      expect(Dir.children(described_class.directory)).to be_empty
+    end
+
     it 'reports progress against the size the caller knows' do
       s3_client.stub_responses(:get_object, body: 'tar-bytes')
       progress = []
@@ -334,6 +355,51 @@ RSpec.describe BackupRepository::S3 do
       expect { described_class.record_backup!(filename) }.not_to raise_error
       expect(Backup.count).to eq(0)
       expect(File).not_to exist(File.join(described_class.directory, filename))
+    end
+
+    # The backup is still pending at this point. With a staged tar next to the
+    # marker, the backups page would upload it once more.
+    it 'does not pass off its copy as a staged tar' do
+      s3_client.stub_responses(:get_object, body: sample_tar)
+      staged = nil
+      allow(BackupRepository).to receive(:read_archive).and_wrap_original do |original, path|
+        staged = described_class.staged_tar_exists?(filename)
+        original.call(path)
+      end
+
+      expect(described_class.record_backup!(filename)).to be_present
+      expect(staged).to be(false)
+      expect(Dir.children(described_class.directory)).to be_empty
+    end
+
+    it 'leaves a tar alone that is staged for something else' do
+      s3_client.stub_responses(:get_object, body: sample_tar)
+      FileUtils.mkdir_p(described_class.directory)
+      File.write(described_class.staging_path(filename), 'restore')
+
+      described_class.record_backup!(filename)
+
+      expect(File.read(described_class.staging_path(filename))).to eq('restore')
+    end
+
+    # The scheduler and an open backups page both record a finished backup.
+    it 'downloads the tar once when two threads record it at the same time' do
+      downloads = 0
+      second = nil
+      allow(described_class).to receive(:stream_object) do |_key, &block|
+        downloads += 1
+        if second.nil?
+          second = Thread.new { described_class.record_backup!(filename) } # rubocop:disable ThreadSafety/NewThread
+          second.report_on_exception = false
+          sleep 0.01 until second.stop?
+        end
+        block.call(sample_tar)
+      end
+
+      first = described_class.record_backup!(filename)
+
+      expect(second.value).to eq(first)
+      expect(downloads).to eq(1)
     end
   end
 

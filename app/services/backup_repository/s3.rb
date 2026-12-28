@@ -22,6 +22,10 @@ class BackupRepository
     # TTL is just long enough for a click-then-download workflow.
     DOWNLOAD_URL_TTL = 5.minutes
 
+    # The scheduler and every visit of /backups can record the same tar at the
+    # same moment, and both would download it to the same path.
+    RECORD_MUTEX = Mutex.new
+
     class << self
       include BackupRepository::Tracking
 
@@ -57,28 +61,16 @@ class BackupRepository
         { s3_endpoint_url: endpoint_url, s3_bucket: bucket, s3_prefix: prefix }
       end
 
-      def record_backup!(filename) # rubocop:disable Metrics/MethodLength,Metrics/AbcSize
+      def record_backup!(filename)
         raise BackupRepository::NotFound unless BackupRepository.valid_filename?(filename)
         return nil unless destination_configured?
 
-        # Uploader thread may have already recorded the row from the
-        # local copy; skip the S3 round-trip in that case.
-        return scoped_records.find_by(filename: filename) if recorded?(filename)
+        RECORD_MUTEX.synchronize do
+          # Uploader thread may have already recorded the row from the
+          # local copy; skip the S3 round-trip in that case.
+          next scoped_records.find_by(filename: filename) if recorded?(filename)
 
-        FileUtils.mkdir_p(directory)
-        path = staging_path(filename)
-        begin
-          download_to_staging!(filename)
-          return nil unless ::File.exist?(path)
-
-          stat = ::File.stat(path)
-          archive = BackupRepository.read_archive(path)
-          upsert_backup_record(filename, stat.size, archive)
-        rescue BackupRepository::Error => e
-          logger.warn("record_backup! download failed for #{filename} — #{e.message}")
-          nil
-        ensure
-          FileUtils.rm_f(path)
+          record_from_download!(filename)
         end
       end
 
@@ -159,10 +151,8 @@ class BackupRepository
       # uploaded. Used by Uploader after upload_from_staging! completes;
       # for detached/resumed paths where no local copy exists any more,
       # `record_backup!` re-downloads from S3 instead.
-      def record_from_staging!(filename)
+      def record_from_staging!(filename, path: staging_path(filename))
         raise BackupRepository::NotFound unless BackupRepository.valid_filename?(filename)
-
-        path = staging_path(filename)
         return nil unless ::File.exist?(path)
 
         stat = ::File.stat(path)
@@ -183,13 +173,17 @@ class BackupRepository
       # S3-compatible endpoints (e.g. MinIO behind a reverse proxy that
       # only whitelists GET/PUT) forbid HEAD while allowing GET, so a
       # fallback head_object would break restore there.
-      def download_to_staging!(filename, progress_callback: nil, total: nil)
-        path = staging_path(filename)
+      #
+      # The tar takes its final name only once it is complete: a file under
+      # that name counts as a finished backup that still has to be uploaded
+      # (see BackupRunner.s3_upload_in_progress_or_resume).
+      def download_to_staging!(filename, path: staging_path(filename), progress_callback: nil, total: nil) # rubocop:disable Metrics/MethodLength
+        partial_path = "#{path}.download"
         key = object_key(filename)
         downloaded = 0
 
         FileUtils.mkdir_p(directory)
-        ::File.open(path, 'wb') do |io|
+        ::File.open(partial_path, 'wb') do |io|
           stream_object(key) do |chunk|
             io.write(chunk)
             next unless progress_callback
@@ -198,9 +192,11 @@ class BackupRepository
             progress_callback.call(downloaded, total)
           end
         end
+        ::File.rename(partial_path, path)
       rescue Aws::S3::Errors::ServiceError, Seahorse::Client::NetworkingError => e
-        FileUtils.rm_f(path)
         raise BackupRepository::Error, "#{e.class}: #{e.message}"
+      ensure
+        FileUtils.rm_f(partial_path) if partial_path
       end
 
       def bucket
@@ -234,6 +230,19 @@ class BackupRepository
       end
 
       private
+
+      # Under a name of its own: the backup is still pending, and a tar at the
+      # staging path would be uploaded again.
+      def record_from_download!(filename)
+        path = "#{staging_path(filename)}.record"
+        download_to_staging!(filename, path:)
+        record_from_staging!(filename, path:)
+      rescue BackupRepository::Error => e
+        logger.warn("record_backup! download failed for #{filename} — #{e.message}")
+        nil
+      ensure
+        FileUtils.rm_f(path)
+      end
 
       def object_key(filename)
         [prefix.presence, filename].compact.join('/')
