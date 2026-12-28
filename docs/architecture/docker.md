@@ -287,6 +287,10 @@ Docker's own pause rather than a stop: the container keeps its identity, its log
 
 The recreate is included because [`ComposeJob`](../../app/jobs/compose_job.rb) rewrites `compose.yaml` and then runs `pull` → `down <svc>` → `up <svc>`: an automatic update landing in that window either kills HELIOS before the `up` (leaving the service down) or rebuilds a container from the spec that was just replaced. The batch actions are deliberately left out — they bring Watchtower up or down themselves — as are `start`/`stop`, which have no down-then-up window, and Watchtower's own recreate, which brings it straight back.
 
+Before it pauses Watchtower, HELIOS waits up to two minutes for a running update to finish. It recognizes one by the temporary container names that Watchtower uses during a replacement (`NAME-replacement-ID`, `NAME-replaced-ID`). An interrupted update can leave these names behind until the next session of Watchtower, by default a day later. HELIOS therefore ignores them when the newest container of the service is older than 15 minutes. A pause between the stop of the old container and the start of its replacement would leave the service down for the whole operation.
+
+If HELIOS itself still waits for its replacement after these two minutes, HELIOS does not pause Watchtower. Only Watchtower can start the new HELIOS, and only HELIOS can end the pause. The operation then runs without this protection.
+
 The failure mode to avoid is a leaked pause – a stack that silently never sees another update. Hence:
 
 - A marker file (`helios/watchtower_pause.json`) records only that _HELIOS_ paused Watchtower, so a service the user stopped themselves is never brought back. `unpause` additionally errors on a container that is not paused, so the state is checked before it runs — otherwise a Watchtower the user recreated meanwhile would strand the marker forever.

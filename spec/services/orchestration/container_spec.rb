@@ -7,7 +7,7 @@ RSpec.describe Orchestration::Container do
         'Names' => ['/solectrus-dashboard-1'],
         'Image' => 'ghcr.io/solectrus/solectrus:develop',
         'State' => 'running',
-        'Created' => '2024-01-15T10:00:00.000000000Z',
+        'Created' => Time.utc(2024, 1, 15, 10, 0, 0).to_i,
         'Ports' => [{ 'PrivatePort' => 3000, 'PublicPort' => 3000 }],
         'Labels' => {
           'com.docker.compose.project' => 'solectrus',

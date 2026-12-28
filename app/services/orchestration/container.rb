@@ -57,13 +57,16 @@ module Orchestration
       # previous keys unreachable so a Docker event (start/stop/health) forces
       # a fresh inspect on the next read, even when the container ID is reused.
       def invalidate_cache
-        Rails.cache.delete(LIST_CACHE_KEY)
+        invalidate_list
         Rails.cache.write(INSPECT_GENERATION_KEY, Time.current.to_f)
       end
 
-      def inspect_generation
-        Rails.cache.fetch(INSPECT_GENERATION_KEY) { 0 }
-      end
+      # For callers that read only what the list reports, such as the state or
+      # the name. UpdatePause polls every second, and dropping the inspects
+      # each time would make every status render inspect all containers again.
+      def invalidate_list = Rails.cache.delete(LIST_CACHE_KEY)
+
+      def inspect_generation = Rails.cache.fetch(INSPECT_GENERATION_KEY) { 0 }
 
       private
 
@@ -270,8 +273,9 @@ module Orchestration
       raw_container.kill!('signal' => signal.to_s)
     end
 
+    # The container list reports epoch seconds, unlike the inspect.
     def created_at
-      Time.zone.parse(raw_container.info['Created'])
+      Time.zone.at(raw_container.info['Created'])
     end
 
     def ports

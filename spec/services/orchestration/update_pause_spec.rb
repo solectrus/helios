@@ -6,8 +6,8 @@ RSpec.describe Orchestration::UpdatePause do
 
     allow(Orchestration::Runner).to receive(:pause)
     allow(Orchestration::Runner).to receive(:unpause)
-    allow(Orchestration::Container).to receive(:invalidate_cache)
-    allow(Orchestration::Container).to receive(:find).and_return(watchtower)
+    allow(Orchestration::Container).to receive(:invalidate_list)
+    allow(Orchestration::Container).to receive_messages(find: watchtower, all: [])
 
     # No operation in flight unless a test says otherwise.
     allow(CsvImportRunner).to receive(:in_progress?).and_return(false)
@@ -111,6 +111,176 @@ RSpec.describe Orchestration::UpdatePause do
 
       expect { described_class.pause!(:backup) }.not_to raise_error
       expect(described_class).to be_paused
+    end
+  end
+
+  # Frozen halfway through, Watchtower would leave the service it has just
+  # stopped down until the pause ends.
+  describe '.pause! during a running update' do
+    def containers(*names, created_at: Time.current)
+      names.map { |name| instance_double(Orchestration::Container, name:, service_name: 'redis', created_at:) }
+    end
+
+    before { allow(described_class).to receive(:sleep) }
+
+    it 'freezes Watchtower only once the update is through' do
+      allow(Orchestration::Container).to receive(:all).and_return(
+        containers('solectrus-redis-1-replacement-7053148653e5', 'solectrus-redis-1'),
+        containers('solectrus-redis-1', 'solectrus-redis-1-replaced-7053148653e5'),
+        containers('solectrus-redis-1'),
+      )
+      allow(Orchestration::Runner).to receive(:pause) do
+        expect(described_class).to have_received(:sleep).twice
+      end
+
+      described_class.pause!(:backup)
+
+      expect(Orchestration::Runner).to have_received(:pause).with('watchtower')
+    end
+
+    it 'does not wait for ordinary containers' do
+      allow(Orchestration::Container).to receive(:all).and_return(containers('solectrus-redis-1', nil))
+
+      described_class.pause!(:backup)
+
+      expect(described_class).not_to have_received(:sleep)
+      expect(described_class).to be_paused
+    end
+
+    it 'freezes Watchtower even when the first check fails' do
+      allow(Orchestration::Container).to receive(:all).and_raise(Orchestration::ConnectionError, 'timeout')
+
+      described_class.pause!(:backup)
+
+      expect(described_class).not_to have_received(:sleep)
+      expect(Orchestration::Runner).to have_received(:pause).with('watchtower')
+      expect(described_class).to be_paused
+    end
+
+    it 'freezes Watchtower even when Docker fails to answer while it waits' do
+      polls = 0
+      allow(Orchestration::Container).to receive(:all) do
+        polls += 1
+        raise Orchestration::ConnectionError, 'timeout' if polls > 1
+
+        containers('solectrus-redis-1-replacement-7053148653e5')
+      end
+
+      described_class.pause!(:backup)
+
+      expect(Orchestration::Runner).to have_received(:pause).with('watchtower')
+      expect(described_class).to be_paused
+    end
+
+    it 'keeps waiting when a single poll fails' do
+      polls = 0
+      allow(Orchestration::Container).to receive(:all) do
+        polls += 1
+        raise Orchestration::ConnectionError, 'timeout' if polls == 2
+
+        polls < 4 ? containers('solectrus-redis-1-replaced-7053148653e5') : containers('solectrus-redis-1')
+      end
+      allow(Orchestration::Runner).to receive(:pause) do
+        expect(described_class).to have_received(:sleep).exactly(3).times
+      end
+
+      described_class.pause!(:backup)
+
+      expect(Orchestration::Runner).to have_received(:pause).with('watchtower')
+    end
+
+    it 'does not wait longer when Docker answers slowly' do
+      allow(Orchestration::Container).to receive(:all) do
+        travel 50.seconds
+        containers('solectrus-redis-1-replaced-7053148653e5')
+      end
+
+      described_class.pause!(:backup)
+
+      expect(described_class).to have_received(:sleep).exactly(3).times
+      expect(described_class).to be_paused
+    end
+
+    it 'stops waiting for an update that does not end' do
+      allow(Orchestration::Container).to receive(:all)
+        .and_return(containers('solectrus-redis-1-replaced-stopped-7053148653e5'))
+
+      described_class.pause!(:backup)
+
+      expect(described_class).to have_received(:sleep).exactly(120).times
+      expect(described_class).to be_paused
+    end
+
+    it 'does not wait for a leftover of an interrupted update' do
+      allow(Orchestration::Container).to receive(:all)
+        .and_return(containers('solectrus-redis-1-replaced-7053148653e5', created_at: 1.hour.ago))
+
+      described_class.pause!(:backup)
+
+      expect(described_class).not_to have_received(:sleep)
+      expect(described_class).to be_paused
+    end
+
+    # Frozen while it stops HELIOS, Watchtower would never start the new one.
+    context 'when a replacement of HELIOS itself waits' do
+      def replacement_created(created_at)
+        allow(Orchestration::Container).to receive(:all).and_return(
+          [instance_double(Orchestration::Container, name: 'solectrus-helios-1-replacement-7053148653e5',
+                                                     service_name: 'helios', created_at:)],
+        )
+      end
+
+      it 'leaves Watchtower running' do
+        replacement_created(1.minute.ago)
+
+        described_class.pause!(:restore)
+
+        expect(Orchestration::Runner).not_to have_received(:pause)
+        expect(described_class).not_to be_paused
+      end
+
+      it 'freezes Watchtower when the replacement is a leftover' do
+        replacement_created(1.hour.ago)
+
+        described_class.pause!(:restore)
+
+        expect(Orchestration::Runner).to have_received(:pause).with('watchtower')
+      end
+    end
+  end
+
+  describe '.update_running?' do
+    let(:replacement_age) { 1.minute }
+
+    before do
+      allow(Orchestration::Container).to receive(:all).and_return(
+        [
+          instance_double(Orchestration::Container, name: 'solectrus-redis-1',
+                                                    service_name: 'redis', created_at: replacement_age.ago),
+          instance_double(Orchestration::Container, name: 'solectrus-redis-1-replaced-7053148653e5',
+                                                    service_name: 'redis', created_at: 2.months.ago),
+        ],
+      )
+    end
+
+    context 'when the swap was interrupted a while ago' do
+      let(:replacement_age) { 1.hour }
+
+      # Watchtower cleans up in its next session only. Until then, a restore
+      # would be turned away.
+      it 'is false' do
+        expect(described_class).not_to be_update_running
+      end
+    end
+
+    it 'is true while Watchtower swaps a container' do
+      expect(described_class).to be_update_running
+    end
+
+    it 'is false for a leftover when Watchtower does not run' do
+      allow(watchtower).to receive(:running?).and_return(false)
+
+      expect(described_class).not_to be_update_running
     end
   end
 

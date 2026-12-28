@@ -55,6 +55,28 @@ module Orchestration
     # this length would be pathological.
     MAX_AGE = 12.hours
 
+    # Names Watchtower gives the two containers of a service while it swaps
+    # them. At least one of them exists from before the old container stops
+    # until its replacement has started.
+    SWAP_NAME = /-(?:replacement|replaced|replaced-stopped)-\h{12}\z/
+
+    # The name of a replacement whose old container has not stepped aside yet.
+    REPLACEMENT_NAME = /-replacement-\h{12}\z/
+
+    # An interrupted update leaves these names behind until Watchtower's next
+    # session, by default a day later, and some of them for good. Watchtower
+    # creates a replacement right before the swap, so a service whose newest
+    # container is older than this is not being updated.
+    MAX_SWAP_AGE = 15.minutes
+
+    # How long a pause waits for a running update to finish. Two services in
+    # a row can use up their full stop timeout of 60 seconds. A fresh leftover
+    # looks like a running update, so the wait has to end on its own.
+    MAX_WAIT = 2.minutes
+    POLL_INTERVAL = 1.second
+
+    private_constant :SWAP_NAME, :REPLACEMENT_NAME, :MAX_SWAP_AGE, :MAX_WAIT, :POLL_INTERVAL
+
     class << self
       # No-op when Watchtower is not running: either automatic updates are off,
       # or the user stopped the service themselves. Both must survive the
@@ -62,6 +84,9 @@ module Orchestration
       def pause!(reason)
         return if paused?
         return unless watchtower_running?
+
+        wait_for_running_update
+        return if self_update_pending?
 
         # Written before the pause, not after: `docker pause` fires an event
         # that has StackStatus recompute within milliseconds, and a marker that
@@ -99,7 +124,76 @@ module Orchestration
         read_marker.present?
       end
 
+      # Whether Watchtower is replacing containers of the stack right now. The
+      # names alone do not tell: they outlive a Watchtower that was stopped or
+      # frozen halfway through an update.
+      def update_running?
+        watchtower_running? && services_in_swap(SWAP_NAME).any?
+      end
+
+      # For callers that run a Docker command next: that command reports a
+      # Docker that does not work.
+      def update_detected?
+        update_running?
+      rescue ConnectionError, Docker::Error::DockerError
+        false
+      end
+
       private
+
+      # The services with a temporary container name that belongs to a recent
+      # swap. The age is that of the service's newest container, because the
+      # old one that stepped aside can be months old.
+      def services_in_swap(name_pattern)
+        Container.all.group_by(&:service_name).select do |_, containers|
+          containers.any? { name_pattern.match?(it.name) } &&
+            containers.any? { it.created_at > MAX_SWAP_AGE.ago }
+        end.keys
+      end
+
+      # Watchtower frozen between stopping a container and starting its
+      # replacement would leave that service down for the whole operation.
+      def wait_for_running_update
+        # pause! has just refreshed the list and found Watchtower running.
+        return if services_in_swap(SWAP_NAME).empty?
+
+        logger.info('waiting for a running update to finish')
+        deadline = MAX_WAIT.from_now
+        (MAX_WAIT / POLL_INTERVAL).to_i.times do
+          # A Docker that answers slowly must not stretch the wait.
+          break if Time.current > deadline
+
+          sleep POLL_INTERVAL
+          return unless update_running_or_unknown?
+        end
+        logger.warn("update still running after #{MAX_WAIT.inspect}, pausing anyway")
+      rescue StandardError => e
+        # Without this, a failed first check would skip the pause and leave the
+        # operation unprotected.
+        logger.warn("cannot check for a running update, pausing anyway: #{e.class}: #{e.message}")
+      end
+
+      # One failed poll says nothing about the update. Taken for its end, it
+      # would freeze Watchtower halfway through.
+      def update_running_or_unknown?
+        update_running?
+      rescue StandardError => e
+        logger.warn("cannot check whether the update still runs: #{e.class}: #{e.message}")
+        true
+      end
+
+      # Whether HELIOS itself is still to be replaced after the wait. Watchtower
+      # can be stopping this very process, and Puma lets an open request finish
+      # first. Frozen now, Watchtower would never start the new HELIOS, and
+      # nothing else is left to thaw it.
+      def self_update_pending?
+        pending = services_in_swap(REPLACEMENT_NAME).include?(Runner::SELF_SERVICE)
+        logger.warn('automatic updates not paused: HELIOS itself is being updated') if pending
+        pending
+      rescue StandardError
+        # Already logged by the wait. An unreadable state must not skip the pause.
+        false
+      end
 
       # Deliberately derived from Docker instead of from in-process
       # bookkeeping: a HELIOS restart wipes every trace of a running operation,
@@ -122,7 +216,7 @@ module Orchestration
       end
 
       def watchtower_running?
-        Container.invalidate_cache
+        Container.invalidate_list
         Container.find(SERVICE)&.running? || false
       end
 
@@ -132,7 +226,7 @@ module Orchestration
       # user recreated meanwhile is simply left alone, while a genuine Docker
       # failure still preserves the marker for the next attempt.
       def watchtower_paused?
-        Container.invalidate_cache
+        Container.invalidate_list
         Container.find(SERVICE)&.status == 'paused'
       end
 
