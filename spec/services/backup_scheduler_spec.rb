@@ -64,12 +64,17 @@ RSpec.describe BackupScheduler do
   end
 
   describe '.tick' do
+    include ActiveSupport::Testing::TimeHelpers
+
     let(:data_path) { Dir.mktmpdir }
 
     before do
       allow(Rails.configuration).to receive(:data_path).and_return(data_path)
       described_class.send(:tick_gate).make_false
-      allow(described_class).to receive(:due?).and_return(true)
+      allow(described_class).to receive_messages(
+        due?: true, current_config: { 'schedule_enabled' => true, 'schedule_time' => '03:00' },
+      )
+      allow(Orchestration::UpdatePause).to receive(:update_running?).and_return(false)
       allow(BackupRunner).to receive_messages(unavailable_reason: nil, in_progress: nil, start: true)
       allow(Orchestration::HeliosOperationBroadcaster).to receive(:broadcast!)
       allow(BackupRepository).to receive(:detect_completion!)
@@ -184,6 +189,50 @@ RSpec.describe BackupScheduler do
       described_class.tick
 
       expect(BackupRunner).to have_received(:start).with(automatic: true)
+    end
+
+    context 'when an automatic update is running' do
+      before do
+        allow(described_class).to receive(:due?).and_call_original
+        allow(Orchestration::UpdatePause).to receive(:update_running?).and_return(true)
+      end
+
+      def tick_at(*time)
+        travel_to(Time.zone.local(2026, 5, 29, *time)) { described_class.tick }
+      end
+
+      # The day stays unmarked, so a HELIOS the update replaces still runs it.
+      it 'puts the backup off and runs it once the update is through' do
+        tick_at(3, 0, 10)
+
+        expect(BackupRunner).not_to have_received(:start)
+        expect(described_class.last_handled_date).to be_nil
+
+        allow(Orchestration::UpdatePause).to receive(:update_running?).and_return(false)
+        tick_at(3, 0, 40)
+
+        expect(BackupRunner).to have_received(:start).with(automatic: true).once
+        expect(described_class.last_handled_date).to eq(Date.new(2026, 5, 29))
+      end
+
+      it 'stops waiting after the limit' do
+        tick_at(3, 9, 59)
+        expect(BackupRunner).not_to have_received(:start)
+
+        tick_at(3, 10, 0)
+        expect(BackupRunner).to have_received(:start)
+      end
+
+      it 'still runs the backup on the same day when the limit reaches past midnight' do
+        allow(described_class).to receive(:current_config)
+          .and_return('schedule_enabled' => true, 'schedule_time' => '23:55')
+
+        tick_at(23, 58, 30)
+        expect(BackupRunner).not_to have_received(:start)
+
+        tick_at(23, 59, 0)
+        expect(BackupRunner).to have_received(:start)
+      end
     end
   end
 

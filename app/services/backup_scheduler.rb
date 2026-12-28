@@ -23,11 +23,19 @@
 # fresh scheduler threads) and process restarts. A window missed because
 # HELIOS was down is caught up once on the next boot past the configured time.
 #
+# The one exception is an automatic update in progress: the backup is put off,
+# unmarked, for up to DEFER_LIMIT. The update can replace HELIOS itself, and a
+# day marked before that restart would lose its backup.
+#
 # Concurrency: ticks are serialized process-wide through an atomic gate, so
 # overlapping or leaked threads (e.g. from a dev-reload restart storm) can
 # never fire two backups at once.
 class BackupScheduler < ManagedThread
   TICK_INTERVAL = 30 # seconds
+
+  # How long after the scheduled time a running update can put off the backup.
+  # Bounded for the same reason as UpdatePause::MAX_WAIT.
+  DEFER_LIMIT = 10.minutes
 
   # Persisted marker for the last calendar day the schedule was handled.
   # Lives in HELIOS's data dir next to the other runtime state.
@@ -180,6 +188,7 @@ class BackupScheduler < ManagedThread
     def run_due_backup
       now = Time.current
       return unless due?(now:)
+      return if deferred?(now)
 
       # Stamp the day before doing anything that can fail or block. This is the
       # core of the once-per-day guarantee: even if the backup can't run right
@@ -191,6 +200,16 @@ class BackupScheduler < ManagedThread
       logger.error("Automatic backup failed to start: #{e.message}")
     rescue StandardError => e
       logger.error("Automatic backup: #{e.class}: #{e.message}")
+    end
+
+    # Never into the next day, whose own schedule would hide the missed one.
+    def deferred?(now)
+      scheduled = scheduled_time_on(current_config['schedule_time'], now)
+      return false if now >= [scheduled + DEFER_LIMIT, now.end_of_day - 1.minute].min
+      return false unless Orchestration::UpdatePause.update_running?
+
+      logger.info('Automatic backup put off: an update is running')
+      true
     end
 
     def perform_backup(today)

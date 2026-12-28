@@ -293,6 +293,8 @@ The update is finished as soon as the replacement has started, but a database th
 
 If HELIOS itself still waits for its replacement after these two minutes, HELIOS does not pause Watchtower. Only Watchtower can start the new HELIOS, and only HELIOS can end the pause. The operation then runs without this protection.
 
+The `BackupScheduler` does not start an automatic backup while an update runs. It tries again on every tick, for up to ten minutes after the scheduled time, and marks the day as handled only when it starts the backup. The update can replace HELIOS itself, and the new HELIOS then still finds the backup due.
+
 The failure mode to avoid is a leaked pause – a stack that silently never sees another update. Hence:
 
 - A marker file (`helios/watchtower_pause.json`) records only that _HELIOS_ paused Watchtower, so a service the user stopped themselves is never brought back. `unpause` additionally errors on a container that is not paused, so the state is checked before it runs — otherwise a Watchtower the user recreated meanwhile would strand the marker forever.
