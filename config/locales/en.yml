@@ -74,6 +74,7 @@ en:
       empty_cta: 'Go to configuration'
     errors:
       blocked_by_dependency: 'Blocked: %{dependency} failed to start'
+      update_in_progress: 'An automatic update is currently running. Please try again in a few minutes.'
       configuration_incomplete: 'The configuration is still incomplete. Complete all settings marked as open before services can start.'
       unknown_proxy_network: 'The network %{network} does not exist on this machine. Without it no service can start, HELIOS itself included.'
       self_compose_failed: 'The last restart of the services failed: %{reason}'

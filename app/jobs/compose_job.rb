@@ -3,7 +3,7 @@ class ComposeJob < ApplicationJob
 
   def perform(action, service_name = nil)
     action = action.to_sym
-    Orchestration::UpdatePause.pause!(:service_update) if pauses_updates?(action, service_name)
+    pause_updates_or_abort! if pauses_updates?(action, service_name)
     rebuild_stack if applies_config?(action)
     remove_errored_containers(action)
     clear_errors(action, service_name)
@@ -34,6 +34,17 @@ class ComposeJob < ApplicationJob
   # nothing but a marker for the sweep to clean up.
   def pauses_updates?(action, service_name)
     action == :recreate && service_name != Orchestration::UpdatePause::SERVICE
+  end
+
+  # UpdatePause leaves Watchtower running while HELIOS itself is still to be
+  # replaced. HELIOS could then end between the `down` and the `up`.
+  def pause_updates_or_abort!
+    Orchestration::UpdatePause.pause!(:service_update)
+    return unless Orchestration::UpdatePause.update_detected?
+
+    raise Orchestration::Runner::CommandError.new(
+      'refused, an update is running', stdout: I18n.t('services.errors.update_in_progress')
+    )
   end
 
   def rebuild_stack

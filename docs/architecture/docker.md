@@ -291,7 +291,7 @@ Before it pauses Watchtower, HELIOS waits up to two minutes for a running update
 
 The update is finished as soon as the replacement has started, but a database then still needs time until it takes requests. A backup and a CSV import therefore wait up to two more minutes while the health check of a database reports `starting` or `unhealthy`. Docker reports `unhealthy` when a database loads for longer than the health check allows. A PostgreSQL upgrade waits until the server accepts connections before it creates the dump.
 
-If HELIOS itself still waits for its replacement after these two minutes, HELIOS does not pause Watchtower. Only Watchtower can start the new HELIOS, and only HELIOS can end the pause. The operation then runs without this protection. A PostgreSQL upgrade does not start in this case, because the end of HELIOS would leave the service down.
+If HELIOS itself still waits for its replacement after these two minutes, HELIOS does not pause Watchtower. Only Watchtower can start the new HELIOS, and only HELIOS can end the pause. The operation then runs without this protection. A PostgreSQL upgrade and the recreate of a single service do not start in this case, because the end of HELIOS would leave a service down.
 
 The `BackupScheduler` does not start an automatic backup while an update runs. It tries again on every tick, for up to ten minutes after the scheduled time, and marks the day as handled only when it starts the backup. The update can replace HELIOS itself, and the new HELIOS then still finds the backup due.
 

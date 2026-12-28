@@ -563,6 +563,7 @@ RSpec.describe ComposeJob do
     before do
       allow(Orchestration::UpdatePause).to receive(:pause!)
       allow(Orchestration::UpdatePause).to receive(:resume_if_idle!)
+      allow(Orchestration::UpdatePause).to receive(:update_running?).and_return(false)
       allow(Orchestration::Runner).to receive_messages(
         recreate: Orchestration::CommandResult.new(output: 'OK', exit_status: 0),
         start: Orchestration::CommandResult.new(output: 'OK', exit_status: 0),
@@ -581,6 +582,23 @@ RSpec.describe ComposeJob do
       described_class.perform_now(:recreate, 'influxdb')
 
       expect(Orchestration::UpdatePause).to have_received(:resume_if_idle!)
+    end
+
+    it 'refuses the recreate when the update still runs after the wait' do
+      allow(Orchestration::UpdatePause).to receive(:update_running?).and_return(true)
+
+      described_class.perform_now(:recreate, 'influxdb')
+
+      expect(Orchestration::Runner).not_to have_received(:recreate)
+      expect(Orchestration::ErrorStore.get('influxdb')).to eq(I18n.t('services.errors.update_in_progress'))
+    end
+
+    it 'goes on when Docker cannot tell whether an update runs' do
+      allow(Orchestration::UpdatePause).to receive(:update_running?).and_raise(Docker::Error::ServerError)
+
+      described_class.perform_now(:recreate, 'influxdb')
+
+      expect(Orchestration::Runner).to have_received(:recreate).with('influxdb')
     end
 
     # The pending flag is what tells UpdatePause the recreate is still running,
