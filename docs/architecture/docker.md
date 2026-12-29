@@ -328,7 +328,7 @@ Its own rollback covers an upgrade that _fails_; it does nothing for one that is
 
 The pending operation is set synchronously during boot, so the first `/services` render cannot offer an upgrade (or a start) for a database the recovery is about to take over, and a fresh upgrade is refused while a journal exists. A failed recovery in the `rebuilding` phase keeps the journal: the preserved dump is worth another attempt on the next boot. Only a dump that is gone or truncated ends the automatic path — the user is then pointed at a backup.
 
-The crash paths are covered against real Docker in [`spec/integration/orchestration/postgresql_upgrade_spec.rb`](../../spec/integration/orchestration/postgresql_upgrade_spec.rb).
+The crash paths are covered against real Docker in [`spec/integration/orchestration/postgresql_upgrade_recover_spec.rb`](../../spec/integration/orchestration/postgresql_upgrade_recover_spec.rb).
 
 ### Interrupted Stack Starts
 
