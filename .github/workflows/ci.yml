@@ -198,9 +198,9 @@ jobs:
           bundler-cache: true
 
       # Every image the integration specs launch, pulled before RSpec starts.
-      # The stack specs serialise on one file lock (docker_stack_helpers), so
-      # a pull inside an example blocks every other stack example. Pulling
-      # here takes that cost off the serialised path and runs it concurrently.
+      # Several specs need the same image, so a pull inside an example can
+      # make other workers wait. Pulling here takes that cost off the examples
+      # and runs it concurrently.
       #
       # The list is manual on purpose: the images come from three places
       # (DockerImages defaults, service IMAGE constants, spec-local
@@ -224,10 +224,9 @@ jobs:
       # This job gets no runtime log, so parallel_tests splits the files by
       # size instead.
       #
-      # parallel_tests overlaps the Docker-stack chain with the files that
-      # hold no lock, which the serial runner cannot do. Every worker loads
-      # the schema into its own database (see spec/rails_helper.rb), so no
-      # separate setup step is needed.
+      # Every worker drives Docker stacks under names of its own (see
+      # docker_stack_helpers) and loads the schema into its own database
+      # (see spec/rails_helper.rb), so no separate setup step is needed.
       # NO_COVERAGE skips the instrumentation: this job never reports
       # coverage, the `ruby-tests` job above does.
       #

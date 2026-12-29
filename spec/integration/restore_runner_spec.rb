@@ -9,7 +9,7 @@
 # Tagged :integration by its spec/integration/ location. Slow: pulls
 # Postgres, InfluxDB and docker:cli images, runs a real backup and a
 # real restore (which itself starts the stack twice).
-RSpec.describe RestoreRunner, :docker_stack do
+RSpec.describe RestoreRunner do
   let(:data_path) { Rails.root.join("tmp/restore-itest#{ENV.fetch('TEST_ENV_NUMBER', nil)}").to_s }
   let(:influxdb_image) { DockerImages.current(:INFLUXDB) }
 

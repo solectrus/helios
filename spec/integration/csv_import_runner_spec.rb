@@ -9,7 +9,7 @@
 # Tagged :integration by its spec/integration/ location. Slow: pulls
 # Postgres, InfluxDB, Redis and csv-importer images, runs a real
 # import.
-RSpec.describe CsvImportRunner, :docker_stack do
+RSpec.describe CsvImportRunner do
   let(:data_path) { Rails.root.join("tmp/csv-import-itest#{ENV.fetch('TEST_ENV_NUMBER', nil)}").to_s }
   let(:in_range_date) { Date.new(2026, 5, 25) } # the day of the rows, within ISO week 22/2026
   let(:same_week_date) { Date.new(2026, 5, 27) } # within ISO week 22/2026, no row on it

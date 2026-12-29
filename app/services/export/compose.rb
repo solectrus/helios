@@ -109,7 +109,7 @@ module Export
     def to_yaml
       compose = ::Compose::File.new(::Compose.path)
       compose.header_comment = compose_header_comment
-      compose.name = 'solectrus'
+      compose.name = Orchestration::PROJECT_NAME
 
       # Unmanaged collectors are the stack's primary services in collectors_only
       # mode — render them before HELIOS's own infrastructure (watchtower, helios).

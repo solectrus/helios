@@ -17,10 +17,7 @@ RSpec.describe Orchestration::Runner do
 
   after { FileUtils.rm_rf(data_path) }
 
-  # `.up` and `.recreate` end with ImageCleanup. It reads the containers of
-  # the real `solectrus` project and removes images, so it must not run while
-  # a :docker_stack spec owns that project. The lock serializes them.
-  describe '.up', :docker_stack do
+  describe '.up' do
     before { skip_without_docker }
 
     context 'with minimal compose file' do
@@ -273,7 +270,7 @@ RSpec.describe Orchestration::Runner do
     end
   end
 
-  describe '.recreate', :docker_stack do
+  describe '.recreate' do
     before { skip_without_docker }
 
     context 'when the user changes a service tag' do
@@ -383,9 +380,8 @@ RSpec.describe Orchestration::Runner do
     docker_quietly('docker compose down -v')
   end
 
-  # spec/support/detached_containers.rb stubs the sweep out for every spec, so
-  # that a real `compose up` here cannot touch the developer's own stack. The
-  # examples about the sweep want it back, scoped to their own project.
+  # spec/support/detached_containers.rb stubs the sweep out for every spec. The
+  # examples about the sweep want it back, scoped to the project they start.
   def sweep_for_real
     stub_const('Orchestration::PROJECT_NAME', 'helios-test')
     allow(Orchestration::DetachedContainers).to receive(:sweep).and_call_original

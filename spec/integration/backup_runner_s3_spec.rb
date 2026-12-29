@@ -17,7 +17,7 @@ require 'securerandom'
 #
 # Tagged :integration by its spec/integration/ location. Slow: pulls
 # Postgres, InfluxDB and docker:cli images and runs a real backup.
-RSpec.describe BackupRunner, :docker_stack do
+RSpec.describe BackupRunner do
   let(:data_path) { Rails.root.join("tmp/backup-s3-itest#{ENV.fetch('TEST_ENV_NUMBER', nil)}").to_s }
   let(:bucket) { "helios-itest-#{SecureRandom.hex(6)}" }
   let(:prefix) { 'solectrus' }

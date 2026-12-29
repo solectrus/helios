@@ -8,7 +8,7 @@
 # and runs initdb several times.
 require 'tmpdir'
 
-RSpec.describe Orchestration::PostgresqlUpgrade, :docker_stack do
+RSpec.describe Orchestration::PostgresqlUpgrade do
   # A fresh path per example, never a reused one. The teardown deletes the
   # whole data path, and Docker Desktop keeps its bind mount on the deleted
   # inode when the next example recreates the same path: initdb then fails

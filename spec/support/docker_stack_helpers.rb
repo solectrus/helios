@@ -1,14 +1,12 @@
 # Lifecycle helpers shared by integration specs that drive a real Docker
 # Compose stack rooted at a per-spec `data_path`.
 module DockerStackHelpers
-  # All stack-driving specs share one fixed Compose project name
-  # (`Orchestration::PROJECT_NAME`), fixed container names and fixed host
-  # ports — so two of them must never run concurrently, even though
-  # `parallel_tests` spreads spec files across parallel workers. Specs tagged
-  # `:docker_stack` grab this cross-process file lock for the duration of
-  # each example, serialising stack access without serialising the rest of
-  # the suite.
-  STACK_LOCK_PATH = Rails.root.join('tmp/integration-docker-stack.lock').to_s
+  # HELIOS uses one fixed Compose project, one fixed network and fixed names
+  # for its runner containers. Two specs that drive a stack under these names
+  # would clobber each other, and the developer's own stack as well. Every
+  # parallel_tests worker therefore gets names of its own. They stay the same
+  # from run to run, so a spec can clear what an interrupted run left behind.
+  PROJECT_NAME = "helios-itest#{ENV.fetch('TEST_ENV_NUMBER', nil)}".freeze
 
   # Data paths emptied during the run. They must survive between examples (see
   # clear_data_path!), so the now-empty directories are removed once the suite
@@ -16,10 +14,11 @@ module DockerStackHelpers
   # leaves one empty directory behind per run.
   CLEARED_PATHS = Set.new
 
-  def self.with_stack_lock
-    File.open(STACK_LOCK_PATH, File::RDWR | File::CREAT, 0o644) do |lock|
-      lock.flock(File::LOCK_EX)
-      yield
+  def isolate_docker_stack!
+    stub_const('Orchestration::PROJECT_NAME', PROJECT_NAME)
+    stub_const('ConfigSchema::DEFAULT_NETWORK_NAME', "#{PROJECT_NAME}_default")
+    [BackupRunner, RestoreRunner, CsvImportRunner].each do |runner|
+      stub_const("#{runner}::CONTAINER_NAME", "#{PROJECT_NAME}-#{runner::CONTAINER_NAME}")
     end
   end
 
@@ -114,12 +113,7 @@ end
 RSpec.configure do |config|
   config.include DockerStackHelpers
 
-  # `around` wraps the example together with its before/after hooks, so the
-  # lock spans the whole stack lifecycle (teardown of leftovers, start,
-  # assertions, teardown).
-  config.around(:each, :docker_stack) do |example|
-    DockerStackHelpers.with_stack_lock { example.run }
-  end
+  config.before(:each, :integration) { isolate_docker_stack! }
 
   config.after(:suite) do
     DockerStackHelpers::CLEARED_PATHS.each { |path| FileUtils.rm_rf(path) }
