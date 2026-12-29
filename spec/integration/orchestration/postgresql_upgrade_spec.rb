@@ -329,18 +329,10 @@ RSpec.describe Orchestration::PostgresqlUpgrade do
     loop do
       Orchestration::Container.invalidate_cache
       container = Orchestration::Container.find('postgresql')
-      return container if container&.healthy? && accepting_tcp_connections?
+      return container if container&.healthy? && postgresql_accepting_tcp_connections?
       raise "PostgreSQL did not become ready within #{timeout}s" if Time.current > deadline
 
       sleep 1
     end
-  end
-
-  def accepting_tcp_connections?
-    _stdout, _stderr, code =
-      Orchestration::Runner.compose_exec(
-        'postgresql', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-q'
-      )
-    code&.zero?
   end
 end
