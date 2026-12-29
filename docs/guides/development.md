@@ -72,6 +72,7 @@ bin/rspec                                      # all Ruby specs (serial, integra
 bin/rspec spec/services/compose/file_spec.rb   # single file
 bin/rspec --tag integration                    # integration specs only (real Docker, slow)
 bin/parallel_rspec                             # all Ruby specs, sharded across cores (integration excluded)
+bin/parallel_rspec --integration               # integration specs only, sharded across cores (real Docker)
 bin/coverage                                   # merged coverage report (after bin/parallel_rspec)
 SKIP_INTEGRATION=1 bin/ci                      # full CI without the integration specs (~1 min)
 bun run test                                   # frontend specs (Bun test runner)
@@ -91,7 +92,7 @@ The gate applies to the fast suite alone. CI runs the integration specs in a sep
 - `spec/models/`, `spec/services/`, `spec/jobs/`, `spec/channels/`, `spec/lib/` — unit tests, one file per class / module
 - `spec/requests/` — HTTP-level specs per controller (plus nested folders for nested controllers)
 - `spec/system/` — currently only `smoke_spec.rb` (Playwright); most flows are covered at the request level
-- `spec/integration/` — slow specs that drive real Docker stacks (auto-tagged `:integration` by location; run only with `--tag integration`). Among them, the backup specs guard the pinned sidecar image versions — see [ADR-0006](../adr/0006-image-versioning-strategy.md#verifying-a-bump)
+- `spec/integration/` — slow specs that drive real Docker stacks (auto-tagged `:integration` by location; run only with `bin/parallel_rspec --integration` or `--tag integration`). Among them, the backup specs guard the pinned sidecar image versions — see [ADR-0006](../adr/0006-image-versioning-strategy.md#verifying-a-bump)
 - `spec/frontend/` — Bun test specs for Stimulus controllers and frontend utils
 - `spec/bats/` — Bats specs for shell scripts (e.g. `spec/bats/bootstrap/` for the bootstrap installer)
 - `spec/scenarios/` — whole configurations recorded end to end, each with the input HELIOS starts from and the snapshot it must produce: `setup/` (the answers of a new installation), `import/` (a foreign stack), `export/` (a `config.yaml` of an older release). Record the snapshots anew with `UPDATE_SNAPSHOTS=1 bin/rspec spec/scenarios`; see `spec/scenarios/README.md`

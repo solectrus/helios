@@ -2,6 +2,14 @@
 require 'bundler/setup'
 require 'etc'
 require 'fileutils'
+require 'shellwords'
+
+# `--integration` runs the integration specs instead of the fast suite. Any
+# further arguments are RSpec options, not paths. These specs never count
+# towards the coverage gate (see config/ci.rb).
+integration = ARGV.first == '--integration'
+ARGV.shift if integration
+ENV['NO_COVERAGE'] ||= '1' if integration
 
 # Start from a clean slate so bin/coverage only collates this run's results,
 # not stale per-worker results merged from earlier runs. A NO_COVERAGE run
@@ -16,16 +24,20 @@ ENV['PARALLEL_TEST_PROCESSORS'] ||= [Etc.nprocessors, 8].min.to_s
 # first worker, and blank means a serial run (see spec/spec_helper.rb).
 ENV['PARALLEL_TEST_FIRST_IS_1'] ||= 'true'
 
-# Without arguments, run the fast suite and record the runtime of every file.
-# The next run reads the log and balances the workers by it. A run with
-# arguments records nothing, because each run replaces the whole log.
-if ARGV.empty?
-  rspec_options = %w[
-    --format progress
-    --format ParallelTests::RSpec::RuntimeLogger
-    --out tmp/parallel_runtime_rspec.log
-  ]
-  ARGV.push('--test-options', rspec_options.join(' '), 'spec')
+# Run a whole suite and record the runtime of every file. The next run reads
+# the log and balances the workers by it. Each run replaces the whole log, so
+# each suite has its own. A run of the fast suite with arguments records nothing.
+# A filtered integration run does, which spoils the balance of the next run.
+if integration || ARGV.empty?
+  suite, folder = integration ? %w[integration spec/integration] : %w[rspec spec]
+  log = "tmp/parallel_runtime_#{suite}.log"
+  ARGV.push('--format', 'progress') unless ARGV.include?('--format')
+  ARGV.push('--tag', 'integration') if integration
+  rspec_options = [*ARGV, '--format', 'ParallelTests::RSpec::RuntimeLogger', '--out', log]
+  ARGV.replace(['--runtime-log', log, '--test-options', rspec_options.shelljoin, folder])
+  # RSpec skips these files anyway (see spec/rails_helper.rb), but would still
+  # load them, and parallel_tests would count them as average.
+  ARGV.unshift('--exclude-pattern', '^spec/integration/') unless integration
 end
 
 load Gem.bin_path('parallel_tests', 'parallel_rspec')

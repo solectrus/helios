@@ -30,10 +30,9 @@ CI.run do
   step 'Test: RSpec', 'bin/parallel_rspec'
   step 'Test: Coverage', 'bin/coverage'
   # The slowest step by far, and it needs a Docker daemon. `SKIP_INTEGRATION=1
-  # bin/ci` leaves it out for a quick loop. NO_COVERAGE keeps the report of
-  # the fast suite intact, because this run must not count towards the gate.
+  # bin/ci` leaves it out for a quick loop. It records no coverage, because it
+  # must not count towards the gate.
   unless ENV['SKIP_INTEGRATION']
-    step 'Test: RSpec (integration)',
-         "NO_COVERAGE=1 bin/parallel_rspec -o '--tag integration' spec/integration"
+    step 'Test: RSpec (integration)', 'bin/parallel_rspec --integration'
   end
 end
