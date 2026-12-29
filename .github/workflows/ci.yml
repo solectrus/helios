@@ -223,9 +223,8 @@ jobs:
             rustfs/rustfs:latest |
             xargs -P 4 -n 1 docker pull -q
 
-      # This job gets no runtime log. turbo_tests reads and writes one only
-      # when it receives no path, and this run passes spec/integration. It
-      # splits the files by size instead.
+      # This job restores no runtime log, so turbo_tests splits the files by
+      # size instead.
       #
       # turbo_tests overlaps the Docker-stack chain with the files that hold
       # no lock, which the serial runner cannot do. It also creates the
@@ -233,13 +232,12 @@ jobs:
       # NO_COVERAGE skips the instrumentation: this job never reports
       # coverage, the `ruby-tests` job above does.
       #
-      # The documentation format writes one line per example. GitHub stamps
-      # every log line with a time, so the log doubles as a per-example
-      # profile of this job. The progress format cannot do this: it writes
-      # dots without a line break, and they all reach the log at the end
-      # with one single time. The 4 workers interleave their lines.
+      # turbo_tests prints the output of each worker as one block at the end,
+      # so the time that GitHub stamps on a log line says nothing about the
+      # example. --profile lists the slowest examples of each worker with
+      # their duration instead.
       - name: Run integration tests
-        run: NO_COVERAGE=1 bin/turbo_tests -f documentation -t integration spec/integration
+        run: NO_COVERAGE=1 bin/turbo_tests -f documentation --profile=15 -t integration spec/integration
 
   build:
     runs-on: ${{ matrix.runner }}

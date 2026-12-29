@@ -78,7 +78,7 @@ bun run test                                   # frontend specs (Bun test runner
 bats --recursive spec/bats/                    # shell scripts
 ```
 
-CI runs the suite with `turbo_tests`, sharding it across the runner's cores and balancing shards by recorded per-file runtime, with one aggregated output stream instead of fragmented per-process output.
+CI runs the suite with `turbo_tests`, sharding it across the runner's cores and balancing shards by recorded per-file runtime. It prints nothing while the specs run. The output of each worker follows as one block at the end, then the totals of all workers.
 
 SimpleCov runs unconditionally from [`spec/spec_helper.rb`](../../spec/spec_helper.rb) and writes the coverage report to `coverage/index.html`. In parallel runs each worker only persists its result. `bin/coverage` then collates the results into one merged report and applies the 100% threshold. The threshold is set in `bin/coverage` and not in `.simplecov`, because Ruby loads `.simplecov` on every `require 'simplecov'`. A single-file `bin/rspec` run would fail on it.
 
