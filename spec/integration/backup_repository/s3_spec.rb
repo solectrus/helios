@@ -6,8 +6,8 @@ require 'securerandom'
 # handling, endpoint resolution or force_path_style addressing breaks
 # here before it ever reaches a user.
 #
-# Tagged :integration by its spec/integration/ location — runs on CI and
-# locally only with `--tag integration`. Skipped when Docker is absent.
+# Tagged :integration by its spec/integration/ location, so it runs only
+# with `--tag integration`. Skipped when Docker is absent.
 RSpec.describe BackupRepository::S3 do
   let(:bucket) { "helios-itest-#{SecureRandom.hex(6)}" }
   let(:prefix) { 'solectrus' }

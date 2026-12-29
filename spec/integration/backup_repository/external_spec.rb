@@ -6,8 +6,8 @@
 # `tar -xOf` and `rm` inside the sidecar and parses their output. A version
 # bump that changed busybox's behaviour or output format would break here.
 #
-# Tagged :integration by its spec/integration/ location — runs on CI and
-# locally only with `--tag integration`. Skipped when Docker is absent.
+# Tagged :integration by its spec/integration/ location, so it runs only
+# with `--tag integration`. Skipped when Docker is absent.
 RSpec.describe BackupRepository::External do
   let(:external_path) { Dir.mktmpdir('helios-itest-external') }
 

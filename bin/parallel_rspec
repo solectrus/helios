@@ -21,7 +21,6 @@ ENV['PARALLEL_TEST_FIRST_IS_1'] ||= 'true'
 # arguments records nothing, because each run replaces the whole log.
 if ARGV.empty?
   rspec_options = %w[
-    --tag ~integration
     --format progress
     --format ParallelTests::RSpec::RuntimeLogger
     --out tmp/parallel_runtime_rspec.log

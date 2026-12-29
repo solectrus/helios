@@ -61,9 +61,9 @@ RSpec.configure do |config|
     metadata[:integration] = true
   end
 
-  # Skip integration specs in local runs; run them explicitly with
-  # `--tag integration`. On CI (ENV['CI'] set) they always run.
-  config.filter_run_excluding(:integration) unless ENV['CI']
+  # Integration specs run only on request, with `--tag integration` or with
+  # `bin/parallel_rspec --integration`. CI has a job of its own for them.
+  config.filter_run_excluding(:integration)
 
   # Every parallel worker announces the same filter ("Run options: exclude
   # {integration: true}") and, when its shard holds no matching file, "All
