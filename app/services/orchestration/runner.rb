@@ -37,7 +37,7 @@ module Orchestration
       def pull(service: nil)
         args = ['pull']
         args << service if service
-        run_compose(*args)
+        run_compose_with_lease_recovery(*args)
       end
 
       def recreate(service)
@@ -246,7 +246,7 @@ module Orchestration
       # their (data-less) container layer — SOLECTRUS data lives in bind
       # mounts, so removing the container preserves it.
       def run_compose_with_conflict_recovery(*args)
-        run_compose(*args)
+        run_compose_with_lease_recovery(*args)
       rescue CommandError => e
         names = removable_conflicting_containers(e.stdout)
         raise e if names.empty?
@@ -257,7 +257,23 @@ module Orchestration
           )
           DockerCli.force_remove_container(name)
         end
-        run_compose(*args)
+        run_compose_with_lease_recovery(*args)
+      end
+
+      # Retries a pull that lost its content lease to a concurrent image
+      # removal, under the same limits as DockerCli.pull_image. Also covers
+      # `up`, which pulls an image that is missing on the host.
+      def run_compose_with_lease_recovery(*)
+        attempts = 0
+        begin
+          attempts += 1
+          run_compose(*)
+        rescue CommandError => e
+          raise unless e.stdout.include?(DockerCli::LEASE_LOST) && attempts < DockerCli::PULL_ATTEMPTS
+
+          sleep(DockerCli::PULL_RETRY_DELAY)
+          retry
+        end
       end
 
       # Container names from `… The container name "/<name>" is already in

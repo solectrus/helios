@@ -105,6 +105,50 @@ RSpec.describe Orchestration::Runner do
     end
   end
 
+  describe 'recovery from a lost pull lease' do
+    let(:lease_lost) { 'unable to lease content: lease does not exist: not found' }
+
+    before { stub_const('Orchestration::DockerCli::PULL_RETRY_DELAY', 0) }
+
+    def stub_compose(*replies)
+      allow(Open3).to receive(:capture2e) do
+        output, success = replies.many? ? replies.shift : replies.first
+        [output, instance_double(Process::Status, success?: success, exitstatus: success ? 0 : 1)]
+      end
+    end
+
+    it 'repeats a pull that lost its lease' do
+      stub_compose([lease_lost, false], ['Pulled', true])
+
+      expect(described_class.pull(service: 'postgresql').output).to eq('Pulled')
+      expect(Open3).to have_received(:capture2e).twice
+    end
+
+    it 'gives up after the last attempt when the lease keeps getting lost' do
+      stub_compose([lease_lost, false])
+
+      expect { described_class.pull }.to raise_error(described_class::CommandError, /unable to lease/)
+      expect(Open3).to have_received(:capture2e).exactly(Orchestration::DockerCli::PULL_ATTEMPTS).times
+    end
+
+    it 'fails at once when the pull fails for another reason' do
+      stub_compose(['manifest unknown', false])
+
+      expect { described_class.pull }.to raise_error(described_class::CommandError, /manifest unknown/)
+      expect(Open3).to have_received(:capture2e).once
+    end
+
+    it 'repeats an up whose implicit pull lost its lease' do
+      allow(Orchestration::DetachedContainers).to receive(:sweep)
+      stub_compose([lease_lost, false], ['Started', true])
+
+      expect(described_class.start('postgresql').output).to eq('Started')
+      expect(Open3).to have_received(:capture2e).with(
+        anything, 'docker', 'compose', any_args, 'up', '--no-build', '--remove-orphans', '-d', 'postgresql'
+      ).twice
+    end
+  end
+
   # The exact flags matter: they are what keeps the streams byte-clean for a
   # database dump and what stops compose from pulling in dependencies.
   describe 'the compose command line' do
