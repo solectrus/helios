@@ -228,7 +228,7 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    playwright-ruby-client (1.65.2)
+    playwright-ruby-client (1.66.0)
       base64
       concurrent-ruby (>= 1.1.6)
       mime-types (>= 3.0)
