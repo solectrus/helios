@@ -5,7 +5,7 @@
 # file on every `require 'simplecov'`, so both paths share one config.
 
 SimpleCov.configure do
-  # turbo_tests runs each parallel slice as its own process; a slow slice can
+  # parallel_tests runs each parallel slice as its own process; a slow slice can
   # finish well after the first, past the 600s default window that would
   # otherwise drop its resultset from the merged report.
   merge_timeout 3600

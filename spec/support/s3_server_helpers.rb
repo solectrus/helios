@@ -8,7 +8,7 @@ require 'aws-sdk-s3'
 # `SignatureDoesNotMatch` / `InvalidAccessKeyId` codes the adapter
 # classifies — a pure mock that skips auth could not test that.
 #
-# RustFS publishes its API on a 127.0.0.1 host port (one per turbo_tests
+# RustFS publishes its API on a 127.0.0.1 host port (one per parallel_tests
 # worker via TEST_ENV_NUMBER). aws-sdk-s3 in the test process — and the
 # adapter under test in the runtime — both reach RustFS through the host
 # port, which keeps WebMock's `allow_localhost: true` default in play.
@@ -21,7 +21,7 @@ module S3ServerHelpers
   S3_ACCESS_KEY = 'helios-integration-test'.freeze
   S3_SECRET_KEY = 'helios-integration-test-secret'.freeze
 
-  # Each worker (turbo_tests) needs its own port so parallel runs don't
+  # Each worker (parallel_tests) needs its own port so parallel runs don't
   # collide on the same RustFS listener.
   S3_HOST_PORT_BASE = 19_000
 

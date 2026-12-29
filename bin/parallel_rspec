@@ -1,0 +1,32 @@
+#!/usr/bin/env ruby
+require 'bundler/setup'
+require 'etc'
+require 'fileutils'
+
+# Start from a clean slate so bin/coverage only collates this run's results,
+# not stale per-worker results merged from earlier runs. A NO_COVERAGE run
+# records nothing, so it leaves the results of the last real run alone.
+FileUtils.rm_f('coverage/.resultset.json') unless ENV['NO_COVERAGE']
+
+# More workers are slower, not faster: on a Mac with 20 cores, 8 workers load in
+# 3 seconds and 20 workers in 14, because they compete inside the kernel.
+ENV['PARALLEL_TEST_PROCESSORS'] ||= [Etc.nprocessors, 8].min.to_s
+
+# Number the workers from 1. Without this, TEST_ENV_NUMBER is blank for the
+# first worker, and blank means a serial run (see spec/spec_helper.rb).
+ENV['PARALLEL_TEST_FIRST_IS_1'] ||= 'true'
+
+# Without arguments, run the fast suite and record the runtime of every file.
+# The next run reads the log and balances the workers by it. A run with
+# arguments records nothing, because each run replaces the whole log.
+if ARGV.empty?
+  rspec_options = %w[
+    --tag ~integration
+    --format progress
+    --format ParallelTests::RSpec::RuntimeLogger
+    --out tmp/parallel_runtime_rspec.log
+  ]
+  ARGV.push('--test-options', rspec_options.join(' '), 'spec')
+end
+
+load Gem.bin_path('parallel_tests', 'parallel_rspec')

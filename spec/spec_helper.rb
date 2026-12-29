@@ -9,7 +9,7 @@ unless ENV['NO_COVERAGE']
     command_name "rspec-#{ENV['TEST_ENV_NUMBER']}" if ENV['TEST_ENV_NUMBER']
   end
 
-  # In parallel runs (turbo_tests) every worker would otherwise render its own
+  # In parallel runs (parallel_tests) every worker would otherwise render its own
   # partial coverage report. Workers only persist their result; `bin/coverage`
   # collates them into a single merged report afterwards. Single-file runs via
   # `bin/rspec` keep SimpleCov's default report-on-exit behaviour.

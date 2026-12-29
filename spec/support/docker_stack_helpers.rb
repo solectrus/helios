@@ -4,7 +4,7 @@ module DockerStackHelpers
   # All stack-driving specs share one fixed Compose project name
   # (`Orchestration::PROJECT_NAME`), fixed container names and fixed host
   # ports — so two of them must never run concurrently, even though
-  # `turbo_tests` spreads spec files across parallel workers. Specs tagged
+  # `parallel_tests` spreads spec files across parallel workers. Specs tagged
   # `:docker_stack` grab this cross-process file lock for the duration of
   # each example, serialising stack access without serialising the rest of
   # the suite.

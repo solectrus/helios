@@ -28,6 +28,7 @@ group :development, :test do
   gem 'brakeman', require: false
   gem 'bundler-audit', require: false
   gem 'debug', require: 'debug/prelude'
+  gem 'parallel_tests', require: false
   gem 'rspec-rails'
   gem 'rubocop', require: false
   gem 'rubocop-capybara', require: false
@@ -37,7 +38,6 @@ group :development, :test do
   gem 'rubocop-rspec_rails', require: false
   gem 'rubocop-thread_safety', require: false
   gem 'simplecov', require: false
-  gem 'turbo_tests', require: false
 end
 
 group :test do

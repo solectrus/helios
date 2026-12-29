@@ -71,14 +71,14 @@ Line coverage must stay at 100%. `bin/coverage` exits non-zero below that thresh
 bin/rspec                                      # all Ruby specs (serial, integration excluded)
 bin/rspec spec/services/compose/file_spec.rb   # single file
 bin/rspec --tag integration                    # integration specs only (real Docker, slow)
-bin/turbo_tests                                # full suite, sharded across cores
-bin/coverage                                   # merged coverage report (after bin/turbo_tests)
+bin/parallel_rspec                             # all Ruby specs, sharded across cores (integration excluded)
+bin/coverage                                   # merged coverage report (after bin/parallel_rspec)
 SKIP_INTEGRATION=1 bin/ci                      # full CI without the integration specs (~1 min)
 bun run test                                   # frontend specs (Bun test runner)
 bats --recursive spec/bats/                    # shell scripts
 ```
 
-CI runs the suite with `turbo_tests`, sharding it across the runner's cores and balancing shards by recorded per-file runtime, with one aggregated output stream instead of fragmented per-process output.
+CI runs the suite with `parallel_tests`, sharding it across the runner's cores and balancing shards by recorded per-file runtime. Every worker prints its own summary and failures when it finishes. The totals of all workers follow at the end.
 
 SimpleCov runs unconditionally from [`spec/spec_helper.rb`](../../spec/spec_helper.rb) and writes the coverage report to `coverage/index.html`. In parallel runs each worker only persists its result. `bin/coverage` then collates the results into one merged report and applies the 100% threshold. The threshold is set in `bin/coverage` and not in `.simplecov`, because Ruby loads `.simplecov` on every `require 'simplecov'`. A single-file `bin/rspec` run would fail on it.
 

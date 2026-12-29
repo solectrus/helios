@@ -24,7 +24,7 @@ development:
 test:
   primary:
     <<: *default
-    # ENV["TEST_ENV_NUMBER"] is set per worker by turbo_tests ("1", "2", …),
+    # ENV["TEST_ENV_NUMBER"] is set per worker by parallel_tests ("1", "2", …),
     # giving each parallel worker its own database. Blank for a serial run.
     database: storage/test<%= ENV["TEST_ENV_NUMBER"] %>.sqlite3
 

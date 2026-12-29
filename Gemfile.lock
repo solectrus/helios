@@ -223,7 +223,7 @@ GEM
     nokogiri (1.20.0-x86_64-linux-musl)
       racc (~> 1.4)
     parallel (2.3.1)
-    parallel_tests (4.10.1)
+    parallel_tests (5.10.0)
       parallel
     parser (3.3.14.0)
       ast (~> 2.4.1)
@@ -307,10 +307,6 @@ GEM
     reline (0.8.0)
       io-console (~> 0.9)
     rexml (3.5.3)
-    rspec (3.13.2)
-      rspec-core (~> 3.13.0)
-      rspec-expectations (~> 3.13.0)
-      rspec-mocks (~> 3.13.0)
     rspec-core (3.13.7)
       rspec-support (~> 3.13.0)
     rspec-expectations (3.13.6)
@@ -394,9 +390,6 @@ GEM
     turbo-rails (2.0.23)
       actionpack (>= 7.1.0)
       railties (>= 7.1.0)
-    turbo_tests (2.2.5)
-      parallel_tests (>= 3.3.0, < 5)
-      rspec (>= 3.10)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     unicode-display_width (3.3.0)
@@ -450,6 +443,7 @@ DEPENDENCIES
   docker-api
   foreman
   herb
+  parallel_tests
   puma
   rack-brotli
   rails (~> 8.1.4, >= 8.1.4.1)
@@ -468,7 +462,6 @@ DEPENDENCIES
   solid_cable
   sqlite3
   turbo-rails
-  turbo_tests
   view_component
   web-console
   webmock

@@ -155,20 +155,18 @@ jobs:
         if: steps.vite-cache.outputs.cache-hit != 'true'
         run: bun vite build --mode test
 
-      # Restore the per-file runtime log from a previous run so turbo_tests
+      # Restore the per-file runtime log from a previous run so parallel_tests
       # can balance shards by execution time instead of file size. The key is
       # unique per run, so each run also saves a fresh log via restore-keys.
-      # The file name is the default of turbo_tests, not the one of
-      # parallel_tests.
       - name: Cache RSpec runtime log
         uses: actions/cache@v6
         with:
-          path: tmp/turbo_rspec_runtime.log
-          key: turbo-runtime-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: turbo-runtime-${{ runner.os }}-
+          path: tmp/parallel_runtime_rspec.log
+          key: parallel-runtime-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: parallel-runtime-${{ runner.os }}-
 
       - name: Run RSpec tests
-        run: bin/turbo_tests -t '~integration'
+        run: bin/parallel_rspec
         env:
           SKIP_VITE_BUILD: 1
 
@@ -223,13 +221,13 @@ jobs:
             rustfs/rustfs:latest |
             xargs -P 4 -n 1 docker pull -q
 
-      # This job gets no runtime log. turbo_tests reads and writes one only
-      # when it receives no path, and this run passes spec/integration. It
-      # splits the files by size instead.
+      # This job gets no runtime log, so parallel_tests splits the files by
+      # size instead.
       #
-      # turbo_tests overlaps the Docker-stack chain with the files that hold
-      # no lock, which the serial runner cannot do. It also creates the
-      # database of every worker, so no separate setup step is needed.
+      # parallel_tests overlaps the Docker-stack chain with the files that
+      # hold no lock, which the serial runner cannot do. Every worker loads
+      # the schema into its own database (see spec/rails_helper.rb), so no
+      # separate setup step is needed.
       # NO_COVERAGE skips the instrumentation: this job never reports
       # coverage, the `ruby-tests` job above does.
       #
@@ -239,7 +237,7 @@ jobs:
       # dots without a line break, and they all reach the log at the end
       # with one single time. The 4 workers interleave their lines.
       - name: Run integration tests
-        run: NO_COVERAGE=1 bin/turbo_tests -f documentation -t integration spec/integration
+        run: NO_COVERAGE=1 bin/parallel_rspec -o '--format documentation --tag integration' spec/integration
 
   build:
     runs-on: ${{ matrix.runner }}

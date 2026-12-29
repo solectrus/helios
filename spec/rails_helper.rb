@@ -11,7 +11,7 @@ end
 # return unless Rails.env.test?
 require 'rspec/rails'
 
-# Each turbo_tests worker boots with an empty test<N>.sqlite3, so we have to
+# Each parallel_tests worker boots with an empty test<N>.sqlite3, so we have to
 # load db/schema.rb on demand — there is no separate db:test:prepare step.
 ActiveRecord::Migration.maintain_test_schema!
 
