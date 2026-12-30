@@ -631,7 +631,7 @@ module Surveys
               "anhaltende Aktivität zu signalisieren (Standard: #{ConfigSchema::MQTT_DEFAULT_HEARTBEAT_INTERVAL})",
         ),
         'placeholder' => Base.localized(en: 'e.g. 900', de: 'z.B. 900'),
-        'validators' => [heartbeat_interval_validator],
+        'validators' => numeric? ? [heartbeat_interval_validator] : [],
       }
     end
 

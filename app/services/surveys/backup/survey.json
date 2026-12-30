@@ -77,7 +77,7 @@
         },
         {
           "type": "html",
-          "name": "connection_test",
+          "name": "external_path_test",
           "html": {
             "de": "<div class=\"connection-test\"><button type=\"button\" class=\"connection-test__button\" data-test-target=\"backup\" data-test-check=\"external_path\" data-test-fields=\"external_path\">Pfad prüfen</button><span class=\"connection-test__status\" aria-live=\"polite\"></span></div>",
             "default": "<div class=\"connection-test\"><button type=\"button\" class=\"connection-test__button\" data-test-target=\"backup\" data-test-check=\"external_path\" data-test-fields=\"external_path\">Check path</button><span class=\"connection-test__status\" aria-live=\"polite\"></span></div>"
@@ -144,7 +144,7 @@
         },
         {
           "type": "html",
-          "name": "connection_test",
+          "name": "s3_connection_test",
           "html": {
             "de": "<div class=\"connection-test\"><button type=\"button\" class=\"connection-test__button\" data-test-target=\"backup\" data-test-check=\"aws_credentials\" data-test-fields=\"aws_access_key_id,aws_secret_access_key,aws_region,aws_bucket,s3_endpoint_url\">Verbindung prüfen</button><span class=\"connection-test__status\" aria-live=\"polite\"></span></div>",
             "default": "<div class=\"connection-test\"><button type=\"button\" class=\"connection-test__button\" data-test-target=\"backup\" data-test-check=\"aws_credentials\" data-test-fields=\"aws_access_key_id,aws_secret_access_key,aws_region,aws_bucket,s3_endpoint_url\">Test connection</button><span class=\"connection-test__status\" aria-live=\"polite\"></span></div>"
