@@ -254,14 +254,12 @@
       outline: none;
     }
 
-    /* Native date/time picker icon needs to be visible on dark bg */
     &
       .sd-formbox__input:is(
         [type='date'],
         [type='datetime-local'],
         [type='time']
       )::-webkit-calendar-picker-indicator {
-      filter: invert(0.85);
       cursor: pointer;
     }
 
