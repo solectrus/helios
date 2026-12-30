@@ -46,7 +46,7 @@ During development, some SOLECTRUS services may temporarily use the `develop` ta
 | PostgreSQL     | `postgres:18-alpine`                      |
 | Redis          | `redis:8-alpine`                          |
 | InfluxDB       | `influxdb:2-alpine`                       |
-| Watchtower     | `nickfedor/watchtower:latest`             |
+| Watchtower     | `nickfedor/watchtower:1`                  |
 
 ## Sidecar Images
 

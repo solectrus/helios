@@ -30,7 +30,7 @@ influxdb:
 redis:
   image: redis:7-alpine
 watchtower:
-  image: nickfedor/watchtower:latest
+  image: nickfedor/watchtower:1
 forecast:
   forecast: solcast
   forecast_azimuth1: "-0"

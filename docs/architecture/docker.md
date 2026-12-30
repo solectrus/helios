@@ -268,7 +268,7 @@ Defaults live in the [`DockerImages`](../../app/models/docker_images.rb) registr
 | InfluxDB              | `influxdb:2.10-alpine`                           | Minor version pinned          |
 | Mosquitto             | `eclipse-mosquitto:2.1-alpine`                   | Minor version pinned          |
 | Traefik               | `traefik:v3.8`                                   | Minor version pinned          |
-| Watchtower            | `nickfedor/watchtower:latest`                    | Fork with additional features |
+| Watchtower            | `nickfedor/watchtower:1`                         | Fork with additional features |
 
 **Rationale:**
 

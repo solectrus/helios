@@ -32,7 +32,7 @@ influxdb:
 redis:
   image: redis:8-alpine
 watchtower:
-  image: nickfedor/watchtower:latest
+  image: nickfedor/watchtower:1
 senec:
   adapter: cloud
   interval: 60

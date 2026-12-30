@@ -53,7 +53,7 @@ RSpec.describe ServiceRow::Component, type: :component do
     end
 
     it 'offers no image upgrade' do
-      expect(rendered.to_html).not_to include('Upgrade recommended')
+      expect(rendered.to_html).not_to include('Switch recommended')
     end
   end
 
@@ -62,7 +62,7 @@ RSpec.describe ServiceRow::Component, type: :component do
     let(:image) { 'eclipse-mosquitto:2' }
 
     it 'offers the image upgrade' do
-      expect(rendered.to_html).to include('Upgrade recommended')
+      expect(rendered.to_html).to include('Switch recommended')
     end
   end
 

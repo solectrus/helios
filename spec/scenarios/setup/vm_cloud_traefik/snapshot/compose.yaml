@@ -323,7 +323,7 @@ services:
   # +----------------------------------------------------------+
   #
   watchtower:
-    image: nickfedor/watchtower:latest
+    image: nickfedor/watchtower:1
     environment:
     - TZ
     - WATCHTOWER_CLEANUP

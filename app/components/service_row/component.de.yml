@@ -29,8 +29,8 @@ de:
   start: 'Start'
   stop: 'Stopp'
   recreate: 'Aktualisieren'
-  legacy_image: 'Upgrade empfohlen auf %{image}'
-  legacy_image_confirm: 'Image auf %{image} aktualisieren und den Service neu erstellen?'
+  legacy_image: 'Wechsel empfohlen zu %{image}'
+  legacy_image_confirm: 'Zu %{image} wechseln und den Dienst neu erstellen?'
   recreate_pending:
     image: 'Neue Version verfügbar'
     config: 'Konfiguration geändert, Neustart erforderlich'

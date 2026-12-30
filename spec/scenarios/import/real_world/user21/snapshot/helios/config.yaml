@@ -32,7 +32,7 @@ redis:
   image: redis:alpine
   volume_path: "/volume1/docker/solectrus/dashboard/redis"
 watchtower:
-  image: nickfedor/watchtower:latest
+  image: nickfedor/watchtower:1
 forecast:
   forecast: forecast.solar
   forecast_azimuth1: '0'

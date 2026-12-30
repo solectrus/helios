@@ -32,7 +32,7 @@ influxdb:
 redis:
   image: redis:8-alpine
 watchtower:
-  image: nickfedor/watchtower:latest
+  image: nickfedor/watchtower:1
 mqtt:
   broker_managed: true
 mosquitto:

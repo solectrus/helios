@@ -161,11 +161,12 @@ module DockerImages # rubocop:disable Metrics/ModuleLength
   }.freeze
 
   WATCHTOWER = {
-    current: 'nickfedor/watchtower:latest',
+    current: 'nickfedor/watchtower:1',
 
     # The containrrr/watchtower repo is unmaintained — any tag from it is
     # surfaced as an "update available" hint to migrate to the nickfedor fork.
     legacy: %w[
+      nickfedor/watchtower:latest
       containrrr/watchtower
     ],
   }.freeze

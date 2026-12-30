@@ -10,7 +10,7 @@ SOLECTRUS containers need to be updated when new versions are released. Options:
 
 ## Decision
 
-Use Watchtower (`nickfedor/watchtower:latest`) for automatic container updates.
+Use Watchtower (`nickfedor/watchtower:1`) for automatic container updates.
 
 ## Consequences
 

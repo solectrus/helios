@@ -33,7 +33,7 @@ redis:
   image: redis:7-alpine
   volume_path: solectrus-redis
 watchtower:
-  image: nickfedor/watchtower:latest
+  image: nickfedor/watchtower:1
 forecast:
   forecast: forecast.solar
   forecast_azimuth1: "-24"
