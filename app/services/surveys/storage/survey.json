@@ -1,6 +1,6 @@
 {
   "locale": "de",
-  "mode": "display",
+  "readOnly": true,
   "title": {
     "de": "Speicherorte",
     "default": "Storage locations"
