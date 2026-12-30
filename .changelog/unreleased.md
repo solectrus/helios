@@ -25,6 +25,7 @@ Keep every section, an empty one included.
 - **All services start again after a restore.** This now also works with automatic updates turned on. If a service was stopped before the restore, the other services still stay stopped.
 - **Services that run correctly keep running.** When HELIOS starts or recreates services, it first removes the ones that failed. It now leaves a service alone if the service works again after an earlier error. This also keeps automatic updates turned on.
 - **A restore from S3 does not disturb the stored backups.** While HELIOS downloads a backup from S3, it does not upload the unfinished file. It also does not upload the same backup a second time.
+- **Each backup appears only once in the list.** In some cases, HELIOS listed a finished backup twice and then kept fewer backups than configured. The update removes the duplicate entries. The backup files stay in place.
 
 ## Maintenance
 

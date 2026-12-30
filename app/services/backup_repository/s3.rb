@@ -22,10 +22,6 @@ class BackupRepository
     # TTL is just long enough for a click-then-download workflow.
     DOWNLOAD_URL_TTL = 5.minutes
 
-    # The scheduler and every visit of /backups can record the same tar at the
-    # same moment, and both would download it to the same path.
-    RECORD_MUTEX = Mutex.new
-
     class << self
       include BackupRepository::Tracking
 
@@ -65,13 +61,11 @@ class BackupRepository
         raise BackupRepository::NotFound unless BackupRepository.valid_filename?(filename)
         return nil unless destination_configured?
 
-        RECORD_MUTEX.synchronize do
-          # Uploader thread may have already recorded the row from the
-          # local copy; skip the S3 round-trip in that case.
-          next scoped_records.find_by(filename: filename) if recorded?(filename)
+        # Uploader thread may have already recorded the row from the
+        # local copy; skip the S3 round-trip in that case.
+        return scoped_records.find_by(filename: filename) if recorded?(filename)
 
-          record_from_download!(filename)
-        end
+        record_from_download!(filename)
       end
 
       def download(filename, &)

@@ -19,7 +19,7 @@
 # Indexes
 #
 #  index_backups_on_destination_and_created_at  (destination,created_at)
-#  index_backups_on_destination_and_filename    (destination,external_path,s3_endpoint_url,s3_bucket,s3_prefix,filename) UNIQUE
+#  index_backups_on_destination_and_filename    (destination, COALESCE(external_path, ''), COALESCE(s3_endpoint_url, ''), COALESCE(s3_bucket, ''), COALESCE(s3_prefix, ''), filename) UNIQUE
 #
 class Backup < ApplicationRecord
   enum :destination, { local: 'local', external: 'external', s3: 's3' }

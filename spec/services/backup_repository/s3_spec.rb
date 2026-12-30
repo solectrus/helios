@@ -381,29 +381,30 @@ RSpec.describe BackupRepository::S3 do
 
       expect(File.read(described_class.staging_path(filename))).to eq('restore')
     end
+  end
 
-    # The scheduler and an open backups page both record a finished backup.
-    it 'downloads the tar once when two threads record it at the same time' do
+  describe '.mark_pending! / .detect_completion!' do
+    # The scheduler and an open backups page both detect a finished backup.
+    it 'downloads the tar once when two threads detect it at the same time' do
+      described_class.mark_pending!(filename)
       downloads = 0
       second = nil
       allow(described_class).to receive(:stream_object) do |_key, &block|
         downloads += 1
         if second.nil?
-          second = Thread.new { described_class.record_backup!(filename) } # rubocop:disable ThreadSafety/NewThread
-          second.report_on_exception = false
+          second = Thread.new { described_class.detect_completion! } # rubocop:disable ThreadSafety/NewThread
           sleep 0.01 until second.stop?
         end
         block.call(sample_tar)
       end
 
-      first = described_class.record_backup!(filename)
+      described_class.detect_completion!
+      second.join
 
-      expect(second.value).to eq(first)
       expect(downloads).to eq(1)
+      expect(Backup.pluck(:filename)).to eq([filename])
     end
-  end
 
-  describe '.mark_pending! / .detect_completion!' do
     it 'creates the pending marker only when the destination is ready' do
       described_class.mark_pending!
       expect(File).to exist(described_class.pending_marker_path)

@@ -230,6 +230,26 @@ RSpec.describe BackupRepository do
     end
   end
 
+  describe '.detect_completion!' do
+    # Several polls of the backups page arrive at once when a run finishes.
+    it 'processes a finished backup once when two requests detect it' do
+      allow(BackupRunner).to receive(:in_progress)
+      allow(RestoreRunner).to receive(:in_progress)
+      allow(BackupRepository::Local).to receive(:record_backup!).and_wrap_original do |original, *args|
+        sleep 0.1
+        original.call(*args)
+      end
+      filename = 'solectrus-backup-20260508-110000.tar'
+      write_tar(filename)
+      described_class.mark_pending!(filename)
+
+      Array.new(2) { Thread.new { described_class.detect_completion! } }.each(&:join) # rubocop:disable ThreadSafety/NewThread
+
+      expect(BackupRepository::Local).to have_received(:record_backup!).once
+      expect(described_class.all.map(&:filename)).to eq([filename])
+    end
+  end
+
   describe '.retention_count' do
     it 'reads the configured number of backups' do
       configure_retention('20')

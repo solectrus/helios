@@ -21,6 +21,9 @@ class BackupRepository
     # forever, while still surviving a transient NAS/docker hiccup.
     RECORDING_MAX_ATTEMPTS = 10
 
+    # Held while a finished run is detected and recorded.
+    COMPLETION_MUTEX = Mutex.new
+
     def all
       return Backup.none unless destination_configured?
 
@@ -84,35 +87,12 @@ class BackupRepository
     # and persists what it left behind: error.txt → RunnerLog, fresh tar
     # → Backup. Triggered by either a live in_progress observation
     # (Rails.cache marker) or the pending-marker file from start.
-    def detect_completion! # rubocop:disable Metrics/MethodLength,Metrics/AbcSize
-      cached = Rails.cache.read(in_progress_cache_key)
-      pending = pending_refresh?
-
-      # Idle fast-path. The BackupRunner/RestoreRunner probes below each shell
-      # out to `docker inspect`; the scheduler calls this every 30 s, so on a
-      # host with no backup activity that would be two docker subprocesses per
-      # tick, all day. Both runners drop a durable pending marker before their
-      # sidecar launches (BackupRunner#run_preparing!, RestoreRunner.start), so
-      # any run that could need recording leaves either that marker or the
-      # cached observation from a previous tick. Neither present ⇒ nothing to
-      # detect, so return before touching docker.
-      return unless cached || pending
-
-      backup_ip = BackupRunner.in_progress
-      restore_ip = RestoreRunner.in_progress
-      current = backup_ip&.filename || restore_ip&.filename
-
-      if current
-        Rails.cache.write(in_progress_cache_key, current, expires_in: 1.hour)
-        return
-      end
-
-      logger.info(
-        "[detect_completion!] firing — backup_ip=#{backup_ip.inspect} restore_ip=#{restore_ip.inspect} " \
-        "cached=#{cached.inspect} pending=#{pending} marker=#{pending_marker_content.inspect}",
-      )
-      Rails.cache.delete(in_progress_cache_key)
-      process_completion!(pending_marker_content)
+    #
+    # Parallel requests and the scheduler tick can all get here at once, so
+    # only one of them may process a run. The others wait for the lock, then
+    # find neither marker and return.
+    def detect_completion!
+      COMPLETION_MUTEX.synchronize { record_finished_run! }
     end
 
     # The expected filename argument lets process_completion! report a
@@ -145,6 +125,37 @@ class BackupRepository
     end
 
     private
+
+    def record_finished_run! # rubocop:disable Metrics/MethodLength,Metrics/AbcSize
+      cached = Rails.cache.read(in_progress_cache_key)
+      pending = pending_refresh?
+
+      # Idle fast-path. The BackupRunner/RestoreRunner probes below each shell
+      # out to `docker inspect`; the scheduler calls this every 30 s, so on a
+      # host with no backup activity that would be two docker subprocesses per
+      # tick, all day. Both runners drop a durable pending marker before their
+      # sidecar launches (BackupRunner#run_preparing!, RestoreRunner.start), so
+      # any run that could need recording leaves either that marker or the
+      # cached observation from a previous tick. Neither present ⇒ nothing to
+      # detect, so return before touching docker.
+      return unless cached || pending
+
+      backup_ip = BackupRunner.in_progress
+      restore_ip = RestoreRunner.in_progress
+      current = backup_ip&.filename || restore_ip&.filename
+
+      if current
+        Rails.cache.write(in_progress_cache_key, current, expires_in: 1.hour)
+        return
+      end
+
+      logger.info(
+        "[detect_completion!] firing — backup_ip=#{backup_ip.inspect} restore_ip=#{restore_ip.inspect} " \
+        "cached=#{cached.inspect} pending=#{pending} marker=#{pending_marker_content.inspect}",
+      )
+      Rails.cache.delete(in_progress_cache_key)
+      process_completion!(pending_marker_content)
+    end
 
     def fetch_record!(filename)
       raise BackupRepository::NotFound unless BackupRepository.valid_filename?(filename)
