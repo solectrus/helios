@@ -28,6 +28,12 @@ RSpec.describe Surveys::ReverseProxy::Survey do
       expect(names.count('app_host')).to eq(1)
     end
 
+    # SurveyJS fills in the answer, so the name has to be the one of a question.
+    it 'names the entered address in the hint about the certificate mail' do
+      expect(find_survey_element(result, 'letsencrypt_email')['description'].values)
+        .to all(end_with('webmaster@{app_host}'))
+    end
+
     # The mode stands on a page of its own. Every field below it appears or
     # disappears with the answer, and on one page with the radios each of them
     # moved the next radio out from under the cursor.

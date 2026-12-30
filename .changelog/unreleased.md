@@ -29,6 +29,7 @@ Keep every section, an empty one included.
 - **A restore from S3 does not disturb the stored backups.** While HELIOS downloads a backup from S3, it does not upload the unfinished file. It also does not upload the same backup a second time.
 - **Each backup appears only once in the list.** In some cases, HELIOS listed a finished backup twice and then kept fewer backups than configured. The update removes the duplicate entries. The backup files stay in place.
 - **Error messages stay visible until they are closed.** Before, they disappeared after three seconds.
+- **The certificate question names the real default address.** The hint now shows the domain entered before, as in webmaster@solectrus.example.com.
 
 ## Maintenance
 
