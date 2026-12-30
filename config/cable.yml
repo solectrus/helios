@@ -1,10 +1,7 @@
+# solid_cable can deadlock when Rails reloads changed code. The web server and
+# the jobs share one process here, so the in-process adapter is enough.
 development:
-  adapter: solid_cable
-  connects_to:
-    database:
-      writing: cable
-  polling_interval: 0.1.seconds
-  message_retention: 1.hour
+  adapter: async
 
 test:
   adapter: test
