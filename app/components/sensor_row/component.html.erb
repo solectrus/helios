@@ -41,7 +41,7 @@
       the label text, past the leading icon, on both breakpoints.
     %>
 
-    <div class="sensor-name-internal text-base-content/50 ps-6 font-mono text-xs uppercase <%= 'opacity-60' unless enabled? %>">
+    <div class="sensor-name-internal text-base-content/50 ps-6 font-mono text-xs uppercase">
       <%= sensor_name %>
     </div>
   </td>
@@ -57,7 +57,7 @@
   <%# Actions %>
   <td class="text-right">
     <% if enabled? %>
-      <div class="flex items-center justify-end gap-1">
+      <div class="muted-actions flex items-center justify-end gap-1">
         <%#
           On mobile the source badge belongs with the user-chosen controls, so
           it sits here before the action buttons; desktop uses its own column.
@@ -77,7 +77,7 @@
     <% else %>
       <%# As wide as edit + delete combined. %>
       <%= link_to new_path,
-                  class: "btn btn-soft btn-primary btn-sm w-17 px-0",
+                  class: "btn btn-soft btn-muted btn-sm w-17 px-0",
                   data: { turbo_frame: "setting-modal-content" } do %>
         <i class="fa-solid fa-plus"></i>
       <% end %>

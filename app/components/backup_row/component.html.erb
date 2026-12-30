@@ -15,7 +15,7 @@
     </span>
 
     <span
-      class="badge badge-soft badge-secondary justify-start gap-1.5 whitespace-nowrap tabular-nums sm:w-22 <%= 'tooltip tooltip-top' if influxdb_version %>"
+      class="badge badge-soft justify-start gap-1.5 whitespace-nowrap tabular-nums sm:w-22 <%= 'tooltip tooltip-top' if influxdb_version %>"
       <% if influxdb_version %>
         data-tip="<%= t('backups.index.influxdb_version', version: influxdb_version) %>"
       <% end %>
@@ -25,7 +25,7 @@
     </span>
 
     <span
-      class="badge badge-soft badge-primary justify-start gap-1.5 whitespace-nowrap tabular-nums sm:w-20 <%= 'tooltip tooltip-top' if postgresql_version %>"
+      class="badge badge-soft justify-start gap-1.5 whitespace-nowrap tabular-nums sm:w-20 <%= 'tooltip tooltip-top' if postgresql_version %>"
       <% if postgresql_version %>
         data-tip="<%= t('backups.index.postgresql_version', version: postgresql_version) %>"
       <% end %>

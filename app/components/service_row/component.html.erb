@@ -52,11 +52,11 @@
                 <span class="bg-error absolute inset-0 rounded-full opacity-75 motion-safe:animate-ping"></span>
               </span>
             <% elsif healthcheck_passing? || healthcheck_waiting? %>
-              <span class="bg-success flex size-5 items-center justify-center rounded-full">
+              <span class="bg-success/20 flex size-5 items-center justify-center rounded-full">
                 <% if healthcheck_passing? %>
-                  <i class="fa-solid fa-check text-success-content text-xs"></i>
+                  <i class="fa-solid fa-check text-success text-xs"></i>
                 <% else %>
-                  <span class="loading loading-ball loading-xs text-success-content scale-75"></span>
+                  <span class="loading loading-ball loading-xs text-success scale-75"></span>
                 <% end %>
               </span>
             <% else %>
@@ -136,7 +136,7 @@
       </div>
     </div>
 
-    <div class="flex shrink-0 items-center gap-1 sm:gap-4">
+    <div class="muted-actions flex shrink-0 items-center gap-1 sm:gap-4">
       <% unless helios? %>
         <%#
           Unmanaged-only: kept at the left of the cluster so the
@@ -249,7 +249,7 @@
               data-port="<%= endpoint[:port] %>"
             <% end %>
             aria-label="<%= t('.open') %>"
-            class="btn btn-sm max-sm:btn-square"
+            class="btn btn-soft btn-sm max-sm:btn-square"
             <% unless open_button_enabled? %>
               disabled
             <% end %>

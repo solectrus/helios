@@ -5,9 +5,10 @@ module ServiceRow
     # Literal class names so the Tailwind v4 content scanner emits every
     # variant; `bg-#{status_color}` interpolation would drop them from the
     # build. Both maps are keyed by #status_color, the single source of truth
-    # for the status color — so the dot and its hint always agree.
+    # for the status color — so the dot and its hint always agree. Success is
+    # the normal case and stays quiet: a small dot in a soft halo.
     DOT_FILL_CLASSES = {
-      success: 'bg-success',
+      success: 'bg-success bg-clip-padding border-5 border-success/20',
       warning: 'bg-warning',
       info: 'bg-info',
       neutral: 'bg-neutral',

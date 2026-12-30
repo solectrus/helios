@@ -1,17 +1,21 @@
 module StatusBar
   class Component < ViewComponent::Base
+    # Only a state that asks for attention fills the bar with color. In every
+    # other state the bar stays a quiet surface and the icon carries the color.
+    NEUTRAL_BAR = 'status-bar-neutral bg-base-100 text-base-content/85 border-base-content/15 ' \
+                  'max-lg:border-b lg:border-t'.freeze
+
     STATE_CONFIG = {
       ok: {
-        icon: 'fa-solid fa-circle-check',
-        css: 'bg-success text-success-content',
+        icon: 'fa-solid fa-circle-check text-success',
       },
       starting: {
-        icon: 'fa-solid fa-spinner fa-spin',
-        css: 'bg-info text-info-content status-bar-barber-pole',
+        icon: 'fa-solid fa-spinner fa-spin text-info',
+        css: "#{NEUTRAL_BAR} status-bar-barber-pole",
       },
       stopping: {
-        icon: 'fa-solid fa-spinner fa-spin',
-        css: 'bg-base-content text-base-100 status-bar-barber-pole',
+        icon: 'fa-solid fa-spinner fa-spin text-base-content/70',
+        css: "#{NEUTRAL_BAR} status-bar-barber-pole",
       },
       partial: {
         icon: 'fa-solid fa-circle-half-stroke',
@@ -22,8 +26,7 @@ module StatusBar
         css: 'bg-error text-error-content',
       },
       stopped: {
-        icon: 'fa-solid fa-circle-stop',
-        css: 'bg-base-content text-base-100',
+        icon: 'fa-solid fa-circle-stop text-base-content/70',
       },
       restart_required: {
         icon: 'fa-solid fa-arrows-rotate',
@@ -70,7 +73,7 @@ module StatusBar
     end
 
     def bar_class
-      @config[:css]
+      @config.fetch(:css, NEUTRAL_BAR)
     end
 
     def labels

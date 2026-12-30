@@ -1,12 +1,12 @@
 module SensorRow
   class Component < ViewComponent::Base
     SOURCE_BADGES = {
-      'senec' => 'badge-outline text-cyan-300',
-      'shelly' => 'badge-outline text-pink-300',
-      'mqtt' => 'badge-outline text-amber-300',
-      'forecast' => 'badge-outline text-sky-300',
-      'tibber' => 'badge-outline text-emerald-300',
-      'external' => 'badge-outline text-slate-300',
+      'senec' => 'badge-soft text-cyan-300',
+      'shelly' => 'badge-soft text-pink-300',
+      'mqtt' => 'badge-soft text-amber-300',
+      'forecast' => 'badge-soft text-sky-300',
+      'tibber' => 'badge-soft text-emerald-300',
+      'external' => 'badge-soft text-slate-300',
     }.freeze
 
     attr_reader :sensor_name, :configuration, :reading

@@ -2,31 +2,31 @@
   themes: helios --default;
 }
 
-/* HELIOS theme: SOLECTRUS palette (indigo page, amber primary, pink secondary) */
+/* HELIOS theme: SOLECTRUS palette (indigo-tinted dark surfaces, gold primary taken from the logo, pink secondary) */
 @plugin 'daisyui/theme' {
   name: 'helios';
   default: true;
   color-scheme: dark;
-  --color-base-100: oklch(0.42 0.16 278);
-  --color-base-200: oklch(0.359 0.144 278.7);
-  --color-base-300: oklch(0.27 0.1 281);
-  --color-base-content: oklch(0.93 0.034 273);
-  --color-primary: oklch(0.879 0.169 91.6);
+  --color-base-100: oklch(0.29 0.065 280);
+  --color-base-200: oklch(0.235 0.055 280);
+  --color-base-300: oklch(0.195 0.045 281);
+  --color-base-content: oklch(0.9 0.018 275);
+  --color-primary: oklch(0.81 0.125 85);
   --color-primary-content: oklch(0.22 0.06 88);
   --color-secondary: oklch(0.823 0.12 346);
   --color-secondary-content: oklch(0.2 0.05 346);
   --color-accent: oklch(0.785 0.115 274.7);
   --color-accent-content: oklch(0.2 0.06 277);
-  --color-neutral: oklch(0.28 0.1 280);
-  --color-neutral-content: oklch(0.88 0.04 273);
-  --color-info: oklch(0.673 0.182 276.9);
+  --color-neutral: oklch(0.38 0.07 280);
+  --color-neutral-content: oklch(0.9 0.018 275);
+  --color-info: oklch(0.72 0.14 276.9);
   --color-info-content: oklch(0.15 0.05 277);
-  --color-success: oklch(0.7 0.16 150);
+  --color-success: oklch(0.74 0.14 152);
   --color-success-content: oklch(0.15 0.04 150);
-  --color-warning: oklch(0.769 0.188 70.08);
+  --color-warning: oklch(0.75 0.165 60);
   --color-warning-content: oklch(0.2 0.05 70);
-  --color-error: oklch(0.637 0.237 25);
-  --color-error-content: oklch(0.97 0.04 25);
+  --color-error: oklch(0.68 0.2 25);
+  --color-error-content: oklch(0.18 0.05 25);
   --radius-selector: 1rem;
   --radius-field: 0.5rem;
   --radius-box: 1rem;
@@ -42,6 +42,45 @@
    every button the same ring, clearly visible on every surface. */
 .btn:focus-visible {
   outline-color: var(--color-accent);
+}
+
+/* An outline button without a color variant draws its border in the full text
+   color, which is the brightest line on a dark surface. */
+.btn-outline:not(:hover, :active, :focus-visible, :disabled, .btn-disabled) {
+  border-color: color-mix(in oklab, var(--color-base-content) 30%, transparent);
+}
+
+/* Icon buttons that repeat on every row of a list stay behind the name of the
+   entry until the pointer or the keyboard reaches them. */
+.muted-actions .btn-ghost,
+.btn-muted {
+  --btn-rest-fg: color-mix(
+    in oklab,
+    var(--color-base-content) 70%,
+    transparent
+  );
+}
+
+/* daisyUI gives a join item a border but no color, so it falls back to the
+   full text color. */
+.join-item {
+  border-color: color-mix(in oklab, var(--color-base-content) 20%, transparent);
+}
+
+/* A dialog stands one level above the page, so its surfaces are one step
+   lighter. Setting the tokens carries the step over to everything inside,
+   the survey forms included. On a phone most dialogs fill the screen and have
+   nothing to stand out from. */
+@media (width >= 40rem) {
+  .modal-box {
+    --color-base-100: oklch(0.345 0.068 280);
+    --color-base-200: oklch(0.29 0.062 280);
+    border: 1px solid
+      color-mix(in oklab, var(--color-base-content) 18%, transparent);
+  }
+}
+.modal[open] {
+  background-color: oklch(0% 0 0 / 60%);
 }
 
 /* .tooltip is left for what the pointer alone may have: words that label or
