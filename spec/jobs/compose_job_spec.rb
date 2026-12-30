@@ -17,6 +17,7 @@ RSpec.describe ComposeJob do
           Orchestration::CommandResult.new(output: 'OK', exit_status: 0),
         )
         allow(Orchestration::Runner).to receive(:stop)
+        allow(Orchestration::Container).to receive(:find).and_return(nil)
       end
 
       it 'executes start command' do
@@ -54,7 +55,6 @@ RSpec.describe ComposeJob do
         it "#{verb} an errored container with status #{effective_status}" do
           Orchestration::ErrorStore.set('influxdb', 'some error')
           influxdb = instance_double(Orchestration::Container, effective_status:)
-          allow(Orchestration::Container).to receive(:find).and_return(nil)
           allow(Orchestration::Container).to receive(:find).with('influxdb').and_return(influxdb)
           stopped = []
           allow(Orchestration::Runner).to receive(:stop) { |name| stopped << name }
@@ -71,7 +71,6 @@ RSpec.describe ComposeJob do
         it "#{verb} an errored Watchtower that is #{status}" do
           Orchestration::ErrorStore.set('watchtower', 'some error')
           watchtower = instance_double(Orchestration::Container, effective_status: :stopped, status:)
-          allow(Orchestration::Container).to receive(:find).and_return(nil)
           allow(Orchestration::Container).to receive(:find).with('watchtower').and_return(watchtower)
           stopped = []
           allow(Orchestration::Runner).to receive(:stop) { |name| stopped << name }
