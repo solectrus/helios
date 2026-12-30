@@ -30,7 +30,7 @@
     </div>
 
     <div class="flex shrink-0 items-center gap-4">
-      <div class="tooltip tooltip-info" data-tip="<%= t('.stop') %>">
+      <div class="tooltip" data-tip="<%= t('.stop') %>">
         <%= helpers.button_to helpers.service_path(service_name),
               method: :delete,
               disabled: stop_disabled?,

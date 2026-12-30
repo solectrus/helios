@@ -83,6 +83,18 @@
   background-color: oklch(0% 0 0 / 60%);
 }
 
+/* daisyUI paints a plain tooltip in the neutral colour, which is close to the
+   colour of a card. Darker than any surface, with a thin edge and a shadow, it
+   stands out from the text it covers. Hint::Component looks the same. */
+.tooltip:not(.tooltip-warning, .tooltip-error) {
+  --tt-bg: var(--color-base-300);
+}
+.tooltip::before {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-base-content) 18%, transparent),
+    0 4px 10px oklch(0% 0 0 / 55%);
+}
+
 /* .tooltip is left for what the pointer alone may have: words that label or
    annotate something the screen already carries. daisyUI's own triggers are
    enough there - the pointer gets the text on hover, the keyboard gets it on

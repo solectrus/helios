@@ -18,12 +18,14 @@ module Hint
   # `sr-only` element carries the same words for everyone else, and the hint is
   # not worth a tab stop.
   class Component < ViewComponent::Base
-    # The colours daisyUI gives `tooltip-*`, so a hint that used to be a
-    # tooltip keeps its colour.
+    # The colours of the `tooltip-*` variants. The neutral one is darker than
+    # any surface, see daisyui.css, where the plain tooltip gets the same.
+    # Success is the normal case and only colours the edge.
     VARIANTS = {
-      neutral: 'bg-neutral text-neutral-content',
+      neutral: 'bg-base-300 text-base-content',
       info: 'bg-info text-info-content',
-      success: 'bg-success text-success-content',
+      success: 'bg-base-300 text-base-content ' \
+               '[--hint-edge:color-mix(in_oklab,var(--color-success)_65%,var(--color-base-300))]',
       warning: 'bg-warning text-warning-content',
       error: 'bg-error text-error-content',
     }.freeze
@@ -32,7 +34,7 @@ module Hint
     # while both exist. The bubble sets its own font: it often hangs on a
     # monospaced or uppercased element, and the words are prose.
     CONTENT_CLASS = 'dropdown-content rounded-field w-max max-w-80 px-2 py-1 text-center ' \
-                    'font-sans text-sm leading-tight font-normal normal-case shadow'.freeze
+                    'font-sans text-sm leading-tight font-normal normal-case'.freeze
 
     # text:      the hint. A plain string, or markup for a hint that needs it
     #            (a list, a bilingual label, a value a controller paints). A

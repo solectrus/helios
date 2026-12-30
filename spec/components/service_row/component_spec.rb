@@ -182,7 +182,7 @@ RSpec.describe ServiceRow::Component, type: :component do
       end
 
       it 'uses the plain tooltip' do
-        expect(tooltip.attr('class').value).to include('tooltip-info')
+        expect(tooltip.attr('class').value).not_to include('tooltip-warning')
       end
     end
   end

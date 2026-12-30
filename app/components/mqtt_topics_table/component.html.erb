@@ -73,7 +73,7 @@
                   <span class="sr-only"><%= t('datasources.mqtt_topics.table.delete') %></span>
                 <% end %>
               <% else %>
-                <div class="tooltip tooltip-left tooltip-info" data-tip="<%= delete_tip(blockers) %>">
+                <div class="tooltip tooltip-left" data-tip="<%= delete_tip(blockers) %>">
                   <%= button_to helpers.datasources_mqtt_topic_path(index),
                                 method: :delete,
                                 class: "btn btn-ghost btn-xs btn-square hover:text-error",

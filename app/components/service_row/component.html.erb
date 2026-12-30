@@ -143,7 +143,7 @@
           open/logs/start/stop/recreate group stays aligned with the other rows.
         %>
         <% if unmanaged? %>
-          <div id="<%= dom_id %>-remove" class="tooltip tooltip-info" data-tip="<%= t('.remove') %>">
+          <div id="<%= dom_id %>-remove" class="tooltip" data-tip="<%= t('.remove') %>">
             <%= button_to service_path(service_name),
                           method: :delete,
                           disabled: lazy || pending,
@@ -178,7 +178,7 @@
 
             <span
               id="<%= dom_id %>-recalculation-progress"
-              class="tooltip tooltip-info flex h-8 min-w-8 items-center justify-center"
+              class="tooltip flex h-8 min-w-8 items-center justify-center"
               data-tip="<%= t('.recalculating') %>"
               aria-hidden="true"
             >
@@ -199,7 +199,7 @@
               </span>
             </span>
           <% else %>
-            <div id="<%= dom_id %>-recalculation" class="tooltip tooltip-info" data-tip="<%= t('.recalculate') %>">
+            <div id="<%= dom_id %>-recalculation" class="tooltip" data-tip="<%= t('.recalculate') %>">
               <%= button_to service_recalculation_path(service_name),
                             method: :post,
                             disabled: !recalculation_enabled?,
@@ -221,7 +221,7 @@
           group stays aligned with the other service rows.
         %>
         <% if service_name == "redis" %>
-          <div id="<%= dom_id %>-cache" class="tooltip tooltip-info" data-tip="<%= t('.clear_cache') %>">
+          <div id="<%= dom_id %>-cache" class="tooltip" data-tip="<%= t('.clear_cache') %>">
             <%= button_to service_cache_path(service_name),
                           method: :delete,
                           disabled: !clear_cache_enabled?,
@@ -258,7 +258,7 @@
             <span class="hidden sm:inline"><%= t('.open') %></span>
           </button>
         <% end %>
-        <div id="<%= dom_id %>-logs" class="tooltip tooltip-info" data-tip="<%= t('.logs') %>">
+        <div id="<%= dom_id %>-logs" class="tooltip" data-tip="<%= t('.logs') %>">
           <% if logs_available? %>
             <%= link_to service_log_path(service_name),
                         class: "btn btn-ghost btn-sm btn-square",
@@ -284,7 +284,7 @@
           %>
 
           <% if lazy || stoppable? %>
-            <div id="<%= dom_id %>-stop" class="tooltip tooltip-info join-item" data-tip="<%= t('.stop') %>">
+            <div id="<%= dom_id %>-stop" class="tooltip join-item" data-tip="<%= t('.stop') %>">
               <%= button_to service_task_path(service_name), method: :delete, disabled: stop_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: t('.stop') }, data: { service_row__component_target: "stopButton" } do %>
                 <i class="fa-solid fa-stop"></i>
               <% end %>
@@ -309,7 +309,7 @@
               </span>
             <% end %>
           <% else %>
-            <div id="<%= dom_id %>-start" class="tooltip tooltip-info join-item" data-tip="<%= t('.start') %>">
+            <div id="<%= dom_id %>-start" class="tooltip join-item" data-tip="<%= t('.start') %>">
               <%= button_to service_task_path(service_name), method: :post, disabled: start_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: t('.start') }, data: { service_row__component_target: "startButton" } do %>
                 <i class="fa-solid fa-play"></i>
               <% end %>
@@ -318,7 +318,7 @@
 
           <div
             id="<%= dom_id %>-recreate"
-            class="tooltip join-item <%= recreate_warning? ? 'tooltip-warning' : 'tooltip-info' %> <%= 'tooltip-left' if restart_reason_shown? %>"
+            class="tooltip join-item <%= 'tooltip-warning' if recreate_warning? %> <%= 'tooltip-left' if restart_reason_shown? %>"
             <% unless restart_reason_shown? %>
               data-tip="<%= recreate_tooltip %>"
             <% end %>
@@ -333,7 +333,7 @@
           </div>
         </div>
       <% else %>
-        <div id="<%= dom_id %>-recreate" class="tooltip tooltip-info" data-tip="<%= t('.recreate') %>">
+        <div id="<%= dom_id %>-recreate" class="tooltip" data-tip="<%= t('.recreate') %>">
           <%= button_to service_task_path(service_name), method: :patch, disabled: recreate_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: t('.recreate') }, data: { turbo_confirm: t('.self_recreate_confirm'), turbo_frame: "_top", service_row__component_target: "recreateButton" } do %>
             <i class="fa-solid fa-arrows-rotate"></i>
           <% end %>

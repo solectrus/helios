@@ -56,3 +56,16 @@
     translate: 50% -50%;
   }
 }
+
+/* The bubble often lies over text. The edge and the shadow lift it off, and as
+   a filter they follow the outline of the tail as well. One hard shadow per
+   side makes the edge, so its colour has to be opaque. */
+.hint > .dropdown-content {
+  --edge: var(
+    --hint-edge,
+    color-mix(in oklab, var(--color-base-content) 30%, var(--color-base-300))
+  );
+  filter: drop-shadow(1px 0 0 var(--edge)) drop-shadow(-1px 0 0 var(--edge))
+    drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 -1px 0 var(--edge))
+    drop-shadow(0 4px 10px oklch(0% 0 0 / 55%));
+}

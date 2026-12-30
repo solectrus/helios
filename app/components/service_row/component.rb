@@ -6,7 +6,7 @@ module ServiceRow
     # variant; `bg-#{status_color}` interpolation would drop them from the
     # build. Both maps are keyed by #status_color, the single source of truth
     # for the status color — so the dot and its hint always agree. Success is
-    # the normal case, so its green is muted.
+    # the normal case, so its green is muted and only outlines the hint.
     DOT_FILL_CLASSES = {
       success: 'bg-success/65',
       warning: 'bg-warning',
