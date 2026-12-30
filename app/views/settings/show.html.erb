@@ -1,6 +1,6 @@
 <% content_for :title, t('.title') %>
 
-<%= render "shared/configuration_page", active_tab: :settings do %>
+<%= render "shared/configuration_page", active_tab: :settings, title: t('.title') do %>
   <%# Nothing on this page is full-bleed, so the whole list carries the mobile inset %>
   <div class="flex flex-col gap-7 px-6 md:px-0">
     <%#

@@ -26,6 +26,11 @@
     </aside>
 
     <div class="min-w-0 flex-1 py-4 md:p-8">
+      <%# The navigation already shows it. Deeper screens bring a visible one. %>
+      <% if local_assigns[:title] %>
+        <h1 class="sr-only"><%= title %></h1>
+      <% end %>
+
       <%= yield %>
 
       <%= render DialogModal::Component.new(id: "setting-modal", turbo_frame: "setting-modal-content") %>

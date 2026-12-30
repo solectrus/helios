@@ -1,6 +1,6 @@
 <% content_for :title, t('.title') %>
 
-<%= render "shared/configuration_page", active_tab: :sensors do %>
+<%= render "shared/configuration_page", active_tab: :sensors, title: t('.title') do %>
   <%= render SensorTable::Component.new(
         configuration: @configuration,
         polling_enabled: @polling_enabled,

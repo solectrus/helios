@@ -3,6 +3,8 @@
 
 <div>
   <%= turbo_frame_tag "tab-content", data: { controller: "visibility" } do %>
+    <h1 class="sr-only"><%= t('.title') %></h1>
+
     <div class="mx-auto max-w-6xl py-4 md:p-8">
       <% if @setup_completed %>
         <%= turbo_stream_from "services" %>

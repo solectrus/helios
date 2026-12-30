@@ -1,6 +1,6 @@
 <% content_for :title, t('.title') %>
 
-<%= render "shared/configuration_page", active_tab: :datasources do %>
+<%= render "shared/configuration_page", active_tab: :datasources, title: t('.title') do %>
   <%#
     Every source the mode allows gets a card, in use or not, so setting one up
     starts here instead of on the sensors screen. A card that nothing reads

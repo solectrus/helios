@@ -16,6 +16,8 @@
 <%= turbo_stream_from "backups" %>
 
 <%= turbo_frame_tag "tab-content" do %>
+  <h1 class="sr-only"><%= t('.title') %></h1>
+
   <% if @lazy_content %>
     <%#
       Shell render: paint instantly, lazy-load the body (defers BackupRepository.all).
