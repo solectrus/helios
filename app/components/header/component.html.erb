@@ -39,18 +39,13 @@
 
             <% if show_warning?(tab) %>
               <span
-                class="tooltip tooltip-bottom tooltip-warning normal-case"
+                class="tooltip tooltip-bottom tooltip-warning"
                 data-tip="<%= t('configurations.show.incomplete') %>"
                 aria-hidden="true"
               >
                 <i class="fa-solid fa-triangle-exclamation <%= warning_classes(tab) %>"></i>
               </span>
-              <%#
-                normal-case: the tab uppercases its label through CSS, and a
-                screen reader can take an uppercased sentence for an
-                abbreviation and spell it out.
-              %>
-              <span class="sr-only normal-case"><%= t('configurations.show.incomplete') %></span>
+              <span class="sr-only"><%= t('configurations.show.incomplete') %></span>
             <% end %>
           <% end %>
         <% end %>

@@ -12,8 +12,7 @@ module Header
       },
     ].freeze
 
-    TAB_BASE_CLASSES = 'flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold ' \
-                       'tracking-widest uppercase transition-colors'.freeze
+    TAB_BASE_CLASSES = 'flex items-center gap-2 rounded-full px-4 py-1.5 font-medium transition-colors'.freeze
 
     # Split out because the nav-highlight Stimulus controller swaps the same
     # two sets on click, before the new page arrives. Keeping them here makes
