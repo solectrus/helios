@@ -1,11 +1,23 @@
-<div class="toast toast-top toast-center z-50">
-  <% messages.each do |message, alert_class| %>
-    <div
-      class="alert <%= alert_class %>"
-      data-controller="flash--component"
-      data-flash--component-delay-value="<%= AUTO_DISMISS_MS %>"
-    >
-      <span><%= message %></span>
-    </div>
+<div class="toast toast-top toast-center z-50 mt-16 max-w-full">
+  <% messages.each do |message| %>
+    <%= tag.div class: ["alert", message.alert_class],
+                role: message.role,
+                data: {
+                  controller: "flash--component",
+                  flash__component_delay_value: message.dismiss_after,
+                } do %>
+      <span class="min-w-0 whitespace-normal"><%= message.text %></span>
+
+      <% unless message.dismiss_after %>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm btn-square text-inherit"
+          aria-label="<%= t('.close') %>"
+          data-action="flash--component#dismiss"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      <% end %>
+    <% end %>
   <% end %>
 </div>

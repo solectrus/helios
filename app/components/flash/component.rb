@@ -1,7 +1,13 @@
 module Flash
   class Component < ViewComponent::Base
-    ALERT_CLASSES = { alert: 'alert-error', notice: 'alert-success' }.freeze
-    AUTO_DISMISS_MS = 3000
+    Message = Data.define(:text, :alert_class, :role, :dismiss_after)
+
+    # An error stays until it is closed: it says what to do next, and nothing
+    # else on the page repeats it.
+    KINDS = {
+      alert: { alert_class: 'alert-error', role: 'alert', dismiss_after: nil },
+      notice: { alert_class: 'alert-success', role: 'status', dismiss_after: 3000 },
+    }.freeze
 
     def initialize(flash:)
       super()
@@ -16,9 +22,9 @@ module Flash
 
     def messages
       @messages ||=
-        ALERT_CLASSES.filter_map do |key, alert_class|
-          message = @flash[key]
-          [message, alert_class] if message.present?
+        KINDS.filter_map do |key, options|
+          text = @flash[key]
+          Message.new(text:, **options) if text.present?
         end
     end
   end
