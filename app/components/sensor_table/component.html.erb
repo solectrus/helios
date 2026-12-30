@@ -12,7 +12,30 @@
     overflow-hidden would turn the card into a scroll container and break that.
   %>
 
-  <div class="bg-base-100 border-base-content/10 border-y md:overflow-clip md:rounded-2xl md:border">
+  <div class="bg-base-100 border-base-content/10 min-h-19 border-y md:overflow-clip md:rounded-2xl md:border">
+    <%#
+      Lies in the free space above the group title, so it does not push the card
+      down. It sticks at the same offset as the group headers and stays reachable
+      while the list scrolls. min-h-19 on the card keeps that space when every
+      group is hidden.
+    %>
+
+    <div class="sticky top-28 z-2 h-0 lg:top-16">
+      <label class="absolute top-3 right-3 flex cursor-pointer items-center gap-2">
+        <span class="text-base-content/60 text-xs"><%= t('.hide_unused') %></span>
+
+        <input
+          type="checkbox"
+          class="toggle toggle-xs"
+          data-preference-toggle-target="checkbox"
+          data-action="change->preference-toggle#toggle"
+          <% if hide_unused? %>
+            checked
+          <% end %>
+        >
+      </label>
+    </div>
+
     <div class="p-0">
       <table
         class="table-sm table md:table-fixed"
@@ -63,19 +86,5 @@
         <% end %>
       </table>
     </div>
-  </div>
-
-  <div class="mt-3 flex items-center justify-end gap-2">
-    <span class="text-base-content/50 text-xs"><%= t('.hide_unused') %></span>
-
-    <input
-      type="checkbox"
-      class="toggle toggle-xs"
-      data-preference-toggle-target="checkbox"
-      data-action="change->preference-toggle#toggle"
-      <% if hide_unused? %>
-        checked
-      <% end %>
-    >
   </div>
 </div>
