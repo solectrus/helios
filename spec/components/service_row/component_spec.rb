@@ -18,7 +18,7 @@ RSpec.describe ServiceRow::Component, type: :component do
   end
 
   it 'marks a healthy container green' do
-    expect(rendered.css('.bg-success')).to be_present
+    expect(rendered.css('[class*="bg-success"]')).to be_present
   end
 
   # Docker states HELIOS has no dedicated color for (dead, restarting) are an
@@ -156,23 +156,21 @@ RSpec.describe ServiceRow::Component, type: :component do
       end
     end
 
-    # The installation-wide warning belongs on the button only while nothing
-    # nearer blocks the start. A running service is blocked by its own state,
-    # which the row shows anyway, and the navigation and the status bar carry
-    # the warning at the same time.
+    # A running service has no start button, so the warning stays with the
+    # navigation and the status bar, which carry it at the same time.
     context 'with an incomplete configuration and a running service' do
       before { with_config_yaml }
 
-      it 'names the action' do
-        expect(tooltip.attr('data-tip').value).to eq('Start')
-      end
-
-      it 'leaves the tooltip as it is' do
-        expect(tooltip.attr('class').value).to include('tooltip-info')
+      it 'offers to stop instead' do
+        expect(tooltip).to be_empty
+        expect(rendered.css('.join .hint')).to be_empty
+        expect(rendered.css('[id$="-stop"] button:not([disabled])')).to be_present
       end
     end
 
-    context 'with a configuration that can start' do
+    context 'with a configuration that can start and a stopped service' do
+      let(:container) { build_container(state: 'exited', health: nil) }
+
       before { with_startable_config_yaml }
 
       # Nothing refuses here, so the label is a plain hover tooltip again, and
@@ -180,9 +178,10 @@ RSpec.describe ServiceRow::Component, type: :component do
       it 'names the action' do
         expect(tooltip.attr('data-tip').value).to eq('Start')
         expect(tooltip.css('button').attr('aria-label').value).to eq('Start')
+        expect(rendered.css('[id$="-stop"]')).to be_empty
       end
 
-      it 'leaves the tooltip as it is' do
+      it 'uses the plain tooltip' do
         expect(tooltip.attr('class').value).to include('tooltip-info')
       end
     end

@@ -17,6 +17,7 @@ Keep every section, an empty one included.
 - **Calmer colors make the interface easier to read.** The background is darker and less saturated, and most texts have more contrast. The status bar fills with color only for a warning or an error.
 - **HELIOS ensures a valid Docker image for the dashboard.** Each start installs the newest version of the selected release channel.
 - **Watchtower stays on major version 1.** Watchtower is the service that installs automatic updates. It still updates itself, but no longer moves to a new major version on its own. For existing installations, the services page recommends the switch.
+- **The services page is more compact.** All services share one card. Each service shows either the start button or the stop button, depending on its state.
 
 ## Fixes
 

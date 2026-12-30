@@ -6,9 +6,9 @@ module ServiceRow
     # variant; `bg-#{status_color}` interpolation would drop them from the
     # build. Both maps are keyed by #status_color, the single source of truth
     # for the status color — so the dot and its hint always agree. Success is
-    # the normal case and stays quiet: a small dot in a soft halo.
+    # the normal case, so its green is muted.
     DOT_FILL_CLASSES = {
-      success: 'bg-success bg-clip-padding border-5 border-success/20',
+      success: 'bg-success/65',
       warning: 'bg-warning',
       info: 'bg-info',
       neutral: 'bg-neutral',
@@ -238,12 +238,12 @@ module ServiceRow
     end
 
     def row_class
-      base = 'block border-y border-base-content/10 p-3 sm:p-4 transition-colors duration-200 md:rounded-xl md:border'
-
       if helios?
-        "#{base} bg-base-300/60 mt-6"
+        'block border-y border-base-content/10 bg-base-300/60 p-3 sm:px-4 md:rounded-xl md:border'
       else
-        "#{base} bg-base-100 hover:border-base-content/25"
+        # Rows share one card, so only the outer ones follow its corners.
+        'block p-3 sm:px-4 transition-colors duration-200 hover:bg-base-content/3 ' \
+          'md:first:rounded-t-xl md:last:rounded-b-xl'
       end
     end
 
