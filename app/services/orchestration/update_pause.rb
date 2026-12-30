@@ -55,16 +55,8 @@ module Orchestration
     # this length would be pathological.
     MAX_AGE = 12.hours
 
-    # Names Watchtower gives the two containers of a service while it swaps
-    # them. At least one of them exists from before the old container stops
-    # until its replacement has started.
-    SWAP_NAME = /-(?:replacement|replaced|replaced-stopped)-\h{12}\z/
-
-    # The name of a replacement whose old container has not stepped aside yet.
-    REPLACEMENT_NAME = /-replacement-\h{12}\z/
-
-    # An interrupted update leaves these names behind until Watchtower's next
-    # session, by default a day later, and some of them for good. Watchtower
+    # An interrupted update leaves a second container behind until Watchtower's
+    # next session, by default a day later, and sometimes for good. Watchtower
     # creates a replacement right before the swap, so a service whose newest
     # container is older than this is not being updated.
     MAX_SWAP_AGE = 15.minutes
@@ -75,7 +67,7 @@ module Orchestration
     MAX_WAIT = 2.minutes
     POLL_INTERVAL = 1.second
 
-    private_constant :SWAP_NAME, :REPLACEMENT_NAME, :MAX_SWAP_AGE, :MAX_WAIT, :POLL_INTERVAL
+    private_constant :MAX_SWAP_AGE, :MAX_WAIT, :POLL_INTERVAL
 
     class << self
       # No-op when Watchtower is not running: either automatic updates are off,
@@ -125,10 +117,10 @@ module Orchestration
       end
 
       # Whether Watchtower is replacing containers of the stack right now. The
-      # names alone do not tell: they outlive a Watchtower that was stopped or
-      # frozen halfway through an update.
+      # containers alone do not tell: they outlive a Watchtower that was stopped
+      # or frozen halfway through an update.
       def update_running?
-        watchtower_running? && services_in_swap(SWAP_NAME).any?
+        watchtower_running? && swapping_containers.any?
       end
 
       # For callers that run a Docker command next: that command reports a
@@ -141,21 +133,24 @@ module Orchestration
 
       private
 
-      # The services with a temporary container name that belongs to a recent
-      # swap. The age is that of the service's newest container, because the
-      # old one that stepped aside can be months old.
-      def services_in_swap(name_pattern)
-        Container.all.group_by(&:service_name).select do |_, containers|
-          containers.any? { name_pattern.match?(it.name) } &&
-            containers.any? { it.created_at > MAX_SWAP_AGE.ago }
-        end.keys
+      # The containers that are being swapped, old and new. Watchtower creates
+      # the replacement before it stops the old container and removes the old
+      # one last, so two containers share a service and number meanwhile. The
+      # age is that of the newest one, because the old one can be months old.
+      def swapping_containers
+        Container.all
+                 .select { it.service_name && !it.one_off? }
+                 .group_by { [it.service_name, it.container_number] }
+                 .values
+                 .select { |group| group.many? && group.any? { it.created_at > MAX_SWAP_AGE.ago } }
+                 .flatten
       end
 
       # Watchtower frozen between stopping a container and starting its
       # replacement would leave that service down for the whole operation.
       def wait_for_running_update
         # pause! has just refreshed the list and found Watchtower running.
-        return if services_in_swap(SWAP_NAME).empty?
+        return if swapping_containers.empty?
 
         logger.info('waiting for a running update to finish')
         deadline = MAX_WAIT.from_now
@@ -187,7 +182,8 @@ module Orchestration
       # first. Frozen now, Watchtower would never start the new HELIOS, and
       # nothing else is left to thaw it.
       def self_update_pending?
-        pending = services_in_swap(REPLACEMENT_NAME).include?(Runner::SELF_SERVICE)
+        # A replacement that has not started yet.
+        pending = swapping_containers.any? { it.service_name == Runner::SELF_SERVICE && it.status == 'created' }
         logger.warn('automatic updates not paused: HELIOS itself is being updated') if pending
         pending
       rescue StandardError

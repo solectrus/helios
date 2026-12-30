@@ -128,6 +128,10 @@ module Orchestration
       raw_container.info.dig('Labels', COMPOSE_SERVICE_LABEL)
     end
 
+    # Tells the replicas of a service apart. A replacement keeps the number of
+    # the container it replaces.
+    def container_number = raw_container.info.dig('Labels', COMPOSE_CONTAINER_NUMBER_LABEL)
+
     def one_off? = raw_container.info.dig('Labels', COMPOSE_ONEOFF_LABEL) == 'True'
 
     def image
