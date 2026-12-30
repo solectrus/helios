@@ -25,7 +25,7 @@ declare module '@rails/actioncable' {
 }
 
 // survey-core ships locale bundles as side-effect-only ES modules without
-// type declarations. Imported dynamically in survey_loader.ts, so declare it
+// type declarations. Imported in survey_runtime.ts, so declare it
 // as an untyped module to satisfy the type checker.
 declare module 'survey-core/i18n/german';
 

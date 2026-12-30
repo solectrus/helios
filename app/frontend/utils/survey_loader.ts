@@ -1,10 +1,10 @@
 import type { Model, ITheme } from 'survey-core';
 import type { renderSurvey } from 'survey-js-ui';
 
-// Lazily loads the SurveyJS runtime (survey-core + survey-js-ui, ~370 KB gzip)
+// Lazily loads the SurveyJS runtime (survey-core + survey-js-ui, ~560 KB gzip)
 // so it is only downloaded on pages that actually render a survey — not on
 // every page via the eager Stimulus controller glob. The heavy imports live
-// behind dynamic import() calls that Rolldown splits into an async chunk,
+// behind a dynamic import() that Rolldown splits into an async chunk,
 // fetched the first time a survey controller connects.
 
 export interface SurveyRuntime {
@@ -22,15 +22,8 @@ export function loadSurveyRuntime(): Promise<SurveyRuntime> {
 }
 
 async function initRuntime(): Promise<SurveyRuntime> {
-  const [core, { BorderlessDark }, { renderSurvey }] = await Promise.all([
-    import('survey-core'),
-    import('./survey_theme'),
-    import('survey-js-ui'),
-    // Side-effect import: registers the German translations.
-    import('survey-core/i18n/german'),
-  ]);
-
-  const { Model, surveyLocalization } = core;
+  const { BorderlessDark, Model, renderSurvey, surveyLocalization } =
+    await import('./survey_runtime');
 
   // survey-core/i18n/german addresses the reader directly ("Bitte geben Sie
   // ein"). HELIOS phrases impersonally throughout, so the strings a user
