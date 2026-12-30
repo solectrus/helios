@@ -365,7 +365,7 @@ GEM
       rubocop (~> 1.89)
       rubocop-ast (>= 1.44.0, < 2.0)
     ruby-progressbar (1.13.0)
-    rubyzip (3.10.1)
+    rubyzip (3.10.2)
     securerandom (0.4.1)
     simplecov (1.4.0)
       prism (>= 1.5, < 3)
