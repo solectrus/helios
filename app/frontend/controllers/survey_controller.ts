@@ -45,7 +45,7 @@ type SubmitConfirm = {
 // Survey.JS styles are imported in application.css for correct cascade order
 
 export default class extends Controller<HTMLElement> {
-  static targets = ['container', 'output'];
+  static targets = ['container'];
   static values = {
     url: String,
     formId: String,
@@ -56,11 +56,8 @@ export default class extends Controller<HTMLElement> {
   };
 
   declare containerTarget: HTMLElement;
-  declare outputTarget: HTMLElement;
-  declare hasOutputTarget: boolean;
   declare urlValue: string;
   declare formIdValue: string;
-  declare hasFormIdValue: boolean;
   declare fieldNameValue: string;
   declare initialDataValue: Record<string, unknown>;
   declare connectionTestUrlValue: string;
@@ -249,11 +246,6 @@ export default class extends Controller<HTMLElement> {
       });
     });
 
-    // Handle survey completion (only for non-form mode)
-    this.survey.onComplete.add((sender) => {
-      this.handleComplete(sender.data);
-    });
-
     this.dropdowns = new SurveyDropdowns(
       this.containerTarget,
       this.element.closest('dialog'),
@@ -315,23 +307,6 @@ export default class extends Controller<HTMLElement> {
     });
   }
 
-  private handleComplete(data: Record<string, unknown>) {
-    // Show output if target exists (standalone mode)
-    if (this.hasOutputTarget) {
-      this.outputTarget.innerHTML = `
-        <div class="alert alert-success">
-          <span>Survey completed!</span>
-        </div>
-        <pre class="bg-base-200 p-4 rounded-lg mt-4 overflow-auto">
-          <code>${JSON.stringify(data, null, 2)}</code>
-        </pre>
-      `;
-    }
-
-    // Dispatch custom event
-    this.dispatch('complete', { detail: { data } });
-  }
-
   // Asks through the same dialog as data-turbo-confirm.
   private confirmSubmit(data: Record<string, unknown>): Promise<boolean> {
     if (!this.submitConfirm) return Promise.resolve(true);
@@ -356,18 +331,6 @@ export default class extends Controller<HTMLElement> {
 
     // Submit via requestSubmit so Turbo intercepts the submission
     form.requestSubmit();
-  }
-
-  // Public method to get current survey data
-  getData(): Record<string, unknown> | undefined {
-    return this.survey?.data;
-  }
-
-  // Public method to set survey data
-  setData(data: Record<string, unknown>) {
-    if (this.survey) {
-      this.survey.data = data;
-    }
   }
 
   // --- Connection test ------------------------------------------------
