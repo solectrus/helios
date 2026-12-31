@@ -80,15 +80,20 @@ RSpec.describe Orchestration::DockerCli do
 
     # A concurrent image removal can take the content lease away from a
     # running pull. The image itself is fine, so the next attempt succeeds.
-    it 'reports the success of a second attempt' do
-      replies = [
-        ['unable to lease content: lease does not exist: not found', process_status(success: false)],
-        ["Status: Downloaded\n", process_status],
-      ]
-      allow(Open3).to receive(:capture2e) { replies.shift }
+    [
+      'unable to lease content: lease does not exist: not found',
+      'failed to lease content: NotFound: lease "967839165-45Ll": not found',
+    ].each do |message|
+      it "reports the success of a second attempt after '#{message}'" do
+        replies = [
+          [message, process_status(success: false)],
+          ["Status: Downloaded\n", process_status],
+        ]
+        allow(Open3).to receive(:capture2e) { replies.shift }
 
-      expect(described_class.pull_image('docker:29-cli')).to eq([true, "Status: Downloaded\n"])
-      expect(Open3).to have_received(:capture2e).twice
+        expect(described_class.pull_image('docker:29-cli')).to eq([true, "Status: Downloaded\n"])
+        expect(Open3).to have_received(:capture2e).twice
+      end
     end
 
     it 'gives up after the last attempt when the lease keeps getting lost' do

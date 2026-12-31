@@ -269,7 +269,7 @@ module Orchestration
           attempts += 1
           run_compose(*)
         rescue CommandError => e
-          raise unless e.stdout.include?(DockerCli::LEASE_LOST) && attempts < DockerCli::PULL_ATTEMPTS
+          raise unless e.stdout.match?(DockerCli::LEASE_LOST) && attempts < DockerCli::PULL_ATTEMPTS
 
           sleep(DockerCli::PULL_RETRY_DELAY)
           retry

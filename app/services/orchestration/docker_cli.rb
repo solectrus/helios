@@ -66,7 +66,8 @@ module Orchestration
     end
 
     # A pull can lose its content lease when another process removes an image
-    # at the same moment ("unable to lease content: lease does not exist").
+    # at the same moment ("unable to lease content: lease does not exist" or
+    # "failed to lease content: NotFound: lease ...: not found").
     # The containerd image store, the default since Docker 29, collects the
     # garbage of the whole namespace, and HELIOS removes the replaced image
     # of a service while a runner may be pulling its own. The next attempt
@@ -75,7 +76,7 @@ module Orchestration
     # that fails for a real reason (unknown tag, no registry) fails at once.
     PULL_ATTEMPTS = 4
     PULL_RETRY_DELAY = 2
-    LEASE_LOST = 'unable to lease content'.freeze
+    LEASE_LOST = /(?:unable|failed) to lease content/
 
     # Docker gives up on its own when the registry does not answer, but a
     # download that stalls halfway waits forever. `timeout` (seconds) ends the
@@ -87,7 +88,7 @@ module Orchestration
         sleep(PULL_RETRY_DELAY) if attempt.positive?
         output, status = capture2e_within(timeout, 'docker', 'pull', image)
         return [true, output] if status.success?
-        break unless output.include?(LEASE_LOST)
+        break unless output.match?(LEASE_LOST)
       end
 
       [false, output]
