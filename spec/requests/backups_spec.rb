@@ -220,7 +220,7 @@ RSpec.describe 'Backups', :with_admin_password do
       get backups_path, headers: turbo_frame_headers('backups-content')
 
       aggregate_failures do
-        expect(response.body).to include(I18n.t('backups.index.create_title'))
+        expect(response.body).to include(I18n.t('backups.index.settings_title'))
         expect(response.body).to include(I18n.t('backups.index.unavailable', message: reason))
         expect(response.body).to match(/<button[^>]*disabled/)
       end
@@ -234,7 +234,7 @@ RSpec.describe 'Backups', :with_admin_password do
       aggregate_failures do
         expect(response.body).to include(I18n.t('backups.index.unavailable_title'))
         expect(response.body).to include(I18n.t('backups.index.unavailable_description'))
-        expect(response.body).not_to include(I18n.t('backups.index.create_title'))
+        expect(response.body).not_to include(I18n.t('backups.index.settings_title'))
       end
     end
 
@@ -532,7 +532,7 @@ RSpec.describe 'Backups', :with_admin_password do
       expect(response.body).not_to include('Download backup')
     end
 
-    it 'dismisses the success card via the OK button' do
+    it 'dismisses the success card via the back button' do
       persist_backup('solectrus-backup-20260508-143000.tar')
       RunnerLog.record_started!(:backup)
       RunnerLog.record_finished!(:backup)

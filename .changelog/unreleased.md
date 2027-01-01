@@ -23,6 +23,7 @@ Keep every section, an empty one included.
 - **The logo in the header is a link.** It opens the services page.
 - **Calmer colors make the interface easier to read.** The background is darker and less saturated, and most texts have more contrast. The status bar is green while all services run, orange for a warning and red for an error.
 - **All pages have a consistent look.** Headings, texts and buttons have the same size and weight everywhere, the forms included.
+- **The result of a backup is easier to read.** A large button downloads the backup. The finished steps are no longer listed.
 - **HELIOS ensures a valid Docker image for the dashboard.** Each start installs the newest version of the selected release channel.
 - **Watchtower stays on major version 1.** Watchtower is the service that installs automatic updates. It still updates itself, but no longer moves to a new major version on its own. For existing installations, the services page recommends the switch.
 - **The services page is more compact.** All services share one card. Each service shows either the start button or the stop button, depending on its state.
@@ -36,6 +37,7 @@ Keep every section, an empty one included.
 - **Services that run correctly keep running.** When HELIOS starts or recreates services, it first removes the ones that failed. It now leaves a service alone if the service works again after an earlier error. This also keeps automatic updates turned on.
 - **A restore from S3 does not disturb the stored backups.** While HELIOS downloads a backup from S3, it does not upload the unfinished file. It also does not upload the same backup a second time.
 - **Each backup appears only once in the list.** In some cases, HELIOS listed a finished backup twice and then kept fewer backups than configured. The update removes the duplicate entries. The backup files stay in place.
+- **Open steps of a backup or an import show an empty circle.** Before, the circle was filled.
 - **Error messages stay visible until they are closed.** Before, they disappeared after three seconds.
 - **The certificate question names the real default address.** The hint now shows the domain entered before, as in webmaster@solectrus.example.com.
 

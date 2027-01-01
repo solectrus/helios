@@ -1,19 +1,14 @@
 de:
-  kind_label:
-    backup: 'Sicherung läuft'
+  title:
+    backup: 'Sicherung wird erstellt'
     backup_success: 'Sicherung erfolgreich'
     backup_failure: 'Sicherung fehlgeschlagen'
-    restore: 'Wiederherstellung läuft'
+    restore: 'Sicherung wird wiederhergestellt'
     restore_success: 'Wiederherstellung erfolgreich'
     restore_failure: 'Wiederherstellung fehlgeschlagen'
-  title_backup: 'Sicherung wird erstellt'
-  title_backup_success: 'Sicherung erfolgreich erstellt'
-  title_backup_failure: 'Sicherung konnte nicht erstellt werden'
-  title_restore: 'Sicherung wird wiederhergestellt'
-  title_restore_success: 'Sicherung erfolgreich wiederhergestellt'
-  title_restore_failure: 'Sicherung konnte nicht wiederhergestellt werden'
   started_at: 'Gestartet am %{date} um %{time}'
   stats:
+    file: 'Datei'
     size: 'Größe'
     duration: 'Dauer'
     duration_seconds: '%{count} s'
@@ -21,7 +16,7 @@ de:
     duration_hours: '%{hours}:%{minutes}:%{seconds} h'
   hint_backup: 'Der Vorgang läuft im Hintergrund. Die Seite kann verlassen werden, die Sicherung wird fertiggestellt. SOLECTRUS bleibt währenddessen nutzbar.'
   hint_restore: 'Der Vorgang läuft im Hintergrund. SOLECTRUS ist erst wieder verfügbar, sobald alle Phasen abgeschlossen sind.'
-  dismiss: 'OK'
+  dismiss: 'Zurück zur Übersicht'
   download: 'Sicherung herunterladen'
   state:
     done: 'Abgeschlossen'
@@ -29,7 +24,7 @@ de:
     pending: 'Ausstehend'
   phases:
     preparing: 'Vorbereitung'
-    downloading: 'Sicherung aus S3 herunterladen'
+    downloading: 'Sicherung aus S3 laden'
     dumping_postgres: 'PostgreSQL sichern'
     dumping_influx: 'InfluxDB sichern'
     bundling: 'Archiv packen'

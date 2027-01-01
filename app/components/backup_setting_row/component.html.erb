@@ -1,14 +1,14 @@
 <%= link_to @path,
         data: { turbo_frame: "setting-modal-content" },
-        class: "group hover:bg-base-content/5 focus-visible:bg-base-content/5 flex items-center gap-4 px-5 py-3 outline-none transition-colors" do %>
+        class: "group hover:bg-base-content/5 focus-visible:bg-base-content/5 flex items-center gap-4 rounded-xl px-3 py-3 outline-none transition-colors" do %>
   <span class="flex size-10 shrink-0 items-center justify-center rounded-xl <%= @icon_class %>">
     <i class="fa-solid <%= @icon %>" aria-hidden="true"></i>
   </span>
 
   <span class="min-w-0 flex-1 text-left">
-    <span class="text-base-content/50 block text-xs font-medium tracking-wider uppercase"><%= @label %></span>
+    <span class="text-muted block text-sm"><%= @label %></span>
 
-    <span class="block truncate text-base font-semibold"><%= @value %></span>
+    <span class="block truncate text-base font-medium"><%= @value %></span>
   </span>
 
   <i

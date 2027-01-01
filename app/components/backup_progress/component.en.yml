@@ -1,19 +1,14 @@
 en:
-  kind_label:
-    backup: 'Backup in progress'
+  title:
+    backup: 'Creating backup'
     backup_success: 'Backup successful'
     backup_failure: 'Backup failed'
-    restore: 'Restore in progress'
+    restore: 'Restoring backup'
     restore_success: 'Restore successful'
     restore_failure: 'Restore failed'
-  title_backup: 'Creating backup'
-  title_backup_success: 'Backup successfully created'
-  title_backup_failure: 'Backup could not be created'
-  title_restore: 'Restoring backup'
-  title_restore_success: 'Backup successfully restored'
-  title_restore_failure: 'Backup could not be restored'
   started_at: 'Started on %{date} at %{time}'
   stats:
+    file: 'File'
     size: 'Size'
     duration: 'Duration'
     duration_seconds: '%{count}s'
@@ -21,7 +16,7 @@ en:
     duration_hours: '%{hours}:%{minutes}:%{seconds} h'
   hint_backup: 'The operation runs in the background. This page can be left; the backup keeps running. SOLECTRUS stays usable in the meantime.'
   hint_restore: 'The operation runs in the background. SOLECTRUS becomes available again once all phases have completed.'
-  dismiss: 'OK'
+  dismiss: 'Back to overview'
   download: 'Download backup'
   state:
     done: 'Completed'

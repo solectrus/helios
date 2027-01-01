@@ -14,4 +14,4 @@ de:
   success_summary:
     one: '1 CSV-Datei wurde übernommen.'
     other: '%{count} CSV-Dateien wurden übernommen.'
-  dismiss: 'OK'
+  dismiss: 'Zu den Datenquellen'

@@ -14,4 +14,4 @@ en:
   success_summary:
     one: '1 CSV file was imported.'
     other: '%{count} CSV files were imported.'
-  dismiss: 'OK'
+  dismiss: 'Go to data sources'

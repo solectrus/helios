@@ -1,49 +1,49 @@
 <div class="backup-row flex min-h-10 flex-wrap items-center gap-x-4 gap-y-1 sm:gap-y-2">
   <div class="backup-row-datetime flex items-baseline gap-2 sm:contents">
-    <span class="text-base-content/40 text-sm tabular-nums sm:w-6 sm:text-right"><%= position %></span>
+    <span class="text-subtle text-sm tabular-nums sm:w-6 sm:text-right"><%= position %></span>
 
-    <time datetime="<%= backup.created_at.iso8601 %>" class="font-semibold tabular-nums sm:w-26">
+    <time datetime="<%= backup.created_at.iso8601 %>" class="font-medium tabular-nums sm:w-26">
       <%= l(backup.created_at, format: :backup_date) %>
     </time>
 
-    <span class="text-base-content/60 tabular-nums sm:w-20"><%= l(backup.created_at, format: :backup_time) %></span>
+    <span class="text-muted tabular-nums sm:w-20"><%= l(backup.created_at, format: :backup_time) %></span>
   </div>
 
   <div class="backup-row-sizes flex flex-wrap items-center gap-x-3 gap-y-1 sm:contents">
-    <span class="font-semibold tabular-nums sm:w-16 sm:text-right">
+    <span class="tabular-nums sm:w-16 sm:text-right">
       <%= number_to_human_size(backup.bytes, precision: 0) %>
     </span>
 
     <span
-      class="badge badge-soft justify-start gap-1.5 whitespace-nowrap tabular-nums sm:w-22 <%= 'tooltip tooltip-top' if influxdb_version %>"
+      class="text-muted inline-flex items-center gap-1.5 text-sm whitespace-nowrap tabular-nums sm:ms-4 sm:w-20 <%= 'tooltip tooltip-top' if influxdb_version %>"
       <% if influxdb_version %>
         data-tip="<%= t('backups.index.influxdb_version', version: influxdb_version) %>"
       <% end %>
     >
-      <i class="fa-solid fa-chart-line"></i>
+      <i class="fa-solid fa-chart-line text-subtle text-xs"></i>
       <%= number_to_human_size(backup.influxdb_bytes, precision: 0) %>
     </span>
 
     <span
-      class="badge badge-soft justify-start gap-1.5 whitespace-nowrap tabular-nums sm:w-20 <%= 'tooltip tooltip-top' if postgresql_version %>"
+      class="text-muted inline-flex items-center gap-1.5 text-sm whitespace-nowrap tabular-nums sm:w-20 <%= 'tooltip tooltip-top' if postgresql_version %>"
       <% if postgresql_version %>
         data-tip="<%= t('backups.index.postgresql_version', version: postgresql_version) %>"
       <% end %>
     >
-      <i class="fa-solid fa-database"></i>
+      <i class="fa-solid fa-database text-subtle text-xs"></i>
       <%= number_to_human_size(backup.postgresql_bytes, precision: 0) %>
     </span>
   </div>
 
-  <div class="backup-row-actions ml-auto flex gap-2">
+  <div class="backup-row-actions muted-actions ml-auto flex gap-1">
     <% if restore_current? %>
-      <span class="text-base-content/60 inline-flex items-center gap-2 px-2 text-sm tabular-nums">
+      <span class="text-muted inline-flex items-center gap-2 px-2 text-sm tabular-nums">
         <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
         <%= restore_label %>
       </span>
     <% else %>
       <%= link_to helpers.backup_path(backup),
-                  class: "btn btn-outline btn-square",
+                  class: "btn btn-ghost btn-sm btn-square",
                   title: t('backups.index.download_existing'),
                   aria: { label: t('backups.index.download_existing') },
                   data: { turbo: false } do %>
@@ -61,7 +61,7 @@
               wrapper_class: "dropdown-left",
               refused: true,
             ) do %>
-          <span class="btn btn-outline btn-square btn-disabled">
+          <span class="btn btn-ghost btn-sm btn-square btn-disabled">
             <i class="fa-solid fa-ellipsis-vertical"></i>
           </span>
 
@@ -72,7 +72,7 @@
           <div
             tabindex="0"
             role="button"
-            class="btn btn-outline btn-square"
+            class="btn btn-ghost btn-sm btn-square"
             title="<%= t('backups.index.actions') %>"
             aria-label="<%= t('backups.index.actions') %>"
           >
@@ -81,14 +81,11 @@
 
           <div
             tabindex="0"
-            class="
-              dropdown-content bg-base-300 ring-base-content/15 rounded-box z-10 mt-1 w-60 space-y-1 p-2 shadow-2xl
-              ring-1
-            "
+            class="dropdown-content bg-base-100 border-base-content/10 rounded-box z-10 mt-1 w-60 border p-2 shadow-xl"
           >
             <%= button_to helpers.backup_restore_path(backup),
                           method: :post,
-                          class: "btn btn-ghost w-full justify-start gap-3 text-warning",
+                          class: "btn btn-ghost btn-sm w-full justify-start gap-3 text-sm font-normal text-warning",
                           data: { turbo_submits_with: t('backups.index.restore_in_progress') },
                           form: {
                             class: "w-full",
@@ -107,7 +104,7 @@
 
             <%= button_to helpers.backup_path(backup),
                           method: :delete,
-                          class: "btn btn-ghost w-full justify-start gap-3 text-error",
+                          class: "btn btn-ghost btn-sm w-full justify-start gap-3 text-sm font-normal text-error",
                           form: {
                             class: "w-full",
                             data: {

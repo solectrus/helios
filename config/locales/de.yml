@@ -245,8 +245,7 @@ de:
   backups:
     index:
       title: 'Datensicherung'
-      create_title: 'Manuelle Sicherung erstellen'
-      note: 'Sichert die komplette SOLECTRUS-Installation (mit den Datenbanken aus InfluxDB und PostgreSQL sowie der Konfiguration) in einer einzigen Datei.'
+      note: 'Sichert alle Datenbanken und die Konfiguration in einer einzigen Datei. Das kann einige Minuten dauern, SOLECTRUS bleibt währenddessen nutzbar.'
       settings_title: 'Einstellungen für die Sicherung'
       destination_label: 'Ziel'
       configure_schedule: 'Automatische Sicherung'
@@ -269,7 +268,6 @@ de:
         dumping_postgres: 'PostgreSQL wird gesichert…'
         dumping_influx: 'InfluxDB wird gesichert…'
         bundling: 'Archiv wird gepackt…'
-      duration_hint: 'Läuft im Hintergrund und kann bei größerer Datenmenge mehrere Minuten dauern. Die Sicherung läuft auch nach Verlassen der Seite weiter, SOLECTRUS bleibt währenddessen normal nutzbar.'
       unavailable: 'Sicherung derzeit nicht möglich: %{message}'
       unavailable_csv_import_html: 'Sicherung derzeit nicht möglich: Ein %{link} läuft gerade.'
       csv_import_link_text: 'CSV-Import'
@@ -284,7 +282,6 @@ de:
         external: 'Auf externem Mount vorhandene Sicherungen'
         s3: 'Auf S3 vorhandene Sicherungen'
       existing_empty: 'Noch keine Sicherungen vorhanden.'
-      retention_hint: 'Es werden höchstens %{count} Sicherungen aufbewahrt, manuelle und automatische zusammen. Beim Erstellen einer weiteren wird die älteste automatisch entfernt.'
       upload: 'Hochladen'
       upload_unavailable_remote: 'Nur bei Sicherungsziel „Lokal“ möglich. Dafür das Ziel vorübergehend umstellen.'
       download_existing: 'Herunterladen'

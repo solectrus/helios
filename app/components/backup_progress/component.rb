@@ -32,21 +32,20 @@ module BackupProgress
     end
 
     def header_icon
+      return 'fa-solid fa-check' if success?
+      return 'fa-solid fa-xmark' if failure?
+
       @kind == :backup ? 'fa-solid fa-box-archive' : 'fa-solid fa-arrow-rotate-left'
     end
 
-    def status_color
-      return :success if success?
-      return :error if failure?
+    def header_tile_class
+      return 'bg-success/15 text-success' if success?
+      return 'bg-error/15 text-error' if failure?
 
-      :primary
+      'bg-primary/10 text-primary'
     end
 
-    def header_color_class = "text-#{status_color}"
-    def header_glow_class = "from-#{status_color}/15"
-
-    def kind_label = t(".kind_label.#{@kind}#{status_suffix}")
-    def title = t(".title_#{@kind}#{status_suffix}")
+    def title = t(".title.#{@kind}#{status_suffix}")
     def running_hint = t(".hint_#{@kind}")
 
     def started_at_label
@@ -54,10 +53,6 @@ module BackupProgress
       return nil unless started
 
       t('.started_at', date: l(started, format: :backup_date), time: l(started, format: :backup_time))
-    end
-
-    def filename
-      @in_progress&.filename || @completion&.backup&.filename
     end
 
     def downloadable_backup
@@ -74,6 +69,7 @@ module BackupProgress
       return nil unless success?
 
       stats = {}
+      stats[:file] = @completion.backup.filename if @completion.backup
       stats[:size] = success_size if success_size
       stats[:duration] = success_duration if success_duration
       stats.presence
@@ -128,8 +124,6 @@ module BackupProgress
     end
 
     def state_for(idx, cur)
-      return :done if success?
-      return :pending if failure?
       return :done if idx < cur
       return :current if idx == cur
 

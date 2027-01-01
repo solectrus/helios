@@ -269,8 +269,7 @@ en:
   backups:
     index:
       title: 'Backup'
-      create_title: 'Create manual backup'
-      note: 'Saves the complete SOLECTRUS installation (including the InfluxDB and PostgreSQL databases as well as the configuration) as a single file.'
+      note: 'Saves all databases and the configuration in a single file. This can take a few minutes, SOLECTRUS stays usable in the meantime.'
       settings_title: 'Backup settings'
       destination_label: 'Destination'
       configure_schedule: 'Automatic backup'
@@ -293,7 +292,6 @@ en:
         dumping_postgres: 'Backing up PostgreSQL…'
         dumping_influx: 'Backing up InfluxDB…'
         bundling: 'Bundling archive…'
-      duration_hint: 'Runs in the background and may take several minutes for larger data volumes. The backup keeps running even after leaving this page, and SOLECTRUS stays usable in the meantime.'
       unavailable: 'Backup currently unavailable: %{message}'
       unavailable_csv_import_html: 'Backup currently unavailable: A %{link} is currently running.'
       csv_import_link_text: 'CSV import'
@@ -308,7 +306,6 @@ en:
         external: 'Backups stored on external mount'
         s3: 'Backups stored on S3'
       existing_empty: 'No backups yet.'
-      retention_hint: 'A maximum of %{count} backups are kept, manual and automatic combined. When another one is created, the oldest is removed automatically.'
       upload: 'Upload'
       upload_unavailable_remote: 'Only available when the destination is set to “Local”. Switch it temporarily.'
       download_existing: 'Download'

@@ -35,7 +35,7 @@
             class="hidden"
           ></div>
         <% end %>
-        <div class="mx-auto max-w-3xl py-4 md:p-8">
+        <div class="mx-auto max-w-6xl py-4 md:p-8">
           <%= render BackupProgress::Component.new(
           kind: @progress_kind,
           in_progress: @in_progress,
@@ -44,7 +44,7 @@
         ) %>
         </div>
       <% else %>
-        <div class="mx-auto max-w-6xl space-y-6 py-4 md:p-8">
+        <div class="mx-auto max-w-6xl space-y-8 py-6 md:p-8">
           <% if @backup_error.present? %>
             <div class="alert alert-error" role="alert">
               <i class="fa-solid fa-triangle-exclamation"></i>
@@ -85,69 +85,17 @@
             <% schedule_path = @backup_schedule_configured ?
            edit_configuration_setting_path(setting: "backup_schedule", name: "backup_schedule") :
            new_configuration_setting_path(setting: "backup_schedule") %>
-            <%#
-              Backup settings apply to manual *and* automatic backups, so they live in their
-              own bar above the create action — not nested inside it.
-            %>
-            <section
-              class="
-                bg-base-100 border-base-content/10 divide-base-content/10 grid grid-cols-1 divide-y overflow-hidden
-                border-y shadow-sm md:rounded-2xl md:border lg:grid-cols-3 lg:divide-x lg:divide-y-0
-              "
-              aria-label="<%= t('.settings_title') %>"
-            >
-              <%= render BackupSettingRow::Component.new(
-                  path: destination_path,
-                  icon: backup_destination_icon(@backup_destination),
-                  label: t('.destination_label'),
-                  value: t(".destinations.#{@backup_destination}"),
-                ) %>
+            <section class="space-y-4 px-6 md:px-0">
+              <div class="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
+                <header class="space-y-2">
+                  <%# The h1 above carries the same words for a screen reader. %>
+                  <div class="text-2xl font-semibold tracking-tight" aria-hidden="true"><%= t('.title') %></div>
 
-              <%= render BackupSettingRow::Component.new(
-                  path: edit_configuration_setting_path(setting: "backup_retention", name: "backup_retention"),
-                  icon: "fa-layer-group",
-                  label: t('.configure_retention'),
-                  value: t('.retention_value', count: @backup_retention_count),
-                ) %>
-
-              <%= render BackupSettingRow::Component.new(
-                  path: schedule_path,
-                  icon: "fa-clock",
-                  icon_class: @backup_schedule_time ? "bg-primary/10 text-primary" : "bg-base-content/5 text-base-content/70",
-                  label: t('.configure_schedule'),
-                  value: @backup_schedule_time ? t('.schedule_value_on', time: @backup_schedule_time) : t('.schedule_off'),
-                ) %>
-            </section>
-            <section class="bg-base-100 border-base-content/10 relative border-y shadow-sm md:rounded-2xl md:border">
-              <%# Clip only the decorative blob, not the section — tooltips must overflow the card. %>
-              <div class="pointer-events-none absolute inset-0 overflow-hidden md:rounded-2xl" aria-hidden="true">
-                <div
-                  class="
-                    from-primary/15 absolute -top-32 -right-32 h-72 w-72 rounded-full bg-linear-to-br to-transparent
-                    blur-3xl
-                  "
-                ></div>
-              </div>
-
-              <div class="relative grid gap-8 p-6 md:grid-cols-[1fr_auto] md:items-center md:gap-10 md:p-10">
-                <header class="space-y-3">
-                  <div class="flex items-center gap-2.5">
-                    <h2 class="text-2xl font-semibold tracking-tight md:text-3xl">
-                      <%= t('.create_title') %>
-                    </h2>
-
-                    <%= render Hint::Component.new(
-                          text: tag.span(t('.duration_hint'), class: "block max-w-xs p-1 text-left text-base wrap-break-word"),
-                          wrapper_class: "dropdown-bottom",
-                          trigger_class: "mt-1",
-                        ) %>
-                  </div>
-
-                  <p class="text-base-content/70 max-w-prose text-base leading-relaxed"><%= t('.note') %></p>
+                  <p class="text-muted max-w-prose text-sm leading-relaxed"><%= t('.note') %></p>
                 </header>
 
                 <%= form_with url: backups_path, method: :post, data: { turbo: false } do %>
-                  <% button_class = "btn btn-outline btn-lg w-full md:w-auto md:min-w-64" %>
+                  <% button_class = "btn btn-primary w-full md:w-auto" %>
 
                   <% if @backup_in_progress %>
                     <button type="submit" class="<%= button_class %>" disabled>
@@ -176,18 +124,43 @@
               </div>
 
               <% if @csv_import_running || @backup_unavailable_reason %>
-                <div class="border-base-content/10 relative border-t px-6 py-4 md:px-10 md:py-5">
-                  <p class="text-warning text-sm">
-                    <% if @csv_import_running %>
-                      <%= t('.unavailable_csv_import_html',
-                          link: link_to(t('.csv_import_link_text'), csv_imports_path, class: 'underline',
-                                         data: { turbo_frame: '_top' })) %>
-                    <% else %>
-                      <%= t('.unavailable', message: @backup_unavailable_reason) %>
-                    <% end %>
-                  </p>
-                </div>
+                <p class="text-warning text-sm">
+                  <% if @csv_import_running %>
+                    <%= t('.unavailable_csv_import_html',
+                        link: link_to(t('.csv_import_link_text'), csv_imports_path, class: 'underline',
+                                       data: { turbo_frame: '_top' })) %>
+                  <% else %>
+                    <%= t('.unavailable', message: @backup_unavailable_reason) %>
+                  <% end %>
+                </p>
               <% end %>
+            </section>
+            <%# The settings apply to manual and automatic backups alike. %>
+            <section
+              class="grid grid-cols-1 gap-x-4 px-3 md:-mx-3 md:px-0 lg:grid-cols-3"
+              aria-label="<%= t('.settings_title') %>"
+            >
+              <%= render BackupSettingRow::Component.new(
+                  path: destination_path,
+                  icon: backup_destination_icon(@backup_destination),
+                  label: t('.destination_label'),
+                  value: t(".destinations.#{@backup_destination}"),
+                ) %>
+
+              <%= render BackupSettingRow::Component.new(
+                  path: edit_configuration_setting_path(setting: "backup_retention", name: "backup_retention"),
+                  icon: "fa-layer-group",
+                  label: t('.configure_retention'),
+                  value: t('.retention_value', count: @backup_retention_count),
+                ) %>
+
+              <%= render BackupSettingRow::Component.new(
+                  path: schedule_path,
+                  icon: "fa-clock",
+                  icon_class: @backup_schedule_time ? "bg-primary/10 text-primary" : "bg-base-content/5 text-muted",
+                  label: t('.configure_schedule'),
+                  value: @backup_schedule_time ? t('.schedule_value_on', time: @backup_schedule_time) : t('.schedule_off'),
+                ) %>
             </section>
           <% else %>
             <%= render EmptyState::Component.new(
@@ -197,20 +170,11 @@
       ) %>
           <% end %>
 
-          <section class="bg-base-100 border-base-content/10 space-y-4 border-y p-6 shadow-sm md:rounded-2xl md:border md:p-8">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <h2 class="text-2xl font-semibold tracking-tight">
-                  <%= t(".existing_titles.#{@backup_destination}") %>
-                </h2>
-
-                <%= render Hint::Component.new(
-                      text: tag.span(t('.retention_hint', count: @backup_retention_count),
-                                     class: "block max-w-xs p-1 text-left text-base wrap-break-word"),
-                      wrapper_class: "dropdown-bottom",
-                      trigger_class: "mt-1",
-                    ) %>
-              </div>
+          <section class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-6 md:px-0">
+              <h2 class="text-lg font-semibold tracking-tight">
+                <%= t(".existing_titles.#{@backup_destination}") %>
+              </h2>
 
               <% upload_disabled = @backup_in_progress || @restore_in_progress || @backup_destination_remote %>
 
@@ -256,9 +220,14 @@
             </div>
 
             <% if @backup_in_progress || @backups.any? %>
-              <ul class="divide-base-content/10 divide-y">
+              <ul
+                class="
+                  bg-base-100 border-edge divide-base-content/10 divide-y border-y px-6 shadow-sm md:rounded-2xl
+                  md:border
+                "
+              >
                 <% if @backup_in_progress %>
-                  <li class="py-3 first:pt-0 last:pb-0">
+                  <li class="py-3">
                     <div class="backup-row flex min-h-10 flex-wrap items-center gap-x-4 gap-y-1 sm:gap-y-2">
                       <div class="backup-row-datetime flex items-baseline gap-2 sm:contents">
                         <%# Keeps the date aligned with the numbered rows below. %>
@@ -266,17 +235,17 @@
 
                         <time
                           datetime="<%= @backup_in_progress.started_at.iso8601 %>"
-                          class="font-semibold tabular-nums sm:w-26"
+                          class="font-medium tabular-nums sm:w-26"
                         >
                           <%= l(@backup_in_progress.started_at, format: :backup_date) %>
                         </time>
 
-                        <span class="text-base-content/60 tabular-nums sm:w-20">
+                        <span class="text-muted tabular-nums sm:w-20">
                           <%= l(@backup_in_progress.started_at, format: :backup_time) %>
                         </span>
                       </div>
 
-                      <span class="backup-row-actions text-base-content/60 ml-auto inline-flex items-center gap-2">
+                      <span class="backup-row-actions text-muted ml-auto inline-flex items-center gap-2">
                         <span class="loading loading-spinner loading-sm"></span>
                         <%= backup_in_progress_label(@backup_in_progress) %>
                       </span>
@@ -285,7 +254,7 @@
                 <% end %>
 
                 <% @backups.each.with_index(1) do |backup, position| %>
-                  <li class="py-3 first:pt-0 last:pb-0">
+                  <li class="py-3">
                     <%= render BackupRow::Component.new(
                 backup:,
                 position:,
@@ -296,7 +265,7 @@
                 <% end %>
               </ul>
             <% else %>
-              <p class="text-base-content/60 text-sm"><%= t('.existing_empty') %></p>
+              <p class="text-muted px-6 text-sm md:px-0"><%= t('.existing_empty') %></p>
             <% end %>
           </section>
 
