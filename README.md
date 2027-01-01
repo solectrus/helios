@@ -112,7 +112,7 @@ On the first visit to `http://<your-host>:3999`:
 
 ## License
 
-Copyright © 2026 Georg Ledermann. All rights reserved.
+Copyright © 2026-2027 Georg Ledermann. All rights reserved.
 
 HELIOS is **proprietary source-available software** — not open source. The official Docker image may be pulled and operated free of charge for non-commercial, personal use; commercial use requires prior written permission. The source code is published for transparency, reference, and review only. See [`LICENSE.md`](./LICENSE.md) for the full terms ([German translation](./docs/legal/LICENSE.de.md)) and [`docs/legal/THIRD_PARTY_LICENSES.md`](./docs/legal/THIRD_PARTY_LICENSES.md) for bundled third-party components.
 

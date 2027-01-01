@@ -215,7 +215,7 @@ banner() {
   highlight "  ╚════██║██║   ██║██║     ██╔══╝  ██║        ██║   ██╔══██╗██║   ██║╚════██║"
   highlight "  ███████║╚██████╔╝███████╗███████╗╚██████╗   ██║   ██║  ██║╚██████╔╝███████║"
   highlight "  ╚══════╝ ╚═════╝ ╚══════╝╚══════╝ ╚═════╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚══════╝"
-  dim  "  https://solectrus.de                  Copyright © 2020-2026 Georg Ledermann"
+  dim  "  https://solectrus.de                  Copyright © 2020-2027 Georg Ledermann"
   printf '\n'
 }
 

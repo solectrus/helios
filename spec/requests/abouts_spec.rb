@@ -14,7 +14,7 @@ RSpec.describe 'About', :with_admin_password do
     it 'renders the version and copyright' do
       get about_path
 
-      expect(response.body).to include('© 2026 Georg Ledermann')
+      expect(response.body).to include('© 2026-2027 Georg Ledermann')
       expect(response.body).to include(I18n.t('about.show.version_label'))
     end
 
