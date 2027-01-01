@@ -1,185 +1,159 @@
 <% content_for :title, t('.title') %>
 
 <div class="mx-auto max-w-6xl px-4 py-6 md:p-8">
-  <section class="animate-about-rise relative mb-12 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_auto] lg:items-center">
-    <div>
-      <h1>
-        <img src="/logo.svg" class="block h-14 w-auto md:h-20" alt="">
-        <span class="sr-only">HELIOS</span>
-      </h1>
+  <section class="animate-about-rise">
+    <h1>
+      <img src="/logo.svg" class="block h-14 w-auto md:h-20" alt="">
+      <span class="sr-only">HELIOS</span>
+    </h1>
 
-      <p class="text-base-content/70 mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-base md:text-lg">
-        <%= t('.tagline') %>
-        <%= render SolectrusLogo::Component.new(css_class: 'block h-4 w-auto md:h-5') %>
-      </p>
+    <p class="text-muted mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-base md:text-lg">
+      <%= t('.tagline') %>
+      <%= render SolectrusLogo::Component.new(css_class: 'block h-4 w-auto md:h-5') %>
+    </p>
 
-      <p class="text-base-content/55 mt-6 text-sm">
-        © 2026-2027 Georg Ledermann · <%= t('.copyright_notice') %>
-      </p>
-    </div>
-
-    <aside
-      class="
-        bg-base-100 border-base-content/10 -mx-4 flex flex-col gap-3 self-start border-y p-5 md:mx-0 md:rounded-2xl
-        md:border lg:min-w-72
-      "
-    >
+    <dl class="mt-8 flex flex-wrap gap-x-12 gap-y-4">
       <div>
-        <p class="text-base-content/50 text-xs font-medium tracking-widest uppercase">
-          <%= t('.version_label') %>
-        </p>
-
-        <p class="text-base-content mt-1 font-mono text-sm break-all">
-          <%= @git.commit_version.presence || t('.version_unknown') %>
-        </p>
+        <dt class="text-muted text-sm"><%= t('.version_label') %></dt>
+        <dd class="mt-1 font-mono text-sm break-all"><%= @git.commit_version.presence || t('.version_unknown') %></dd>
       </div>
 
       <% if @git.commit_branch.present? %>
-        <div class="border-base-content/10 border-t pt-3">
-          <p class="text-base-content/50 text-xs font-medium tracking-widest uppercase">
-            <%= t('.branch_label') %>
-          </p>
-
-          <p class="text-base-content/80 mt-1 font-mono text-sm"><%= @git.commit_branch %></p>
+        <div>
+          <dt class="text-muted text-sm"><%= t('.branch_label') %></dt>
+          <dd class="mt-1 font-mono text-sm break-all"><%= @git.commit_branch %></dd>
         </div>
       <% end %>
 
       <% if @commit_time %>
-        <div class="border-base-content/10 border-t pt-3">
-          <p class="text-base-content/50 text-xs font-medium tracking-widest uppercase">
-            <%= t('.built_label') %>
-          </p>
+        <div>
+          <dt class="text-muted text-sm"><%= t('.built_label') %></dt>
 
-          <p class="text-base-content/80 mt-1 font-mono text-sm tabular-nums">
+          <dd class="mt-1 font-mono text-sm tabular-nums">
             <time datetime="<%= @commit_time.iso8601 %>"><%= @commit_time.strftime('%Y-%m-%d · %H:%M') %></time>
-          </p>
+          </dd>
         </div>
       <% end %>
-    </aside>
+    </dl>
+
+    <p class="text-muted mt-8 text-sm">
+      © 2026-2027 Georg Ledermann · <%= t('.copyright_notice') %>
+    </p>
   </section>
 
-  <section class="animate-about-rise mb-12 [animation-delay:80ms]">
-    <article class="bg-base-100 border-base-content/10 -mx-4 overflow-hidden border-y md:mx-0 md:rounded-2xl md:border">
-      <div class="p-6 md:p-10">
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-base-content text-2xl font-semibold tracking-tight">
-            <%= t('.license_heading') %>
-          </h2>
+  <section class="animate-about-rise border-base-content/10 mt-10 border-t pt-10 [animation-delay:80ms]">
+    <h2 class="mb-6 text-lg font-semibold tracking-tight"><%= t('.license_heading') %></h2>
 
-          <button
-            type="button"
-            class="btn btn-outline btn-sm"
-            data-controller="modal-opener"
-            data-action="modal-opener#open"
-            data-modal-opener-id-param="full-license-modal"
-          >
-            <i aria-hidden="true" class="fa-solid fa-file-lines"></i>
-            <%= t('.show_full_license') %>
-          </button>
+    <ul class="grid gap-6 md:grid-cols-3 md:gap-8">
+      <li class="flex flex-col gap-3">
+        <div class="flex items-center gap-3 md:flex-col md:items-start">
+          <i aria-hidden="true" class="fa-solid fa-house-user text-success text-2xl"></i>
+
+          <h3 class="text-base-content text-base font-semibold tracking-tight">
+            <%= t('.summary_private_title') %>
+          </h3>
         </div>
 
-        <ul class="grid gap-6 md:grid-cols-3 md:gap-8">
-          <li class="flex flex-col gap-3">
-            <div class="flex items-center gap-3 md:flex-col md:items-start">
-              <i aria-hidden="true" class="fa-solid fa-house-user text-success text-2xl"></i>
+        <% t('.summary_private_text').split("\n\n").each do |para| %>
+          <p class="text-base-content/80 text-sm leading-relaxed"><%= para %></p>
+        <% end %>
+      </li>
 
-              <h3 class="text-base-content text-base font-semibold tracking-tight">
-                <%= t('.summary_private_title') %>
-              </h3>
-            </div>
+      <li class="flex flex-col gap-3">
+        <div class="flex items-center gap-3 md:flex-col md:items-start">
+          <i aria-hidden="true" class="fa-solid fa-handshake text-primary text-2xl"></i>
 
-            <% t('.summary_private_text').split("\n\n").each do |para| %>
-              <p class="text-base-content/80 text-base leading-relaxed"><%= para %></p>
-            <% end %>
-          </li>
+          <h3 class="text-base-content text-base font-semibold tracking-tight">
+            <%= t('.summary_commercial_title') %>
+          </h3>
+        </div>
 
-          <li class="flex flex-col gap-3">
-            <div class="flex items-center gap-3 md:flex-col md:items-start">
-              <i aria-hidden="true" class="fa-solid fa-handshake text-primary text-2xl"></i>
+        <% t('.summary_commercial_text').split("\n\n").each do |para| %>
+          <p class="text-base-content/80 text-sm leading-relaxed"><%= para %></p>
+        <% end %>
+      </li>
 
-              <h3 class="text-base-content text-base font-semibold tracking-tight">
-                <%= t('.summary_commercial_title') %>
-              </h3>
-            </div>
+      <li class="flex flex-col gap-3">
+        <div class="flex items-center gap-3 md:flex-col md:items-start">
+          <i aria-hidden="true" class="fa-solid fa-eye text-warning text-2xl"></i>
 
-            <% t('.summary_commercial_text').split("\n\n").each do |para| %>
-              <p class="text-base-content/80 text-base leading-relaxed"><%= para %></p>
-            <% end %>
-          </li>
+          <h3 class="text-base-content text-base font-semibold tracking-tight">
+            <%= t('.summary_source_title') %>
+          </h3>
+        </div>
 
-          <li class="flex flex-col gap-3">
-            <div class="flex items-center gap-3 md:flex-col md:items-start">
-              <i aria-hidden="true" class="fa-solid fa-eye text-warning text-2xl"></i>
+        <% t('.summary_source_text').split("\n\n").each do |para| %>
+          <p class="text-base-content/80 text-sm leading-relaxed"><%= para %></p>
+        <% end %>
+      </li>
+    </ul>
 
-              <h3 class="text-base-content text-base font-semibold tracking-tight">
-                <%= t('.summary_source_title') %>
-              </h3>
-            </div>
+    <p class="text-muted mt-8 text-sm leading-relaxed"><%= t('.sponsorship_note_html') %></p>
 
-            <% t('.summary_source_text').split("\n\n").each do |para| %>
-              <p class="text-base-content/80 text-base leading-relaxed"><%= para %></p>
-            <% end %>
-          </li>
-        </ul>
-      </div>
+    <button
+      type="button"
+      class="group/link text-primary mt-4 inline-flex cursor-pointer items-center gap-2 py-2 text-sm font-medium"
+      data-controller="modal-opener"
+      data-action="modal-opener#open"
+      data-modal-opener-id-param="full-license-modal"
+    >
+      <%= t('.show_full_license') %>
 
-      <footer class="border-base-content/10 border-t px-6 py-4 md:px-10">
-        <p class="text-base-content/70 text-center text-sm leading-relaxed"><%= t('.sponsorship_note_html') %></p>
-      </footer>
-    </article>
+      <i
+        aria-hidden="true"
+        class="fa-solid fa-chevron-right text-xs transition-transform group-hover/link:translate-x-0.5"
+      ></i>
+    </button>
   </section>
 
-  <section id="components" class="animate-about-rise scroll-mt-24 [animation-delay:160ms]">
-    <details class="group bg-base-100 border-base-content/10 -mx-4 overflow-hidden border-y md:mx-0 md:rounded-2xl md:border">
-      <summary
-        class="
-          hover:bg-base-200/60 flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-5
-          transition-colors
-        "
-      >
-        <h2 class="text-base-content text-xl font-semibold tracking-tight"><%= t('.components_heading') %></h2>
+  <section
+    id="components"
+    class="animate-about-rise border-base-content/10 mt-10 scroll-mt-24 border-t pt-10 [animation-delay:160ms]"
+  >
+    <h2 class="text-lg font-semibold tracking-tight"><%= t('.components_heading') %></h2>
+
+    <p class="text-muted mt-2 text-sm leading-relaxed">
+      <%= t('.components_intro', count: @components.sum { |group| group[:components].size }) %>
+    </p>
+
+    <details class="group mt-4">
+      <summary class="group/link text-primary inline-flex cursor-pointer list-none items-center gap-2 py-2 text-sm font-medium">
+        <span class="group-open:hidden"><%= t('.show_components') %></span>
+        <span class="hidden group-open:inline"><%= t('.hide_components') %></span>
 
         <i
+          aria-hidden="true"
           class="
-            fa-solid fa-chevron-down text-base-content/40 text-sm transition-transform duration-200 ease-out
-            group-open:rotate-180
+            fa-solid fa-chevron-down text-xs transition-transform duration-200 ease-out group-open:rotate-180
+            group-hover/link:translate-y-0.5 group-open:group-hover/link:-translate-y-0.5
           "
         ></i>
       </summary>
 
-      <p class="text-base-content/60 border-base-content/10 border-t px-5 py-4 text-sm leading-relaxed">
-        <%= t('.components_intro') %>
-      </p>
-
       <% @components.each do |group| %>
-        <h3
-          class="
-            text-base-content/50 border-base-content/10 bg-base-200/40 border-t px-5 pt-6 pb-2 text-xs font-medium
-            tracking-widest uppercase
-          "
-        >
+        <h3 class="mt-8 mb-2 text-base font-semibold tracking-tight">
           <%= t(".component_groups.#{group[:key]}") %>
         </h3>
 
-        <ul class="border-base-content/10 divide-base-content/5 divide-y border-t">
+        <ul class="border-base-content/10 divide-base-content/10 divide-y border-y">
           <% group[:components].each do |component| %>
             <li>
               <% label = capture do %>
                 <span class="text-base-content/90 min-w-0 grow truncate font-mono text-xs"><%= component[:name] %></span>
 
-                <span class="text-base-content/55 shrink-0 text-xs"><%= component[:license] %></span>
+                <span class="text-muted shrink-0 text-xs"><%= component[:license] %></span>
               <% end %>
 
               <% if group[:category] %>
                 <%= link_to about_component_path(category: group[:category], name: component[:name]),
-                            class: "hover:bg-base-200/60 flex items-center gap-4 px-5 py-2.5 transition-colors",
+                            class: "hover:bg-base-content/5 flex items-center gap-4 py-2.5 transition-colors",
                             data: { turbo_frame: "about-modal-content" } do %>
                   <%= label %>
 
                   <i class="fa-solid fa-chevron-right text-base-content/30 shrink-0 text-xs"></i>
                 <% end %>
               <% else %>
-                <div class="flex items-center gap-4 px-5 py-2.5"><%= label %></div>
+                <div class="flex items-center gap-4 py-2.5"><%= label %></div>
               <% end %>
             </li>
           <% end %>

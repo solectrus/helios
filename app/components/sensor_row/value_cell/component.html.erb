@@ -1,6 +1,6 @@
 <td
   id="sensor-value-<%= sensor_name.parameterize %>"
-  class="text-right font-mono text-sm <%= freshness_class %>"
+  class="text-right font-mono text-base <%= freshness_class %>"
   data-controller="value-flash"
   data-value-flash-timestamp-value="<%= timestamp_iso %>"
 >
@@ -16,12 +16,12 @@
       <% else %>
         <%= formatted_value %>
         <% if unit.present? %>
-          <span class="text-base-content/50"><%= unit %></span>
+          <span class="text-subtle"><%= unit %></span>
         <% end %>
       <% end %>
     <% end %>
   <% elsif unit_label.present? %>
     <%# No live value yet: show the expected input unit as a hint. %>
-    <span class="text-base-content/40"><%= unit_label %></span>
+    <span class="text-subtle"><%= unit_label %></span>
   <% end %>
 </td>

@@ -8,9 +8,9 @@ module ConfigNav
 
     # Kept as constants so the nav-highlight Stimulus controller can swap them
     # on click, before the new page arrives (see Header::Component).
-    ACTIVE_CLASSES = 'bg-base-content/10 text-base-content font-semibold'.freeze
-    INACTIVE_CLASSES = 'text-base-content/60 hover:bg-base-content/5 hover:text-base-content'.freeze
-    ACTIVE_MARKER_CLASSES = 'before:bg-base-content'.freeze
+    ACTIVE_CLASSES = 'bg-selected text-on-selected font-semibold'.freeze
+    INACTIVE_CLASSES = 'text-muted hover:bg-base-content/5 hover:text-base-content'.freeze
+    ACTIVE_MARKER_CLASSES = 'before:bg-on-selected'.freeze
     INACTIVE_MARKER_CLASSES = 'before:bg-transparent'.freeze
 
     def initialize(active_tab: nil, compact: false, only: nil)
@@ -121,17 +121,17 @@ module ConfigNav
     def icon_box_classes
       return 'w-5 text-center text-base' if compact?
 
-      'w-5 shrink-0 text-center text-base text-base-content/55 ' \
-        'group-hover:text-base-content group-aria-[current=page]:text-base-content'
+      'w-5 shrink-0 text-center text-base text-muted ' \
+        'group-hover:text-base-content group-aria-[current=page]:text-on-selected'
     end
 
     def file_link_classes
       if compact?
         'flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-base-content/5 ' \
-          'text-base-content/70 transition-colors'
+          'text-muted transition-colors'
       else
         'flex items-center gap-3 rounded-lg px-3 py-2 font-mono text-sm ' \
-          'text-base-content/70 hover:bg-base-content/5 hover:text-base-content transition-colors'
+          'text-muted hover:bg-base-content/5 hover:text-base-content transition-colors'
       end
     end
 
@@ -161,7 +161,7 @@ module ConfigNav
 
     def reset_link_classes
       'group/reset flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ' \
-        'text-base-content/75 hover:bg-error/15 hover:text-base-content'
+        'text-muted hover:bg-error/15 hover:text-base-content'
     end
   end
 end

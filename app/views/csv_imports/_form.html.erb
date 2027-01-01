@@ -6,13 +6,13 @@
   </div>
 <% end %>
 
-<section class="space-y-6">
-  <p class="text-base-content/80 text-base leading-relaxed"><%= t('.instructions_html') %></p>
+<section class="space-y-6 px-6 md:px-0">
+  <p class="text-base-content/80 text-sm leading-relaxed"><%= t('.instructions_html') %></p>
 
   <div class="space-y-2">
-    <p class="text-base-content/80 text-base font-medium"><%= t('.formats_heading') %></p>
+    <p class="text-sm font-medium"><%= t('.formats_heading') %></p>
 
-    <ul class="text-base-content/70 list-inside list-disc space-y-1 text-base">
+    <ul class="text-muted list-inside list-disc space-y-1 text-sm">
       <li><%= t('.formats.senec') %></li>
       <li><%= t('.formats.sungrow') %></li>
       <li><%= t('.formats.solaredge') %></li>
@@ -21,7 +21,7 @@
   </div>
 
   <% if unavailable_reason %>
-    <p class="text-warning text-base"><%= t('.unavailable', reason: unavailable_reason) %></p>
+    <p class="text-warning text-sm"><%= t('.unavailable', reason: unavailable_reason) %></p>
   <% else %>
     <%= form_with url: csv_imports_path,
               method: :post,
@@ -36,8 +36,8 @@
         <details class="group">
           <summary
             class="
-              text-base-content/70 hover:text-base-content inline-flex cursor-pointer list-none items-center gap-2
-              text-sm transition-colors
+              text-muted hover:text-base-content inline-flex cursor-pointer list-none items-center gap-2 text-sm
+              transition-colors
             "
           >
             <i class="fa-solid fa-chevron-right text-xs transition-transform duration-200 group-open:rotate-90"></i>
@@ -46,7 +46,7 @@
           </summary>
 
           <fieldset class="mt-4">
-            <legend class="mb-2 text-base font-medium"><%= t('.channel') %></legend>
+            <legend class="mb-2 text-sm font-medium"><%= t('.channel') %></legend>
 
             <div class="tabs tabs-box tabs-sm bg-base-300 w-fit">
               <% CsvImportRunner::CHANNELS.each do |channel| %>

@@ -10,7 +10,7 @@
         <%= turbo_stream_from "services" %>
         <% regular, tail = @compose_services.partition { |s| !s.helios? } %>
         <div class="space-y-6">
-          <div class="bg-base-100 border-base-content/10 divide-base-content/10 divide-y border-y md:rounded-xl md:border">
+          <div class="bg-base-100 border-edge divide-base-content/10 divide-y border-y shadow-sm md:rounded-2xl md:border">
             <% regular.each do |compose_service| %>
               <%= render ServiceRow::Component.new(
                 compose_service:,

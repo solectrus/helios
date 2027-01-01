@@ -5,11 +5,11 @@
       md:rounded-2xl md:border
     "
   >
-    <div class="bg-base-200 text-base-content/60 flex h-12 w-12 items-center justify-center rounded-full">
+    <div class="bg-base-content/5 text-muted flex h-12 w-12 items-center justify-center rounded-full">
       <i aria-hidden="true" class="fa-solid fa-tower-broadcast text-lg"></i>
     </div>
 
-    <p class="text-base-content/70 max-w-sm text-sm"><%= t('datasources.mqtt_topics.index.empty') %></p>
+    <p class="text-muted max-w-sm text-sm"><%= t('datasources.mqtt_topics.index.empty') %></p>
   </div>
 <% else %>
   <%#
@@ -17,7 +17,7 @@
     we skip the polling controller entirely so it does not even initialize.
   %>
   <ul
-    class="border-base-content/10 divide-base-content/15 divide-y overflow-hidden border-y md:rounded-2xl md:border"
+    class="border-edge divide-base-content/10 divide-y overflow-hidden border-y shadow-sm md:rounded-2xl md:border"
     <% if polling_enabled? %>
       data-controller="sensors-polling"
       data-sensors-polling-url-value="<%= helpers.datasources_mqtt_topics_readings_path %>"
@@ -39,14 +39,9 @@
               <%= headline_for(topic) %>
             </h2>
 
-            <div
-              class="
-                text-base-content/40 group-hover:text-base-content/80 flex shrink-0 items-center gap-0.5
-                transition-opacity
-              "
-            >
+            <div class="muted-actions flex shrink-0 items-center gap-1">
               <%= link_to helpers.edit_datasources_mqtt_topic_path(index),
-                          class: "btn btn-ghost btn-xs btn-square",
+                          class: "btn btn-ghost btn-sm btn-square",
                           aria: { label: t('datasources.mqtt_topics.table.edit') },
                           data: { turbo_frame: "setting-modal-content" } do %>
                 <i aria-hidden="true" class="fa-solid fa-pen-to-square"></i>
@@ -66,7 +61,7 @@
                       variant: :warning,
                       refused: true,
                     ) do %>
-                  <span class="btn btn-ghost btn-xs btn-square btn-disabled">
+                  <span class="btn btn-ghost btn-sm btn-square btn-disabled">
                     <i aria-hidden="true" class="fa-solid fa-trash-can"></i>
                   </span>
 
@@ -76,7 +71,7 @@
                 <div class="tooltip tooltip-left" data-tip="<%= delete_tip(blockers) %>">
                   <%= button_to helpers.datasources_mqtt_topic_path(index),
                                 method: :delete,
-                                class: "btn btn-ghost btn-xs btn-square hover:text-error",
+                                class: "btn btn-ghost btn-sm btn-square hover:text-error",
                                 aria: { label: t('datasources.mqtt_topics.table.delete') },
                                 data: { turbo_confirm: t('datasources.mqtt_topics.index.delete_confirm'), turbo_frame: "_top" } do %>
                     <i aria-hidden="true" class="fa-solid fa-trash-can"></i>
@@ -101,7 +96,7 @@
 
             <% if stored? topic %>
               <span class="text-base-content font-mono text-sm font-medium break-all">
-                <%= topic['measurement'] %><span class="text-base-content/40">:</span><%= topic['field'] %>
+                <%= topic['measurement'] %><span class="text-subtle">:</span><%= topic['field'] %>
               </span>
             <% else %>
               <%= render skip_write_badge %>

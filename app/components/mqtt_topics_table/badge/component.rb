@@ -29,7 +29,7 @@ module MqttTopicsTable
       end
 
       def icon_class
-        icon_only? ? 'text-base-content/70' : 'text-base-content/50 text-[0.7em]'
+        icon_only? ? 'text-muted' : 'text-subtle text-[0.7em]'
       end
 
       private

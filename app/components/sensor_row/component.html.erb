@@ -6,10 +6,8 @@
     on the badge/actions row.
   %>
 
-  <td class="sensor-name-cell pl-4 text-sm">
-    <div class="sensor-name-label flex items-start gap-2 font-semibold <%= 'opacity-60' unless enabled? %>">
-      <i class="fa-solid fa-microchip text-base-content/70 mt-1 w-4 text-center text-xs leading-5"></i>
-
+  <td class="sensor-name-cell pl-15 text-base">
+    <div class="sensor-name-label <%= enabled? ? 'font-medium' : 'text-muted' %>">
       <span>
         <%= display_label %>
 
@@ -30,18 +28,13 @@
                 wrapper_class: "dropdown-right",
                 trigger_class: "inline-flex items-center",
               ) do %>
-            <i class="fa-solid fa-calculator text-base-content/70 text-sm leading-none"></i>
+            <i class="fa-solid fa-calculator text-muted text-sm leading-none"></i>
           <% end %>
         <% end %>
       </span>
     </div>
 
-    <%#
-      ps-6 (1.5rem = icon w-4 + gap-2) keeps the internal name aligned under
-      the label text, past the leading icon, on both breakpoints.
-    %>
-
-    <div class="sensor-name-internal text-base-content/50 ps-6 font-mono text-xs uppercase">
+    <div class="sensor-name-internal text-subtle font-mono text-xs uppercase">
       <%= sensor_name %>
     </div>
   </td>
@@ -79,7 +72,7 @@
       <%= link_to new_path,
                   class: "btn btn-soft btn-muted btn-sm w-17 px-0",
                   data: { turbo_frame: "setting-modal-content" } do %>
-        <i class="fa-solid fa-plus"></i>
+        <i class="fa-solid fa-plus text-base"></i>
       <% end %>
     <% end %>
   </td>

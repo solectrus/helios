@@ -146,8 +146,8 @@
   );
   --helios-success-surface: oklch(0.33 0.055 160);
   --helios-stopped-surface: var(--color-base-100);
-  --helios-warning-surface: oklch(0.37 0.075 62);
-  --helios-error-surface: oklch(0.36 0.105 20);
+  --helios-warning-surface: oklch(0.37 0.075 75);
+  --helios-error-surface: oklch(0.31 0.095 8);
   --helios-shadow-strength: 1;
   --helios-modal-base-100: oklch(0.345 0.068 280);
   --helios-modal-base-200: oklch(0.29 0.062 280);

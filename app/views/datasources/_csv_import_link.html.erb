@@ -2,10 +2,11 @@
   <%# Dimmed means there is nothing to import into, so the card leads nowhere. %>
   <% if dimmed %>
     inert
+    data-dimmed
   <% end %>
   class="
-      border-base-content/25 hover:border-primary/60 group relative flex h-full flex-col border-y border-dashed transition duration-300 md:rounded-2xl md:border
-      <%= "opacity-55" if dimmed %>
+      source-card border-base-content/25 hover:border-primary/60 group relative isolate flex h-full flex-col
+      border-y border-dashed transition duration-300 md:rounded-2xl md:border
     "
 >
   <div class="flex flex-1 flex-col p-7">
@@ -14,20 +15,17 @@
 
       <i
         aria-hidden="true"
-        class="
-          fa-solid fa-arrow-right text-base-content/25 group-hover:text-primary text-sm transition-colors
-          duration-200
-        "
+        class="fa-solid fa-arrow-right text-subtle group-hover:text-primary text-sm transition-colors duration-200"
       ></i>
     </div>
 
-    <h2 class="text-base-content mt-6 text-xl leading-tight font-semibold tracking-tight text-balance">
+    <h2 class="text-base-content mt-5 text-lg leading-tight font-semibold tracking-tight text-balance">
       <%= link_to t('datasources.show.csv_import.title'), csv_imports_path,
                   data: { turbo_frame: "_top" },
                   class: "before:absolute before:inset-0 focus:outline-none focus-visible:before:ring-2 focus-visible:before:ring-primary/40 md:before:rounded-2xl" %>
     </h2>
 
-    <p class="text-base-content/65 mt-2 max-w-[42ch] text-base leading-relaxed">
+    <p class="text-muted mt-2 max-w-[48ch] text-sm leading-relaxed">
       <%= t('datasources.show.csv_import.body') %>
     </p>
   </div>

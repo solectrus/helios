@@ -6,9 +6,9 @@
     %>
 
     <%= render Hint::Component.new(text: age_hint, wrapper_class: "dropdown-left", trigger_class: "cursor-default") do %>
-      <span class="font-mono text-lg font-semibold tabular-nums <%= freshness_class %>"><%= formatted_value %></span>
+      <span class="font-mono text-base font-medium tabular-nums <%= freshness_class %>"><%= formatted_value %></span>
     <% end %>
   <% else %>
-    <span class="font-mono text-lg font-semibold tabular-nums <%= freshness_class %>"><%= formatted_value %></span>
+    <span class="font-mono text-base font-medium tabular-nums <%= freshness_class %>"><%= formatted_value %></span>
   <% end %>
 </div>

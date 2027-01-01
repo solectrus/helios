@@ -239,11 +239,11 @@ module ServiceRow
 
     def row_class
       if helios?
-        'block border-y border-base-content/10 bg-base-300/60 p-3 sm:px-4 md:rounded-xl md:border'
+        'block border-y border-edge bg-base-300/60 p-3 sm:px-4 md:rounded-2xl md:border'
       else
         # Rows share one card, so only the outer ones follow its corners.
         'block p-3 sm:px-4 transition-colors duration-200 hover:bg-base-content/3 ' \
-          'md:first:rounded-t-xl md:last:rounded-b-xl'
+          'md:first:rounded-t-2xl md:last:rounded-b-2xl'
       end
     end
 

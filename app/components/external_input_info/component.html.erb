@@ -2,10 +2,11 @@
   <%# Nothing on a dimmed card reacts, the info dialog included. %>
   <% if dimmed? %>
     inert
+    data-dimmed
   <% end %>
   class="
-      bg-base-100 border-base-content/10 hover:border-primary/40 group relative flex h-full flex-col border-y transition duration-300 md:rounded-2xl md:border
-      <%= "opacity-55" if dimmed? %>
+      source-card bg-base-100 border-edge hover:border-primary/40 group relative isolate flex h-full flex-col
+      border-y shadow-sm transition duration-300 md:rounded-2xl md:border
     "
 >
   <div class="flex flex-1 flex-col p-7">
@@ -14,14 +15,11 @@
 
       <i
         aria-hidden="true"
-        class="
-          fa-solid fa-circle-info text-base-content/25 group-hover:text-primary text-sm transition-colors
-          duration-200
-        "
+        class="fa-solid fa-circle-info text-subtle group-hover:text-primary text-sm transition-colors duration-200"
       ></i>
     </div>
 
-    <h2 class="text-base-content mt-6 text-xl leading-tight font-semibold tracking-tight text-balance">
+    <h2 class="text-base-content mt-5 text-lg leading-tight font-semibold tracking-tight text-balance">
       <button
         type="button"
         class="
@@ -36,13 +34,12 @@
       </button>
     </h2>
 
-    <p class="text-base-content/65 mt-2 max-w-[42ch] text-base leading-relaxed"><%= t('.description') %></p>
+    <p class="text-muted mt-2 max-w-[48ch] text-sm leading-relaxed"><%= t('.description') %></p>
   </div>
 
   <%#
     The footer every source card carries, down to the empty cell on the left:
-    this source is set to nothing, the sensors alone say it is in use. The
-    card dims as a whole, so the footer is not dimmed a second time.
+    this source is set to nothing, the sensors alone say it is in use.
   %>
 
   <%= render SourceCardFooter::Component.new(sensor_count:) do %>
@@ -52,16 +49,16 @@
 
 <dialog id="external_input_info_modal" class="modal">
   <div class="modal-box max-w-lg">
-    <h3 class="text-lg font-bold"><%= t('.modal.title') %></h3>
+    <h3 class="text-lg font-semibold tracking-tight"><%= t('.modal.title') %></h3>
 
-    <p class="text-base-content/70 mt-2"><%= t('.modal.description') %></p>
+    <p class="text-muted mt-2"><%= t('.modal.description') %></p>
 
     <div class="divider"></div>
 
     <div class="space-y-4">
       <div>
         <h4 class="font-semibold"><%= t('.modal.iobroker.title') %></h4>
-        <p class="text-base-content/70 mt-1 text-sm"><%= t('.modal.iobroker.description') %></p>
+        <p class="text-muted mt-1 text-sm"><%= t('.modal.iobroker.description') %></p>
 
         <a
           href="https://github.com/patricknitsch/ioBroker.solectrus-influxdb"
@@ -76,7 +73,7 @@
 
       <div>
         <h4 class="font-semibold"><%= t('.modal.home_assistant.title') %></h4>
-        <p class="text-base-content/70 mt-1 text-sm"><%= t('.modal.home_assistant.description') %></p>
+        <p class="text-muted mt-1 text-sm"><%= t('.modal.home_assistant.description') %></p>
 
         <a
           href="https://github.com/solectrus/ha-integration"

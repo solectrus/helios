@@ -5,14 +5,14 @@
       md:rounded-2xl md:border
     "
   >
-    <div class="bg-base-200 text-base-content/60 flex h-12 w-12 items-center justify-center rounded-full">
+    <div class="bg-base-content/5 text-muted flex h-12 w-12 items-center justify-center rounded-full">
       <i aria-hidden="true" class="fa-solid fa-plug-circle-bolt text-lg"></i>
     </div>
 
-    <p class="text-base-content/70 max-w-sm text-sm"><%= t('datasources.shelly_devices.index.empty') %></p>
+    <p class="text-muted max-w-sm text-sm"><%= t('datasources.shelly_devices.index.empty') %></p>
   </div>
 <% else %>
-  <ul class="border-base-content/10 divide-base-content/15 divide-y overflow-hidden border-y md:rounded-2xl md:border">
+  <ul class="border-edge divide-base-content/10 divide-y overflow-hidden border-y shadow-sm md:rounded-2xl md:border">
     <% devices.each_with_index do |device, index| %>
       <li class="group bg-base-100/40 hover:bg-base-100/80 transition-colors">
         <div class="space-y-3 px-6 py-5">
@@ -21,14 +21,9 @@
               <%= device['name'].presence || t('datasources.shelly_devices.table.unnamed') %>
             </h2>
 
-            <div
-              class="
-                text-base-content/40 group-hover:text-base-content/80 flex shrink-0 items-center gap-0.5
-                transition-opacity
-              "
-            >
+            <div class="muted-actions flex shrink-0 items-center gap-1">
               <%= link_to helpers.edit_datasources_shelly_device_path(index),
-                          class: "btn btn-ghost btn-xs btn-square",
+                          class: "btn btn-ghost btn-sm btn-square",
                           aria: { label: t('datasources.shelly_devices.table.edit') },
                           data: { turbo_frame: "setting-modal-content" } do %>
                 <i aria-hidden="true" class="fa-solid fa-pen-to-square"></i>
@@ -36,7 +31,7 @@
 
               <%= button_to helpers.datasources_shelly_device_path(index),
                             method: :delete,
-                            class: "btn btn-ghost btn-xs btn-square hover:text-error",
+                            class: "btn btn-ghost btn-sm btn-square hover:text-error",
                             aria: { label: t('datasources.shelly_devices.table.delete') },
                             data: { turbo_confirm: t('datasources.shelly_devices.index.delete_confirm'), turbo_frame: "_top" } do %>
                 <i aria-hidden="true" class="fa-solid fa-trash-can"></i>
@@ -46,12 +41,12 @@
 
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
             <span class="inline-flex items-baseline gap-1.5">
-              <span class="text-base-content/40 text-xs tracking-wider uppercase"><%= identifier_label %></span>
+              <span class="text-muted"><%= identifier_label %></span>
               <span class="text-base-content/90 font-mono break-all"><%= identifier_for(device) %></span>
             </span>
 
             <span class="inline-flex items-baseline gap-1.5">
-              <span class="text-base-content/40 text-xs tracking-wider uppercase">
+              <span class="text-muted">
                 <%= t('datasources.shelly_devices.table.measurement') %>
               </span>
 

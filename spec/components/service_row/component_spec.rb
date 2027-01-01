@@ -124,8 +124,8 @@ RSpec.describe ServiceRow::Component, type: :component do
 
     context 'with an incomplete configuration and a stopped service' do
       # The row carries a second hint on its status dot, so scope to the
-      # button group.
-      subject(:hint) { rendered.css('.join .hint') }
+      # actions.
+      subject(:hint) { rendered.css('.muted-actions .hint') }
 
       let(:container) { build_container(state: 'exited', health: nil) }
 
@@ -163,7 +163,7 @@ RSpec.describe ServiceRow::Component, type: :component do
 
       it 'offers to stop instead' do
         expect(tooltip).to be_empty
-        expect(rendered.css('.join .hint')).to be_empty
+        expect(rendered.css('.muted-actions .hint')).to be_empty
         expect(rendered.css('[id$="-stop"] button:not([disabled])')).to be_present
       end
     end

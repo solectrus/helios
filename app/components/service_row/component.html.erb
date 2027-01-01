@@ -67,11 +67,11 @@
       <% end %>
 
       <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-baseline gap-x-2 text-base font-semibold sm:flex-nowrap sm:truncate">
+        <div class="flex flex-wrap items-baseline gap-x-2 text-base font-medium sm:flex-nowrap sm:truncate">
           <span class="truncate"><%= compose_service.display_name %></span>
 
           <% if show_version? %>
-            <span class="text-base-content/50 text-sm font-normal wrap-anywhere tabular-nums sm:text-base">
+            <span class="text-subtle text-sm font-normal wrap-anywhere tabular-nums sm:text-base">
               <%= version %>
             </span>
           <% end %>
@@ -91,7 +91,7 @@
           <% end %>
         </div>
 
-        <div class="text-base-content/60 hidden min-h-6 text-xs sm:flex sm:items-center sm:gap-1">
+        <div class="text-muted hidden min-h-6 text-xs sm:flex sm:items-center sm:gap-1">
           <span class="min-w-0 truncate font-mono"><%= compose_service.image %></span>
 
           <% if !lazy && legacy_image? %>
@@ -136,7 +136,7 @@
       </div>
     </div>
 
-    <div class="muted-actions flex shrink-0 items-center gap-1 sm:gap-4">
+    <div class="muted-actions flex shrink-0 items-center gap-1 sm:gap-2">
       <% unless helios? %>
         <%#
           Unmanaged-only: kept at the left of the cluster so the
@@ -277,60 +277,58 @@
             </span>
           <% end %>
         </div>
-        <div class="join">
-          <%#
-            Start and stop share one place: only one of them ever applies. A
-            row that still loads shows stop, because most services run.
-          %>
+        <%#
+          Start and stop share one place: only one of them ever applies. A
+          row that still loads shows stop, because most services run.
+        %>
 
-          <% if lazy || stoppable? %>
-            <div id="<%= dom_id %>-stop" class="tooltip join-item" data-tip="<%= t('.stop') %>">
-              <%= button_to service_task_path(service_name), method: :delete, disabled: stop_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: t('.stop') }, data: { service_row__component_target: "stopButton" } do %>
-                <i class="fa-solid fa-stop"></i>
-              <% end %>
-            </div>
-          <% elsif start_blocked_by_configuration? %>
-            <%#
-              The hint is the control here. A disabled button takes neither
-              focus nor tap, so the reason it refuses would reach nobody
-              without a pointer. A span wearing btn-disabled looks the same
-              and lets the hint own the focus. The wording and the colour are
-              the ones the warning sign in the navigation carries, so the two
-              read as one statement.
-            %>
-            <%= render Hint::Component.new(
-                  text: t("configurations.show.incomplete"),
-                  wrapper_class: "dropdown-top join-item",
-                  variant: :warning,
-                  refused: true,
-                ) do %>
-              <span id="<%= dom_id %>-start" class="btn btn-ghost btn-sm btn-square btn-disabled">
-                <i class="fa-solid fa-play"></i>
-              </span>
-            <% end %>
-          <% else %>
-            <div id="<%= dom_id %>-start" class="tooltip join-item" data-tip="<%= t('.start') %>">
-              <%= button_to service_task_path(service_name), method: :post, disabled: start_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: t('.start') }, data: { service_row__component_target: "startButton" } do %>
-                <i class="fa-solid fa-play"></i>
-              <% end %>
-            </div>
-          <% end %>
-
-          <div
-            id="<%= dom_id %>-recreate"
-            class="tooltip join-item <%= 'tooltip-warning' if recreate_warning? %> <%= 'tooltip-left' if restart_reason_shown? %>"
-            <% unless restart_reason_shown? %>
-              data-tip="<%= recreate_tooltip %>"
-            <% end %>
-          >
-            <% if restart_reason_shown? %>
-              <%= render restart_reason %>
-            <% end %>
-
-            <%= button_to service_task_path(service_name), method: :patch, disabled: recreate_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: recreate_tooltip }, data: { service_row__component_target: "recreateButton" } do %>
-              <i class="fa-solid fa-arrows-rotate <%= 'text-warning' if recreate_warning? %>"></i>
+        <% if lazy || stoppable? %>
+          <div id="<%= dom_id %>-stop" class="tooltip" data-tip="<%= t('.stop') %>">
+            <%= button_to service_task_path(service_name), method: :delete, disabled: stop_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: t('.stop') }, data: { service_row__component_target: "stopButton" } do %>
+              <i class="fa-solid fa-stop"></i>
             <% end %>
           </div>
+        <% elsif start_blocked_by_configuration? %>
+          <%#
+            The hint is the control here. A disabled button takes neither
+            focus nor tap, so the reason it refuses would reach nobody
+            without a pointer. A span wearing btn-disabled looks the same
+            and lets the hint own the focus. The wording and the colour are
+            the ones the warning sign in the navigation carries, so the two
+            read as one statement.
+          %>
+          <%= render Hint::Component.new(
+                text: t("configurations.show.incomplete"),
+                wrapper_class: "dropdown-top",
+                variant: :warning,
+                refused: true,
+              ) do %>
+            <span id="<%= dom_id %>-start" class="btn btn-ghost btn-sm btn-square btn-disabled">
+              <i class="fa-solid fa-play"></i>
+            </span>
+          <% end %>
+        <% else %>
+          <div id="<%= dom_id %>-start" class="tooltip" data-tip="<%= t('.start') %>">
+            <%= button_to service_task_path(service_name), method: :post, disabled: start_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: t('.start') }, data: { service_row__component_target: "startButton" } do %>
+              <i class="fa-solid fa-play"></i>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div
+          id="<%= dom_id %>-recreate"
+          class="tooltip <%= 'tooltip-warning' if recreate_warning? %> <%= 'tooltip-left' if restart_reason_shown? %>"
+          <% unless restart_reason_shown? %>
+            data-tip="<%= recreate_tooltip %>"
+          <% end %>
+        >
+          <% if restart_reason_shown? %>
+            <%= render restart_reason %>
+          <% end %>
+
+          <%= button_to service_task_path(service_name), method: :patch, disabled: recreate_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: recreate_tooltip }, data: { service_row__component_target: "recreateButton" } do %>
+            <i class="fa-solid fa-arrows-rotate <%= 'text-warning' if recreate_warning? %>"></i>
+          <% end %>
         </div>
       <% else %>
         <div id="<%= dom_id %>-recreate" class="tooltip" data-tip="<%= t('.recreate') %>">

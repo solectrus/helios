@@ -12,21 +12,21 @@
     overflow-hidden would turn the card into a scroll container and break that.
   %>
 
-  <div class="bg-base-100 border-base-content/10 min-h-19 border-y md:overflow-clip md:rounded-2xl md:border">
+  <div class="bg-base-100 border-edge min-h-14 border-y shadow-sm md:overflow-clip md:rounded-2xl md:border">
     <%#
-      Lies in the free space above the group title, so it does not push the card
-      down. It sticks at the same offset as the group headers and stays reachable
-      while the list scrolls. min-h-19 on the card keeps that space when every
-      group is hidden.
+      Lies on the right of the group header, so it does not push the card down.
+      It sticks at the same offset as the group headers and stays reachable while
+      the list scrolls. min-h-14 on the card keeps that space when every group is
+      hidden.
     %>
 
     <div class="sticky top-28 z-2 h-0 lg:top-16">
-      <label class="absolute top-3 right-3 flex cursor-pointer items-center gap-2">
-        <span class="text-base-content/60 text-xs"><%= t('.hide_unused') %></span>
+      <label class="absolute top-4.5 right-4 flex cursor-pointer items-center gap-2">
+        <span class="text-muted text-sm"><%= t('.hide_unused') %></span>
 
         <input
           type="checkbox"
-          class="toggle toggle-xs"
+          class="toggle toggle-sm"
           data-preference-toggle-target="checkbox"
           data-action="change->preference-toggle#toggle"
           <% if hide_unused? %>
@@ -61,15 +61,15 @@
         <% all_groups.each do |group, sensor_names| %>
           <tbody>
             <tr>
-              <td
-                colspan="4"
-                class="
-                  border-base-content/8 bg-base-100 sticky top-28 z-1 pt-8 pr-4 pb-4 pl-4 not-first:border-t
-                  lg:top-16
-                "
-              >
-                <span class="inline-flex items-center gap-3 text-lg font-semibold tracking-tight">
-                  <i aria-hidden="true" class="fa-solid text-primary text-xl <%= group_icon(group) %>"></i>
+              <td colspan="4" class="border-base-content/8 bg-band sticky top-28 z-1 py-3 pr-40 pl-4 lg:top-16">
+                <span class="flex items-center gap-3 text-lg leading-tight font-semibold tracking-tight">
+                  <span
+                    class="text-primary flex size-8 shrink-0 items-center justify-center text-xl"
+                    aria-hidden="true"
+                  >
+                    <i class="fa-solid <%= group_icon(group) %>"></i>
+                  </span>
+
                   <span><%= t("sensor_groups.#{group}") %></span>
                 </span>
               </td>

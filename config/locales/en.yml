@@ -60,7 +60,9 @@ en:
       show_full_license: 'Show full license'
       full_license_title: 'HELIOS license terms'
       components_heading: 'Bundled libraries'
-      components_intro: 'HELIOS bundles the following runtime components, each subject to its own license. Rows with a bundled license text can be opened.'
+      components_intro: 'HELIOS contains %{count} third-party components, each under its own license.'
+      show_components: 'Show list'
+      hide_components: 'Hide list'
       component_groups:
         base_image: 'System packages'
         gems: 'Ruby gems'

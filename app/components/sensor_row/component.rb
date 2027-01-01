@@ -1,12 +1,12 @@
 module SensorRow
   class Component < ViewComponent::Base
     SOURCE_BADGES = {
-      'senec' => 'badge-soft text-cyan-300',
-      'shelly' => 'badge-soft text-pink-300',
-      'mqtt' => 'badge-soft text-amber-300',
-      'forecast' => 'badge-soft text-sky-300',
-      'tibber' => 'badge-soft text-emerald-300',
-      'external' => 'badge-soft text-slate-300',
+      'senec' => 'badge-source text-cyan-700 dark:text-cyan-300',
+      'shelly' => 'badge-source text-pink-700 dark:text-pink-300',
+      'mqtt' => 'badge-source text-amber-700 dark:text-amber-300',
+      'forecast' => 'badge-source text-sky-700 dark:text-sky-300',
+      'tibber' => 'badge-source text-emerald-700 dark:text-emerald-300',
+      'external' => 'badge-source text-indigo-700 dark:text-indigo-300',
     }.freeze
 
     attr_reader :sensor_name, :configuration, :reading
@@ -42,7 +42,7 @@ module SensorRow
       return unless enabled? && source_badge_css
 
       badge = tag.span(source_badge_label,
-                       class: "badge badge-sm uppercase #{source_badge_css}")
+                       class: "badge badge-sm #{source_badge_css}")
       return badge unless ingest_hint?
 
       tag.span(safe_join([badge, ingest_hint_icon]), class: 'inline-flex items-center gap-1')
@@ -61,7 +61,7 @@ module SensorRow
       hint = Hint::Component.new(text: ingest_hint_content, wrapper_class: 'dropdown-left',
                                  trigger_class: 'flex items-center')
 
-      render(hint) { tag.i(class: 'fa-solid fa-circle-info text-base-content/70 text-sm leading-none') }
+      render(hint) { tag.i(class: 'fa-solid fa-circle-info text-muted text-sm leading-none') }
     end
 
     # Markup rather than a string, so the sentence reads left-aligned like the

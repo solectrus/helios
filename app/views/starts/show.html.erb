@@ -11,13 +11,13 @@
   <div class="hero-content z-10 w-full flex-col px-0 md:px-4 <%= refusal ? 'max-w-2xl' : 'max-w-lg' %>">
     <div class="mb-6 text-center">
       <img src="/logo.svg" class="mx-auto mb-3 h-9" alt="HELIOS">
-      <p class="text-base-content/65 text-lg"><%= t('.subtitle') %></p>
+      <p class="text-muted text-base"><%= t('.subtitle') %></p>
     </div>
 
-    <div class="bg-base-100 border-base-content/10 w-full border-y md:rounded-2xl md:border">
+    <div class="bg-base-100 border-edge w-full border-y shadow-sm md:rounded-2xl md:border">
       <div class="flex flex-col gap-6 p-7 sm:p-8">
         <% if refusal %>
-          <div class="border-base-content/10 bg-base-200 flex flex-col gap-4 rounded-xl border p-5" role="alert">
+          <div class="border-error/30 bg-error/5 flex flex-col gap-4 rounded-xl border p-5" role="alert">
             <div class="flex items-start gap-3">
               <i aria-hidden="true" class="fa-solid fa-triangle-exclamation text-error mt-1 text-lg"></i>
 
@@ -26,9 +26,9 @@
 
             <div class="flex flex-col gap-2">
               <% if @compose_error.present? %>
-                <p class="text-base-content/60 text-sm"><%= t('.invalid_reason_html') %></p>
+                <p class="text-muted text-sm"><%= t('.invalid_reason_html') %></p>
               <% elsif @unsupported_services.present? %>
-                <p class="text-base-content/60 text-sm"><%= t('.unsupported_reason') %></p>
+                <p class="text-muted text-sm"><%= t('.unsupported_reason') %></p>
               <% end %>
 
               <% if @compose_error.present? %>
@@ -50,7 +50,7 @@
                       <li class="flex flex-col gap-0.5 px-3.5 py-2.5">
                         <span class="font-mono text-sm font-medium"><%= service['service'] %></span>
 
-                        <span class="text-base-content/50 font-mono text-xs">
+                        <span class="text-subtle font-mono text-xs">
                           <%= service['image'].presence || t('.unsupported_no_image') %>
                         </span>
                       </li>
@@ -59,7 +59,7 @@
                 <% end %>
 
                 <% if @unsupported_networks.present? %>
-                  <p class="text-base-content/60 text-sm"><%= t('.unsupported_networks_reason') %></p>
+                  <p class="text-muted text-sm"><%= t('.unsupported_networks_reason') %></p>
 
                   <ul
                     class="
@@ -76,7 +76,7 @@
                 <% end %>
 
                 <% if @unsupported_routing.present? %>
-                  <p class="text-base-content/60 text-sm"><%= t('.unsupported_routing_reason') %></p>
+                  <p class="text-muted text-sm"><%= t('.unsupported_routing_reason') %></p>
 
                   <ul
                     class="
@@ -88,7 +88,7 @@
                       <li class="flex flex-col gap-0.5 px-3.5 py-2.5">
                         <span class="font-mono text-sm font-medium"><%= entry['service'] %></span>
 
-                        <span class="text-base-content/50 font-mono text-xs break-all"><%= entry['label'] %></span>
+                        <span class="text-subtle font-mono text-xs break-all"><%= entry['label'] %></span>
                       </li>
                     <% end %>
                   </ul>
@@ -97,12 +97,12 @@
             </div>
 
             <% if @compose_error.present? %>
-              <p class="text-base-content/70 text-sm leading-relaxed"><%= t('.invalid_hint') %></p>
+              <p class="text-muted text-sm leading-relaxed"><%= t('.invalid_hint') %></p>
             <% else %>
               <% if @unsupported_services.present? %>
                 <% reasons = @unsupported_services.pluck('reason') %>
 
-                <div class="text-base-content/70 flex flex-col gap-2 text-sm leading-relaxed">
+                <div class="text-muted flex flex-col gap-2 text-sm leading-relaxed">
                   <p><%= t('.unsupported_hint_html') %></p>
                   <p><%= t('.unsupported_way_out_html') %></p>
 
@@ -121,11 +121,11 @@
               <% end %>
 
               <% if @unsupported_networks.present? %>
-                <p class="text-base-content/70 text-sm leading-relaxed"><%= t('.unsupported_networks_hint') %></p>
+                <p class="text-muted text-sm leading-relaxed"><%= t('.unsupported_networks_hint') %></p>
               <% end %>
 
               <% if @unsupported_routing.present? %>
-                <p class="text-base-content/70 text-sm leading-relaxed"><%= t('.unsupported_routing_hint') %></p>
+                <p class="text-muted text-sm leading-relaxed"><%= t('.unsupported_routing_hint') %></p>
               <% end %>
             <% end %>
           </div>
@@ -137,7 +137,7 @@
                 <p class="text-sm leading-snug font-semibold"><%= t('.external_ingest_heading') %></p>
               </div>
 
-              <p class="text-base-content/70 text-sm leading-relaxed"><%= t('.external_ingest_reason') %></p>
+              <p class="text-muted text-sm leading-relaxed"><%= t('.external_ingest_reason') %></p>
 
               <ul class="flex flex-wrap gap-2">
                 <% @external_ingest_sensors.each do |sensor| %>
@@ -147,11 +147,11 @@
                 <% end %>
               </ul>
 
-              <p class="text-base-content/70 text-sm leading-relaxed"><%= t('.external_ingest_hint') %></p>
+              <p class="text-muted text-sm leading-relaxed"><%= t('.external_ingest_hint') %></p>
             </div>
           <% end %>
 
-          <h2 class="text-2xl leading-tight font-semibold tracking-tight"><%= t('.heading') %></h2>
+          <h2 class="text-lg leading-tight font-semibold tracking-tight"><%= t('.heading') %></h2>
           <ul class="text-base-content/85 space-y-4 text-sm leading-relaxed">
             <li class="flex gap-3">
               <i
@@ -173,8 +173,8 @@
             </li>
           </ul>
           <div class="border-base-content/10 border-t"></div>
-          <p class="text-base-content/55 text-xs leading-relaxed"><%= t('.hint_exclusive_html') %></p>
-          <p class="text-base-content/55 text-xs leading-relaxed"><%= t('.license_notice_html') %></p>
+          <p class="text-muted text-xs leading-relaxed"><%= t('.hint_exclusive_html') %></p>
+          <p class="text-muted text-xs leading-relaxed"><%= t('.license_notice_html') %></p>
           <%= form_with url: start_path, method: :post do %>
             <button type="submit" class="btn btn-primary w-full"><%= t('.agree') %></button>
           <% end %>

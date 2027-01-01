@@ -4,11 +4,14 @@
     <i class="fa-solid fa-chevron-down fa-2xs"></i>
   </div>
 
-  <ul tabindex="-1" class="dropdown-content menu bg-base-100 rounded-box z-10 w-32 p-2 shadow">
+  <ul
+    tabindex="-1"
+    class="dropdown-content menu bg-base-100 border-base-content/10 rounded-box z-10 mt-1 w-32 border p-2 shadow-xl"
+  >
     <li>
       <button
         type="button"
-        class="justify-end <%= 'active font-bold' if I18n.locale == :en %>"
+        class="justify-end <%= 'active font-semibold' if I18n.locale == :en %>"
         data-action="click->locale-switcher#select"
         data-locale-switcher-locale-param="en"
       >
@@ -19,7 +22,7 @@
     <li>
       <button
         type="button"
-        class="justify-end <%= 'active font-bold' if I18n.locale == :de %>"
+        class="justify-end <%= 'active font-semibold' if I18n.locale == :de %>"
         data-action="click->locale-switcher#select"
         data-locale-switcher-locale-param="de"
       >

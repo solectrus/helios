@@ -1,44 +1,15 @@
 module StatusBar
   class Component < ViewComponent::Base
-    # Only a state that asks for attention fills the bar with color. In every
-    # other state the bar stays a quiet surface and the icon carries the color.
-    NEUTRAL_BAR = 'status-bar-neutral bg-base-100 text-base-content/85 border-base-content/15 ' \
-                  'max-lg:border-b lg:border-t'.freeze
-
-    STATE_CONFIG = {
-      ok: {
-        icon: 'fa-solid fa-circle-check text-success',
-      },
-      starting: {
-        icon: 'fa-solid fa-spinner fa-spin text-info',
-        css: "#{NEUTRAL_BAR} status-bar-barber-pole",
-      },
-      stopping: {
-        icon: 'fa-solid fa-spinner fa-spin text-base-content/70',
-        css: "#{NEUTRAL_BAR} status-bar-barber-pole",
-      },
-      partial: {
-        icon: 'fa-solid fa-circle-half-stroke',
-        css: 'bg-warning text-warning-content',
-      },
-      error: {
-        icon: 'fa-solid fa-circle-exclamation',
-        css: 'bg-error text-error-content',
-      },
-      stopped: {
-        icon: 'fa-solid fa-circle-stop text-base-content/70',
-      },
-      restart_required: {
-        icon: 'fa-solid fa-arrows-rotate',
-        css: 'bg-warning text-warning-content',
-      },
-      restore_in_progress: {
-        icon: 'fa-solid fa-arrow-rotate-left fa-spin',
-        css: 'bg-warning text-warning-content status-bar-barber-pole',
-      },
+    ICONS = {
+      ok: 'fa-solid fa-circle-check text-success',
+      starting: 'fa-solid fa-spinner fa-spin text-info',
+      stopping: 'fa-solid fa-spinner fa-spin text-muted',
+      partial: 'fa-solid fa-circle-half-stroke text-warning',
+      error: 'fa-solid fa-circle-exclamation text-error',
+      stopped: 'fa-solid fa-circle-stop text-muted',
+      restart_required: 'fa-solid fa-arrows-rotate text-warning',
+      restore_in_progress: 'fa-solid fa-arrow-rotate-left fa-spin text-warning',
     }.freeze
-
-    DEFAULT_CONFIG = STATE_CONFIG[:stopped]
 
     # Action buttons shown on the right of the bar. The first available one
     # becomes the prominent primary button, the rest collapse into a dropdown,
@@ -64,16 +35,15 @@ module StatusBar
       @restore_in_progress = RestoreRunner.in_progress.present?
       @backup_in_progress = !@restore_in_progress && BackupRunner.in_progress.present?
       @status = derive_status(status)
-      @config = STATE_CONFIG.fetch(@status, DEFAULT_CONFIG)
       @mark_active_locale = mark_active_locale
     end
 
-    def icon_class
-      @config[:icon]
-    end
+    def icon_class = ICONS.fetch(@status, ICONS[:stopped])
 
+    # The colors of each state are in component.css.
     def bar_class
-      @config.fetch(:css, NEUTRAL_BAR)
+      "status-bar status-bar-#{@status.to_s.dasherize} bg-base-100 text-base-content/85 border-base-content/15 " \
+        'max-lg:border-b lg:border-t'
     end
 
     def labels
