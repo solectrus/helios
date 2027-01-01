@@ -397,6 +397,7 @@ de:
       access_local: 'Lokales Netzwerk'
       access_cloud: 'Hersteller-Cloud'
       provider: 'Anbieter'
+      pvnode_site_missing: 'pvnode hat die API v1 zum 31.12.2026 eingestellt. Für die Prognose ist eine Site-ID erforderlich.'
       broker_managed: 'Interner Broker'
       broker_external: 'Externer Broker'
       broker_port: 'Port %{port}'

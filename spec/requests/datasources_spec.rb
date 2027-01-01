@@ -127,6 +127,23 @@ RSpec.describe 'Datasources', :with_admin_password do
       expect(response.body).to include(I18n.t('configurations.show.incomplete'))
     end
 
+    it 'warns about a missing pvnode site ID without holding the stack back' do
+      config = Configuration.current
+      config.update('forecast', {
+                      'forecast' => 'pvnode', 'forecast_latitude' => '50', 'forecast_longitude' => '6',
+                      'forecast_declination1' => '30', 'forecast_pvnode_azimuth1' => '180', 'forecast_kwp1' => '9'
+                    })
+      notice = I18n.t('configurations.show.pvnode_site_missing')
+
+      get datasources_path
+      expect(response.body).to include(notice)
+      expect(config.incomplete_settings).not_to include('forecast')
+
+      config.update('forecast', { 'forecast' => 'pvnode', 'forecast_pvnode_site_id' => 'site-1' })
+      get datasources_path
+      expect(response.body).not_to include(notice)
+    end
+
     # A managed broker has no host to fill in, so the card must not nag for one.
     it 'treats MQTT as complete once HELIOS runs the broker' do
       config = Configuration.current

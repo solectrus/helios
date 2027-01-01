@@ -901,8 +901,8 @@ class Configuration # rubocop:disable Metrics/ClassLength
   # pvnode API v2 is site-based: a configured site ID selects it, and location
   # and all PV strings live on the pvnode site rather than in HELIOS. Ships on
   # the stable channel since forecast-collector v0.10.0. The .env / compose
-  # exporters read this as the single server-side switch (the survey re-derives
-  # the same decision client-side from {forecast_pvnode_site_id}).
+  # exporters read this as the single switch. The survey requires the site ID,
+  # so only an installation from before that still uses v1.
   def forecast_pvnode_v2?
     forecast_pvnode? && forecast.forecast_pvnode_site_id.present?
   end
@@ -941,10 +941,9 @@ class Configuration # rubocop:disable Metrics/ClassLength
   end
 
   # The location-based pvnode API v1 cannot produce a forecast without the
-  # site location and the first roof string (these are exactly the fields the
-  # survey marks required for pvnode v1). A pvnode setup without a site ID uses
-  # v1, so any missing field marks the section incomplete and the user fills it
-  # in the forecast-collector survey.
+  # site location and the first roof string. A pvnode setup without a site ID
+  # uses v1, so any missing field marks the section incomplete. The survey no
+  # longer offers these fields, the site ID it requires completes the section.
   PVNODE_V1_REQUIRED_FIELDS = %w[
     forecast_latitude
     forecast_longitude

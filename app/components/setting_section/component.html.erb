@@ -61,6 +61,13 @@
       <p class="text-base-content/65 mt-2 max-w-[42ch] text-base leading-relaxed"><%= description %></p>
     <% end %>
 
+    <% if notice %>
+      <p class="text-warning mt-4 flex max-w-[48ch] items-baseline gap-2 text-sm leading-relaxed">
+        <i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i>
+        <span><%= notice %></span>
+      </p>
+    <% end %>
+
     <%#
       Topics and devices of the source itself. They sit in the body because
       the footer carries the sensor count of every card, and above the link

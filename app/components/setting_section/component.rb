@@ -83,6 +83,16 @@ module SettingSection
       value if %w[local cloud].include?(value)
     end
 
+    # A pvnode forecast without a site ID depends on the discontinued API v1.
+    # The card only warns, because an incomplete one would block the start of
+    # all services.
+    def notice
+      return unless setting == 'forecast'
+      return if !configuration.forecast_pvnode? || configuration.forecast_pvnode_v2?
+
+      I18n.t('configurations.show.pvnode_site_missing')
+    end
+
     def status_text
       return I18n.t('configurations.show.incomplete') if incomplete?
       return status_label if toggled_on?

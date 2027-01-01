@@ -8,6 +8,8 @@ Keep every section, an empty one included.
 
 ## Before the update
 
+- **The pvnode forecast needs a site ID.** pvnode discontinued its old interface (API v1) on December 31, 2026. To keep the forecast, create a site on pvnode.com and enter its ID in the forecast settings. The data sources page shows a notice while the ID is missing.
+
 ## New features
 
 - **Services accept extra environment variables.** The section `_unmanaged.service_env` in `config.yaml` holds them for each service. HELIOS keeps them on every update. A variable that HELIOS sets itself stays as it is.

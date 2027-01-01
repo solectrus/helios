@@ -8,12 +8,6 @@
     "de": "Prognose des PV-Ertrags",
     "default": "Forecast of the PV yield"
   },
-  "calculatedValues": [
-    {
-      "name": "pvnode_v1",
-      "expression": "{forecast} = 'pvnode' and {forecast_pvnode_site_id} empty"
-    }
-  ],
   "pages": [
     {
       "name": "p_forecast_provider",
@@ -101,28 +95,24 @@
       "name": "p_pvnode_site",
       "visibleIf": "{forecast} = 'pvnode'",
       "title": {
-        "de": "pvnode Site (API v2)",
-        "default": "pvnode site (API v2)"
-      },
-      "description": {
-        "de": "Mit einer Site-ID nutzt der Collector die site-basierte pvnode-API v2. Standort und Dachflächen werden dann auf pvnode.com verwaltet und sind hier nicht mehr erforderlich.",
-        "default": "With a site ID the collector uses the site-based pvnode API v2. Location and roofs are then managed on pvnode.com and are no longer needed here."
+        "de": "pvnode Site",
+        "default": "pvnode site"
       },
       "elements": [
         {
           "type": "html",
           "name": "pvnode_v1_sunset",
           "html": {
-            "de": "<p>Die klassische API v1 wird zum 31.12.2026 abgeschaltet. Alle Installationen sollten auf die API v2 wechseln.</p>",
-            "default": "<p>The classic API v1 will be discontinued on 2026-12-31. All installations should switch to API v2.</p>"
+            "de": "<p>pvnode hat die klassische API v1 zum 31.12.2026 eingestellt. Für die Prognose ist daher eine Site-ID erforderlich.</p>",
+            "default": "<p>pvnode discontinued the classic API v1 on 2026-12-31. The forecast therefore requires a site ID.</p>"
           }
         },
         {
           "type": "html",
           "name": "pvnode_site_docs",
           "html": {
-            "de": "<p>Die API v2 ist site-basiert: Die Site wird unter <a href=\"https://pvnode.com\" target=\"_blank\" rel=\"noopener\">pvnode.com</a> angelegt; dort werden Standort und alle Module konfiguriert. Ohne Site-ID verwendet der Collector weiterhin die API v1.</p>",
-            "default": "<p>API v2 is site-based: the site is created at <a href=\"https://pvnode.com\" target=\"_blank\" rel=\"noopener\">pvnode.com</a>, where location and all modules are configured. Without a site ID the collector keeps using API v1.</p>"
+            "de": "<p>Die Site wird unter <a href=\"https://pvnode.com\" target=\"_blank\" rel=\"noopener\">pvnode.com</a> angelegt. Dort werden auch Standort und Dachflächen verwaltet.</p>",
+            "default": "<p>The site is created at <a href=\"https://pvnode.com\" target=\"_blank\" rel=\"noopener\">pvnode.com</a>, which also manages the location and the roofs.</p>"
           }
         },
         {
@@ -133,15 +123,16 @@
             "default": "Site ID"
           },
           "description": {
-            "de": "ID der Site aus dem pvnode-Konto. Solange leer, verwendet der Collector noch die klassische API v1.",
-            "default": "ID of the site from the pvnode account. While empty, the collector still uses the classic API v1."
-          }
+            "de": "ID der Site aus dem pvnode-Konto.",
+            "default": "ID of the site from the pvnode account."
+          },
+          "isRequired": true
         }
       ]
     },
     {
       "name": "p_forecast_solar_location",
-      "visibleIf": "{forecast} = 'forecast.solar' or {pvnode_v1}",
+      "visibleIf": "{forecast} = 'forecast.solar'",
       "title": {
         "de": "Standort",
         "default": "Location"
@@ -207,7 +198,7 @@
     },
     {
       "name": "p_forecast_roofs",
-      "visibleIf": "{forecast} anyof ['forecast.solar', 'solcast'] or {pvnode_v1}",
+      "visibleIf": "{forecast} anyof ['forecast.solar', 'solcast']",
       "title": {
         "de": "Dachflächen",
         "default": "Roofs"
@@ -242,7 +233,7 @@
     },
     {
       "name": "p_forecast_solar_roof1",
-      "visibleIf": "{forecast} = 'forecast.solar' or {pvnode_v1}",
+      "visibleIf": "{forecast} = 'forecast.solar'",
       "title": {
         "de": "1. Dachfläche",
         "default": "1. Roof"
@@ -255,7 +246,6 @@
         {
           "type": "text",
           "name": "forecast_azimuth1",
-          "visibleIf": "{forecast} = 'forecast.solar'",
           "title": {
             "de": "Ausrichtung",
             "default": "Azimuth"
@@ -268,23 +258,6 @@
           "inputType": "number",
           "min": -180,
           "max": 180
-        },
-        {
-          "type": "text",
-          "name": "forecast_pvnode_azimuth1",
-          "visibleIf": "{forecast} = 'pvnode'",
-          "title": {
-            "de": "Ausrichtung",
-            "default": "Azimuth"
-          },
-          "description": {
-            "de": "0 = Nord, 90 = Ost, 180 = Süd, 270 = West",
-            "default": "0 = north, 90 = east, 180 = south, 270 = west"
-          },
-          "isRequired": true,
-          "inputType": "number",
-          "min": 0,
-          "max": 360
         },
         {
           "type": "text",
@@ -317,7 +290,7 @@
     },
     {
       "name": "p_forecast_solar_roof2",
-      "visibleIf": "({forecast} = 'forecast.solar' or {pvnode_v1}) and {forecast_roofs} anyof [2, 3, 4]",
+      "visibleIf": "{forecast} = 'forecast.solar' and {forecast_roofs} anyof [2, 3, 4]",
       "title": {
         "de": "2. Dachfläche",
         "default": "2. Roof"
@@ -330,7 +303,6 @@
         {
           "type": "text",
           "name": "forecast_azimuth2",
-          "visibleIf": "{forecast} = 'forecast.solar'",
           "title": {
             "de": "Ausrichtung",
             "default": "Azimuth"
@@ -343,23 +315,6 @@
           "inputType": "number",
           "min": -180,
           "max": 180
-        },
-        {
-          "type": "text",
-          "name": "forecast_pvnode_azimuth2",
-          "visibleIf": "{forecast} = 'pvnode'",
-          "title": {
-            "de": "Ausrichtung",
-            "default": "Azimuth"
-          },
-          "description": {
-            "de": "0 = Nord, 90 = Ost, 180 = Süd, 270 = West",
-            "default": "0 = north, 90 = east, 180 = south, 270 = west"
-          },
-          "isRequired": true,
-          "inputType": "number",
-          "min": 0,
-          "max": 360
         },
         {
           "type": "text",
@@ -392,7 +347,7 @@
     },
     {
       "name": "p_forecast_solar_roof3",
-      "visibleIf": "({forecast} = 'forecast.solar' or {pvnode_v1}) and {forecast_roofs} anyof [3, 4]",
+      "visibleIf": "{forecast} = 'forecast.solar' and {forecast_roofs} anyof [3, 4]",
       "title": {
         "de": "3. Dachfläche",
         "default": "3. Roof"
@@ -405,7 +360,6 @@
         {
           "type": "text",
           "name": "forecast_azimuth3",
-          "visibleIf": "{forecast} = 'forecast.solar'",
           "title": {
             "de": "Ausrichtung",
             "default": "Azimuth"
@@ -418,23 +372,6 @@
           "inputType": "number",
           "min": -180,
           "max": 180
-        },
-        {
-          "type": "text",
-          "name": "forecast_pvnode_azimuth3",
-          "visibleIf": "{forecast} = 'pvnode'",
-          "title": {
-            "de": "Ausrichtung",
-            "default": "Azimuth"
-          },
-          "description": {
-            "de": "0 = Nord, 90 = Ost, 180 = Süd, 270 = West",
-            "default": "0 = north, 90 = east, 180 = south, 270 = west"
-          },
-          "isRequired": true,
-          "inputType": "number",
-          "min": 0,
-          "max": 360
         },
         {
           "type": "text",
@@ -467,7 +404,7 @@
     },
     {
       "name": "p_forecast_solar_roof4",
-      "visibleIf": "({forecast} = 'forecast.solar' or {pvnode_v1}) and {forecast_roofs} = '4'",
+      "visibleIf": "{forecast} = 'forecast.solar' and {forecast_roofs} = '4'",
       "title": {
         "de": "4. Dachfläche",
         "default": "4. Roof"
@@ -480,7 +417,6 @@
         {
           "type": "text",
           "name": "forecast_azimuth4",
-          "visibleIf": "{forecast} = 'forecast.solar'",
           "title": {
             "de": "Ausrichtung",
             "default": "Azimuth"
@@ -493,23 +429,6 @@
           "inputType": "number",
           "min": -180,
           "max": 180
-        },
-        {
-          "type": "text",
-          "name": "forecast_pvnode_azimuth4",
-          "visibleIf": "{forecast} = 'pvnode'",
-          "title": {
-            "de": "Ausrichtung",
-            "default": "Azimuth"
-          },
-          "description": {
-            "de": "0 = Nord, 90 = Ost, 180 = Süd, 270 = West",
-            "default": "0 = north, 90 = east, 180 = south, 270 = west"
-          },
-          "isRequired": true,
-          "inputType": "number",
-          "min": 0,
-          "max": 360
         },
         {
           "type": "text",
@@ -584,92 +503,6 @@
             "default": "Resource ID 2nd roof"
           },
           "isRequired": true
-        }
-      ]
-    },
-    {
-      "name": "p_pvnode_extra_params",
-      "visibleIf": "{pvnode_v1}",
-      "title": {
-        "de": "pvnode Query-Parameter (optional)",
-        "default": "pvnode query parameters (optional)"
-      },
-      "description": {
-        "de": "Zusätzliche Parameter für die pvnode-API",
-        "default": "Additional parameters for the pvnode API"
-      },
-      "elements": [
-        {
-          "type": "html",
-          "name": "pvnode_extra_params_docs",
-          "html": {
-            "de": "<p>Eine Liste der verfügbaren Parameter steht in der <a href=\"https://www.pvnode.com/docs/de/endpoints/forecast\" target=\"_blank\" rel=\"noopener\">pvnode-API-Dokumentation</a>.</p>",
-            "default": "<p>For a list of available parameters, see the <a href=\"https://www.pvnode.com/docs/de/endpoints/forecast\" target=\"_blank\" rel=\"noopener\">pvnode API documentation</a>.</p>"
-          }
-        },
-        {
-          "type": "text",
-          "name": "forecast_pvnode_extra_params",
-          "title": {
-            "de": "Globale Query-Parameter",
-            "default": "Global query parameters"
-          },
-          "description": {
-            "de": "Gilt für alle Dachflächen, z.B. 'mountingplace=building&albedo=0.2'",
-            "default": "Applies to all roofs, e.g. 'mountingplace=building&albedo=0.2'"
-          }
-        },
-        {
-          "type": "text",
-          "name": "forecast_pvnode_extra_params1",
-          "visibleIf": "{forecast_roofs} anyof [2, 3, 4]",
-          "title": {
-            "de": "1. Dachfläche",
-            "default": "1. Roof"
-          },
-          "description": {
-            "de": "Überschreibt die globalen Parameter für diese Dachfläche",
-            "default": "Overrides the global parameters for this roof"
-          }
-        },
-        {
-          "type": "text",
-          "name": "forecast_pvnode_extra_params2",
-          "visibleIf": "{forecast_roofs} anyof [2, 3, 4]",
-          "title": {
-            "de": "2. Dachfläche",
-            "default": "2. Roof"
-          },
-          "description": {
-            "de": "Überschreibt die globalen Parameter für diese Dachfläche",
-            "default": "Overrides the global parameters for this roof"
-          }
-        },
-        {
-          "type": "text",
-          "name": "forecast_pvnode_extra_params3",
-          "visibleIf": "{forecast_roofs} anyof [3, 4]",
-          "title": {
-            "de": "3. Dachfläche",
-            "default": "3. Roof"
-          },
-          "description": {
-            "de": "Überschreibt die globalen Parameter für diese Dachfläche",
-            "default": "Overrides the global parameters for this roof"
-          }
-        },
-        {
-          "type": "text",
-          "name": "forecast_pvnode_extra_params4",
-          "visibleIf": "{forecast_roofs} = '4'",
-          "title": {
-            "de": "4. Dachfläche",
-            "default": "4. Roof"
-          },
-          "description": {
-            "de": "Überschreibt die globalen Parameter für diese Dachfläche",
-            "default": "Overrides the global parameters for this roof"
-          }
         }
       ]
     },
