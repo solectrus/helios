@@ -1,17 +1,21 @@
 <%= turbo_frame_tag "file-modal-content", class: "flex h-full flex-col" do %>
-  <h3
-    class="
-      border-base-content/10 flex min-h-16 items-center border-b py-3 pr-14 pl-4 text-lg font-semibold
-      tracking-tight sm:pl-6
-    "
-  >
-    <%= @label %>
-  </h3>
+  <div class="relative flex h-full flex-col" data-controller="copy-lines">
+    <h3
+      class="
+        border-base-content/10 flex min-h-16 items-center border-b py-3 pr-14 pl-4 text-lg font-semibold
+        tracking-tight sm:pl-6
+      "
+    >
+      <%= @label %>
+    </h3>
 
-  <div
-    data-controller="stack-preview"
-    class="code-surface min-h-0 flex-1 overflow-auto p-4 sm:max-h-[75vh] sm:flex-initial sm:px-6"
-  >
-    <pre class="ligatures-none text-xs leading-relaxed"><code class="<%= @language_class %>" data-stack-preview-target="code"><%= @content %></code></pre>
+    <div
+      data-controller="stack-preview"
+      class="code-surface min-h-0 flex-1 overflow-auto p-4 sm:max-h-[75vh] sm:flex-initial sm:px-6"
+    >
+      <pre data-copy-lines-target="source" class="ligatures-none text-xs leading-relaxed"><code class="<%= @language_class %>" data-stack-preview-target="code"><%= @content %></code></pre>
+    </div>
+
+    <%= render CopyButton::Component.new(hint: t('.copy_hint')) %>
   </div>
 <% end %>

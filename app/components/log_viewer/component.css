@@ -1,3 +1,8 @@
+/* Some services start their output with empty lines. Above the first text they
+   look like a gap in the layout. */
+.log-blank:not(:not(.log-blank) ~ .log-blank) {
+  display: none;
+}
 .log-line-enter {
   animation: log-line-enter 200ms ease-out;
 }

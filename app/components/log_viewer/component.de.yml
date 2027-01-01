@@ -4,3 +4,4 @@ de:
   live: 'Live'
   disconnected: 'Getrennt'
   new_lines: 'Neue Zeilen'
+  copy_hint: 'Protokoll kopieren'

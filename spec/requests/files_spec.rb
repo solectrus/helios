@@ -20,6 +20,14 @@ RSpec.describe 'Files', :with_admin_password do
       expect(response.body).to include('.env')
     end
 
+    it 'offers to copy the file' do
+      get file_path('env'), headers: turbo_frame_headers
+
+      expect(response.parsed_body.at('[data-controller="copy-lines"] pre[data-copy-lines-target]')).to be_present
+      expect(response.body).to include(I18n.t('services.files.show.copy_hint'))
+      expect(response.body).to include('copy-lines#copy')
+    end
+
     it 'does not write compose.yaml/.env to disk' do
       get file_path('compose'), headers: turbo_frame_headers
       get file_path('env'), headers: turbo_frame_headers

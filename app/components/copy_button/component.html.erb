@@ -1,0 +1,40 @@
+<%# Lies on the text and stays in place while the lines scroll below it. %>
+<span
+  class="
+    group tooltip tooltip-left data-[state=copied]:text-success data-[state=failed]:text-error absolute right-3
+    bottom-4 z-1
+  "
+  data-copy-lines-target="status"
+  data-state="idle"
+>
+  <span class="tooltip-content" aria-live="polite">
+    <span class="group-data-[state=copied]:hidden group-data-[state=failed]:hidden"><%= hint %></span>
+
+    <span class="hidden group-data-[state=copied]:inline">
+      <%= t('.copied') %>
+      <span data-copy-lines-target="count" class="tabular-nums"></span>
+    </span>
+
+    <span class="hidden group-data-[state=failed]:inline"><%= t('.failed') %></span>
+  </span>
+
+  <button
+    type="button"
+    class="btn btn-sm btn-square border-edge bg-base-100 text-inherit shadow-sm"
+    data-action="copy-lines#copy"
+    aria-label="<%= t('.copy') %>"
+  >
+    <%# Font Awesome sets the display of an icon itself, so the spans around them switch. %>
+    <span class="group-data-[state=copied]:hidden group-data-[state=failed]:hidden">
+      <i class="fa-solid fa-copy text-base" aria-hidden="true"></i>
+    </span>
+
+    <span class="hidden group-data-[state=copied]:inline">
+      <i class="fa-solid fa-check text-base" aria-hidden="true"></i>
+    </span>
+
+    <span class="hidden group-data-[state=failed]:inline">
+      <i class="fa-solid fa-triangle-exclamation text-base" aria-hidden="true"></i>
+    </span>
+  </button>
+</span>

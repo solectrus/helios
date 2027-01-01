@@ -28,7 +28,7 @@ class LogLineFormatter
 
   def formatted_line(timestamp, message)
     if message.blank?
-      return "<span data-ts=\"#{timestamp}\" class=\"block whitespace-pre\">\n</span>"
+      return "<span data-ts=\"#{timestamp}\" class=\"log-blank block whitespace-pre\">\n</span>"
     end
 
     time = format_time(timestamp)

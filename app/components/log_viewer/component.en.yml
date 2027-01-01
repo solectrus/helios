@@ -4,3 +4,4 @@ en:
   live: 'Live'
   disconnected: 'Disconnected'
   new_lines: 'New lines'
+  copy_hint: 'Copy logs'

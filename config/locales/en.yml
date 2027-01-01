@@ -69,6 +69,9 @@ en:
         js: 'JavaScript packages'
 
   services:
+    files:
+      show:
+        copy_hint: 'Copy file'
     index:
       title: 'Services'
       empty_title: 'No services yet'

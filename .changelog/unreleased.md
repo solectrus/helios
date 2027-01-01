@@ -18,6 +18,8 @@ Keep every section, an empty one included.
 
 ## Improvements
 
+- **The logs of a service can be copied.** A button in the log window puts the lines on the clipboard. To include older lines, scroll up first.
+- **The generated files can be copied.** The windows for `compose.yaml` and `.env` have the same button. The copy of `.env` contains the passwords.
 - **The logo in the header is a link.** It opens the services page.
 - **Calmer colors make the interface easier to read.** The background is darker and less saturated, and most texts have more contrast. The status bar is green while all services run, orange for a warning and red for an error.
 - **All pages have a consistent look.** Headings, texts and buttons have the same size and weight everywhere, the forms included.

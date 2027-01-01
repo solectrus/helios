@@ -1,6 +1,6 @@
 <div
   class="relative flex h-full flex-col"
-  data-controller="log-viewer"
+  data-controller="log-viewer copy-lines"
   data-log-viewer-service-value="<%= service_id %>"
 >
   <div class="border-base-content/10 flex min-h-16 items-center gap-3 border-b py-3 pr-14 pl-4 sm:pl-6">
@@ -32,14 +32,20 @@
       <span class="loading loading-dots loading-xs"></span>
     </span>
 
-    <pre data-log-viewer-target="output" class="ligatures-none font-mono text-xs leading-relaxed"><%= log_html %></pre>
+    <pre
+      data-log-viewer-target="output"
+      data-copy-lines-target="source"
+      class="ligatures-none font-mono text-xs leading-relaxed"
+    ><%= log_html %></pre>
   </div>
+
+  <%= render CopyButton::Component.new(hint: t('.copy_hint')) %>
 
   <button
     type="button"
     data-log-viewer-target="newLines"
     data-action="click->log-viewer#followBottom"
-    class="btn btn-sm btn-primary absolute right-4 bottom-4 hidden gap-2 shadow-lg"
+    class="btn btn-sm btn-primary absolute bottom-4 left-1/2 hidden -translate-x-1/2 gap-2 shadow-lg"
   >
     <i class="fa-solid fa-arrow-down"></i>
     <%= t('.new_lines') %>

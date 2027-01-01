@@ -45,6 +45,9 @@ de:
         js: 'JavaScript-Pakete'
 
   services:
+    files:
+      show:
+        copy_hint: 'Datei kopieren'
     index:
       title: 'Dienste'
       empty_title: 'Noch keine Dienste'
