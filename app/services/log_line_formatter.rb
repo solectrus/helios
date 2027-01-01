@@ -33,7 +33,7 @@ class LogLineFormatter
 
     time = format_time(timestamp)
     content = AnsiToHtml.convert(message)
-    time_tag = "<time class=\"text-base-content/40 select-none\" datetime=\"#{timestamp}\">#{time}</time>"
+    time_tag = "<time class=\"text-subtle select-none\" datetime=\"#{timestamp}\">#{time}</time>"
 
     "<span data-ts=\"#{timestamp}\" class=\"block whitespace-pre\">#{time_tag} #{content}</span>"
   end

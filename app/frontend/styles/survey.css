@@ -17,11 +17,7 @@
    as tokens. */
 @layer helios-survey {
   .sd-root-modern {
-    --helios-text-muted: color-mix(
-      in oklab,
-      var(--color-base-content) 50%,
-      transparent
-    );
+    --helios-text-muted: var(--helios-subtle);
     --helios-border-hover: color-mix(
       in oklab,
       var(--color-base-content) 36%,
@@ -190,7 +186,7 @@
     /* No margin below the title: survey-core already puts a gap between the
        question header and its control. */
     & .sd-question__title {
-      font-weight: 600;
+      font-weight: 500;
     }
 
     /* Title underline doubles as progress bar — driven by --survey-progress
@@ -227,7 +223,7 @@
       }
     }
 
-    /* Inputs — BorderlessDark hides borders; restore so fields read as active.
+    /* Inputs — the Borderless themes hide borders; restore so fields read as active.
        .sd-formbox is the field shell (text inputs and dropdowns alike), the
        .sd-formbox__input inside it carries the value. */
     & .sd-formbox {
@@ -249,9 +245,21 @@
     }
     & .sd-formbox:focus-within:not(.sd-formbox--readonly) {
       border-color: var(--helios-border-focus);
-      background-color: color-mix(in oklab, var(--color-base-100) 92%, white);
+      background-color: var(
+        --helios-field,
+        color-mix(in oklab, var(--color-base-100) 92%, white)
+      );
       box-shadow: none;
       outline: none;
+    }
+
+    /* An empty radio or checkbox barely differs from its card in the light theme.
+       The ring is transparent in the dark one. */
+    & .sd-radio:not(.sd-radio--checked, .sd-item--error) .sd-radio__decorator,
+    &
+      .sd-checkbox:not(.sd-checkbox--checked, .sd-item--error)
+      .sd-checkbox__decorator {
+      box-shadow: inset 0 0 0 1.5px var(--helios-choice-ring);
     }
 
     &
@@ -329,6 +337,16 @@
       background-color: var(--sjs2-color-bg-brand-primary-dim);
       transform: translateY(-1px);
     }
+    /* As tall as the buttons outside of a form. */
+    &
+      :is(
+        .sd-navigation__next-btn,
+        .sd-navigation__complete-btn,
+        .sd-navigation__prev-btn
+      ) {
+      padding-block: 0.5rem;
+      padding-inline: 1rem;
+    }
     & .sd-navigation__prev-btn {
       background-color: transparent;
       color: var(--sjs2-color-fg-basic-primary);
@@ -357,7 +375,11 @@
       margin: 0 0 0.625rem;
       padding: 0;
       background: none;
-      color: color-mix(in oklab, var(--color-error) 85%, white);
+      color: color-mix(
+        in oklab,
+        var(--color-error) 85%,
+        var(--helios-contrast)
+      );
       font-weight: 500;
       line-height: 1.4;
     }

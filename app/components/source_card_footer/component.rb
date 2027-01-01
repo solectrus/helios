@@ -16,29 +16,19 @@ module SourceCardFooter
 
     attr_reader :sensor_count
 
-    # A card whose switch dims the footer alone passes `dimmed`. One that dims
-    # as a whole leaves it off, or the two opacities would multiply.
+    # The link leads nowhere while the source is switched off. A card that is
+    # inert as a whole leaves this off.
     def dimmed?
       @dimmed
     end
 
     # A card with a Stimulus controller keeps its footer in step with the
-    # switch before the server answers, so the wrapper and the link need its
-    # targets. The external input has no switch and therefore no controller.
-    def wrapper_data
-      target_data('dim')
-    end
-
+    # switch before the server answers, so the link needs its target. The
+    # external input has no switch and therefore no controller.
     def link_data
-      { turbo_frame: '_top' }.merge(target_data('link'))
-    end
+      return { turbo_frame: '_top' } if @stimulus_scope.blank?
 
-    private
-
-    def target_data(name)
-      return {} if @stimulus_scope.blank?
-
-      { "#{@stimulus_scope}-target" => name }
+      { :turbo_frame => '_top', "#{@stimulus_scope}-target" => 'link' }
     end
   end
 end

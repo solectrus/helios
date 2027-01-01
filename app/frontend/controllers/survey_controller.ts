@@ -139,10 +139,12 @@ export default class extends Controller<HTMLElement> {
 
     // Fetch the survey JSON while the SurveyJS runtime chunk downloads in
     // parallel — the spinner covers both.
-    const [{ Model, renderSurvey, theme }, surveyJson] = await Promise.all([
-      loadSurveyRuntime(),
-      fetch(this.urlValue).then((response) => response.json()),
-    ]);
+    const [{ Model, renderSurvey, buildTheme }, surveyJson] = await Promise.all(
+      [
+        loadSurveyRuntime(),
+        fetch(this.urlValue).then((response) => response.json()),
+      ],
+    );
     if (!this.element.isConnected) return;
 
     // Read and remove before the model is built, so the marker never reaches
@@ -155,7 +157,7 @@ export default class extends Controller<HTMLElement> {
 
     this.survey = new Model(surveyJson);
     this.renderInto = renderSurvey;
-    this.survey.applyTheme(theme);
+    this.survey.applyTheme(buildTheme());
 
     // Built-in progress bar is replaced by a CSS underline driven by
     // --survey-progress (see updateProgress).

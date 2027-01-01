@@ -13,17 +13,17 @@ const CARD = `
   <article data-controller="setting-section--component"
            data-setting-section--component-on-title-value="Switch off"
            data-setting-section--component-off-title-value="Activate"
-           class="hover:border-primary/40">
+           data-dimmed>
     <span data-tip="Activate" data-setting-section--component-target="tip">
       <input type="checkbox"
              data-setting-section--component-target="switch"
              data-action="change->setting-section--component#toggle">
     </span>
-    <div class="opacity-55" data-setting-section--component-target="dim">
+    <div>
       <a href="/configuration/settings/new?setting=senec" inert
          data-setting-section--component-target="link edit">SENEC</a>
     </div>
-    <div class="opacity-55" data-setting-section--component-target="dim">
+    <div>
       <a href="/sensors" inert data-setting-section--component-target="link">Sensors</a>
     </div>
   </article>
@@ -56,16 +56,8 @@ describe('SettingSectionComponentController', () => {
     };
   }
 
-  // The dimming sits on the body and the footer, so the switch and its tooltip
-  // stay readable while the source is off. Both parts answer together.
   function dimmed() {
-    const parts = [
-      ...document.querySelectorAll(
-        '[data-setting-section--component-target~="dim"]',
-      ),
-    ];
-
-    return parts.every((part) => part.classList.contains('opacity-55'));
+    return document.querySelector('article')!.hasAttribute('data-dimmed');
   }
 
   it('opens the card and its survey when the switch is ticked', async () => {

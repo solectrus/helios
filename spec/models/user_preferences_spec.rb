@@ -25,6 +25,26 @@ RSpec.describe UserPreferences do
     expect(prefs.hide_unused?).to be(false)
   end
 
+  describe '#theme' do
+    it 'follows the system without a stored choice' do
+      prefs = described_class.new({})
+
+      expect(prefs.theme).to eq('auto')
+      expect(prefs.daisyui_theme).to be_nil
+    end
+
+    it 'names the daisyUI theme of a stored choice' do
+      prefs = preferences({ 'theme' => 'light' }.to_json)
+
+      expect(prefs.theme).to eq('light')
+      expect(prefs.daisyui_theme).to eq('helios-light')
+    end
+
+    it 'ignores an unknown theme' do
+      expect(preferences({ 'theme' => 'pink' }.to_json).theme).to eq('auto')
+    end
+  end
+
   describe '#resolved_locale' do
     it 'prefers the stored locale' do
       expect(preferences({ 'locale' => 'de' }.to_json).resolved_locale('en')).to eq(:de)

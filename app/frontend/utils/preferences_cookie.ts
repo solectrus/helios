@@ -4,6 +4,7 @@ const MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 interface Preferences {
   hide_unused?: boolean;
   locale?: string;
+  theme?: string;
   [key: string]: string | boolean | undefined;
 }
 
@@ -22,6 +23,10 @@ function readPreferences(): Preferences {
 
 export function readLocale(): string {
   return readPreferences().locale ?? (document.documentElement.lang || 'en');
+}
+
+export function readTheme(): string | undefined {
+  return readPreferences().theme;
 }
 
 export function updatePreferences(updates: Partial<Preferences>) {

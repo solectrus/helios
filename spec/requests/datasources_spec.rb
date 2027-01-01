@@ -59,7 +59,7 @@ RSpec.describe 'Datasources', :with_admin_password do
     it 'dims a source that is not set up' do
       get datasources_path
 
-      expect(response.body).to include('opacity-55')
+      expect(response.body).to include('data-dimmed')
     end
 
     it 'shows a source that is set up at full strength' do
@@ -72,7 +72,7 @@ RSpec.describe 'Datasources', :with_admin_password do
 
       get datasources_path
 
-      expect(response.body).not_to include('opacity-55')
+      expect(response.body).not_to include('data-dimmed')
     end
 
     # Switching a source off takes the sensors that read through it along, so

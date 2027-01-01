@@ -1,0 +1,49 @@
+/* Logs and file previews. Both take their text colors from this palette, so
+   they stay readable on the white dialog and on the dark surface. */
+.code-surface {
+  --code-black: #1f2937;
+  --code-gray: #5b6478;
+  --code-red: #b91c1c;
+  --code-green: #166534;
+  --code-yellow: #854d0e;
+  --code-blue: #4338ca;
+  --code-magenta: #a21caf;
+  --code-cyan: #155e75;
+  --code-white: #475569;
+
+  color: var(--color-base-content);
+
+  @variant dark {
+    --code-black: #94a3b8;
+    --code-gray: #94a3b8;
+    --code-red: #fca5a5;
+    --code-green: #86efac;
+    --code-yellow: #fcd34d;
+    --code-blue: #a5b4fc;
+    --code-magenta: #f0abfc;
+    --code-cyan: #67e8f9;
+    --code-white: #e2e8f0;
+
+    background-color: var(--color-base-300);
+  }
+}
+
+/* The classes that highlight.js sets for YAML and .env files */
+.hljs-comment {
+  color: var(--code-gray);
+}
+.hljs-attr,
+.hljs-bullet {
+  color: var(--code-blue);
+}
+.hljs-string {
+  color: var(--code-green);
+}
+.hljs-number,
+.hljs-literal {
+  color: var(--code-yellow);
+}
+.hljs-meta,
+.hljs-type {
+  color: var(--code-magenta);
+}

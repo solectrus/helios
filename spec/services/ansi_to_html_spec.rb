@@ -17,21 +17,28 @@ RSpec.describe AnsiToHtml do
     it 'converts foreground colors' do
       input = "\e[31mred text\e[0m"
       expect(described_class.convert(input)).to eq(
-        '<span style="color:red">red text</span>',
+        '<span style="color:var(--code-red)">red text</span>',
       )
     end
 
     it 'converts background colors' do
       input = "\e[42mgreen bg\e[0m"
       expect(described_class.convert(input)).to eq(
-        '<span style="background-color:green">green bg</span>',
+        '<span style="background-color:color-mix(in oklab,var(--code-green) 20%,transparent)">green bg</span>',
       )
     end
 
     it 'converts bright foreground colors' do
       input = "\e[91mbright red\e[0m"
       expect(described_class.convert(input)).to eq(
-        '<span style="color:#f55">bright red</span>',
+        '<span style="color:var(--code-red)">bright red</span>',
+      )
+    end
+
+    it 'converts bright black to gray' do
+      input = "\e[90mgray\e[0m"
+      expect(described_class.convert(input)).to eq(
+        '<span style="color:var(--code-gray)">gray</span>',
       )
     end
 
@@ -66,28 +73,28 @@ RSpec.describe AnsiToHtml do
     it 'converts bright background colors' do
       input = "\e[102mbright green bg\e[0m"
       expect(described_class.convert(input)).to eq(
-        '<span style="background-color:#5f5">bright green bg</span>',
+        '<span style="background-color:color-mix(in oklab,var(--code-green) 20%,transparent)">bright green bg</span>',
       )
     end
 
     it 'handles combined codes' do
       input = "\e[1;31mbold red\e[0m"
       expect(described_class.convert(input)).to eq(
-        '<span style="font-weight:bold;color:red">bold red</span>',
+        '<span style="font-weight:bold;color:var(--code-red)">bold red</span>',
       )
     end
 
     it 'closes unclosed spans at end' do
       input = "\e[32mno reset"
       expect(described_class.convert(input)).to eq(
-        '<span style="color:green">no reset</span>',
+        '<span style="color:var(--code-green)">no reset</span>',
       )
     end
 
     it 'handles reset in the middle' do
       input = "\e[31mred\e[0m normal \e[32mgreen\e[0m"
       expect(described_class.convert(input)).to eq(
-        '<span style="color:red">red</span> normal <span style="color:green">green</span>',
+        '<span style="color:var(--code-red)">red</span> normal <span style="color:var(--code-green)">green</span>',
       )
     end
 

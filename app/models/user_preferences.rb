@@ -3,6 +3,8 @@ class UserPreferences
 
   DEFAULTS = { 'hide_unused' => false }.freeze
 
+  THEMES = %w[auto light dark].freeze
+
   def initialize(cookies)
     raw = cookies[COOKIE_NAME]
     @data = raw ? parse(raw) : {}
@@ -14,6 +16,16 @@ class UserPreferences
 
   def locale
     @data['locale']
+  end
+
+  def theme
+    THEMES.include?(@data['theme']) ? @data['theme'] : 'auto'
+  end
+
+  # Name of the daisyUI theme to force, nil to let the stylesheet follow the
+  # system.
+  def daisyui_theme
+    "helios-#{theme}" unless theme == 'auto'
   end
 
   def resolved_locale(accept_language)

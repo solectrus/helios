@@ -67,5 +67,7 @@
   );
   filter: drop-shadow(1px 0 0 var(--edge)) drop-shadow(-1px 0 0 var(--edge))
     drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 -1px 0 var(--edge))
-    drop-shadow(0 4px 10px oklch(0% 0 0 / 55%));
+    drop-shadow(
+      0 4px 10px oklch(0% 0 0 / calc(55% * var(--helios-shadow-strength)))
+    );
 }

@@ -3,7 +3,7 @@
 // themes. Importing this module instead leaves Rolldown with named exports, so
 // it can tree-shake the rest away.
 export { Model, surveyLocalization } from 'survey-core';
-export { BorderlessDark } from 'survey-core/themes';
+export { BorderlessDark, BorderlessLight } from 'survey-core/themes';
 export { renderSurvey } from 'survey-js-ui';
 
 // Side-effect import: registers the German translations.

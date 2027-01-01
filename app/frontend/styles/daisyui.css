@@ -1,11 +1,92 @@
 @plugin 'daisyui/index.js' {
-  themes: helios --default;
+  themes:
+    helios-light --default,
+    helios-dark --prefersdark;
+}
+
+/* `dark:` follows the theme: the one chosen in the menu, otherwise the system. */
+@custom-variant dark {
+  &:where([data-theme='helios-dark'], [data-theme='helios-dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+/* Light counterpart of the palette below. Page and cards are white, a border
+   and a shadow lift the card. The tint is left for what lies deeper: a card
+   that is switched off, and the question cards of a form, where the white input
+   fields stand out from it. Primary is the indigo of the
+   SOLECTRUS dashboard, because gold is too light for text and icons on white.
+   The header keeps the dark theme, the gold wordmark needs it. */
+@plugin 'daisyui/theme' {
+  name: 'helios-light';
+  default: true;
+  color-scheme: light;
+  --color-base-100: oklch(1 0 0);
+  --color-base-200: oklch(1 0 0);
+  --color-base-300: oklch(0.935 0.022 282);
+  --color-base-content: oklch(0.27 0.075 280);
+  --color-primary: #4f46e5;
+  --color-primary-content: oklch(1 0 0);
+  --color-secondary: oklch(0.54 0.19 350);
+  --color-secondary-content: oklch(1 0 0);
+  --color-accent: oklch(0.52 0.21 277);
+  --color-accent-content: oklch(1 0 0);
+  --color-neutral: oklch(0.86 0.04 282);
+  --color-neutral-content: oklch(0.27 0.075 280);
+  --color-info: oklch(0.54 0.21 277);
+  --color-info-content: oklch(1 0 0);
+  --color-success: oklch(0.54 0.15 152);
+  --color-success-content: oklch(1 0 0);
+  --color-warning: oklch(0.58 0.17 47);
+  --color-warning-content: oklch(1 0 0);
+  --color-error: oklch(0.55 0.22 26);
+  --color-error-content: oklch(1 0 0);
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+  --helios-muted: oklch(0.44 0.055 280);
+  --helios-subtle: oklch(0.54 0.05 280);
+  --helios-sunken: oklch(0.968 0.012 282);
+  --helios-selected: #eef2ff;
+  --helios-band: oklch(0.955 0.024 280);
+  --helios-on-selected: #4338ca;
+  --helios-tint: oklch(0.975 0.01 282);
+  --helios-soft-ink: oklch(0.62 0.17 280);
+  --helios-switch: oklch(0.7 0.035 282);
+  --helios-knob: white;
+  --helios-contrast: black;
+  --helios-choice-ring: oklch(0.6 0.05 280);
+  --helios-field: white;
+  --helios-question: oklch(0.975 0.011 282);
+  --helios-track: oklch(0.88 0.035 282);
+  --helios-edge: color-mix(
+    in oklab,
+    var(--color-base-content) 18%,
+    transparent
+  );
+  --helios-success-surface: oklch(0.955 0.04 155);
+  --helios-stopped-surface: oklch(0.925 0.007 280);
+  --helios-warning-surface: oklch(0.94 0.05 70);
+  --helios-error-surface: oklch(0.925 0.045 20);
+  --helios-shadow-strength: 0.35;
+  --helios-modal-base-100: oklch(1 0 0);
+  --helios-modal-base-200: oklch(1 0 0);
 }
 
 /* HELIOS theme: SOLECTRUS palette (indigo-tinted dark surfaces, gold primary taken from the logo, pink secondary) */
 @plugin 'daisyui/theme' {
-  name: 'helios';
-  default: true;
+  name: 'helios-dark';
+  prefersdark: true;
   color-scheme: dark;
   --color-base-100: oklch(0.29 0.065 280);
   --color-base-200: oklch(0.235 0.055 280);
@@ -35,6 +116,122 @@
   --border: 1px;
   --depth: 1;
   --noise: 0;
+  --helios-muted: oklch(0.79 0.03 278);
+  --helios-subtle: oklch(0.69 0.04 279);
+  --helios-sunken: var(--color-base-200);
+  --helios-on-selected: var(--color-base-content);
+  --helios-selected: color-mix(
+    in oklab,
+    var(--color-base-content) 10%,
+    transparent
+  );
+  --helios-band: oklch(0.335 0.08 280);
+  --helios-tint: color-mix(in oklab, var(--color-base-content) 4%, transparent);
+  --helios-soft-ink: var(--color-base-content);
+  --helios-switch: oklch(0.5 0.05 280);
+  --helios-knob: var(--color-primary-content);
+  --helios-contrast: white;
+  --helios-choice-ring: transparent;
+
+  /* Left to the fallback where they are used, which mixes them from the card
+     color of the dialog. Named here, because the light theme is the default and
+     its values would shine through otherwise. */
+  --helios-field: initial;
+  --helios-track: initial;
+  --helios-question: initial;
+  --helios-edge: color-mix(
+    in oklab,
+    var(--color-base-content) 10%,
+    transparent
+  );
+  --helios-success-surface: oklch(0.33 0.055 160);
+  --helios-stopped-surface: var(--color-base-100);
+  --helios-warning-surface: oklch(0.37 0.075 62);
+  --helios-error-surface: oklch(0.36 0.105 20);
+  --helios-shadow-strength: 1;
+  --helios-modal-base-100: oklch(0.345 0.068 280);
+  --helios-modal-base-200: oklch(0.29 0.062 280);
+}
+
+/* Text below the body color comes in two steps: muted for what is read, subtle
+   for labels and units. Solid colors rather than an opacity of the body color,
+   because one opacity cannot give both themes enough contrast. */
+@theme inline {
+  --color-edge: var(--helios-edge);
+  --color-muted: var(--helios-muted);
+  --color-subtle: var(--helios-subtle);
+  --color-sunken: var(--helios-sunken);
+  --color-selected: var(--helios-selected);
+  --color-on-selected: var(--helios-on-selected);
+  --color-tint: var(--helios-tint);
+  --color-band: var(--helios-band);
+}
+
+/* The frame of the SOLECTRUS dashboard, the same in both themes. */
+@theme static {
+  --color-brand: #4f46e5;
+  --color-chrome: #312e81;
+}
+
+/* A source card that is only on offer: flat, sunken and without the accent.
+   Setting the tokens carries the state over to everything inside. The switch is
+   the one live control and keeps its colors. */
+.source-card[data-dimmed] {
+  --color-base-content: var(--helios-muted);
+  --color-primary: var(--helios-subtle);
+  --helios-tint: color-mix(in oklab, var(--color-base-content) 5%, transparent);
+  --helios-edge: color-mix(
+    in oklab,
+    var(--color-base-content) 10%,
+    transparent
+  );
+  background-color: var(--helios-sunken);
+  box-shadow: none;
+
+  & .text-muted {
+    color: var(--helios-subtle);
+  }
+}
+
+/* A switch is a filled track with a light knob. daisyUI draws an outline, which
+   tells on from off by the color of a thin line. */
+.toggle {
+  border-color: transparent;
+  background-color: var(--helios-switch);
+  color: white;
+}
+.toggle:checked {
+  background-color: var(--color-primary);
+  color: var(--helios-knob);
+}
+/* daisyUI draws the focus ring in the color of the knob, which is as light as
+   the page in one theme and as dark in the other. */
+.toggle:focus-visible {
+  outline-color: var(--color-accent);
+}
+
+/* Soft fills take a hint of indigo. A few percent of the body color on white
+   turn into plain gray. */
+.btn-soft:not(:hover, :active, :focus-visible, :disabled, .btn-disabled) {
+  background-color: color-mix(
+    in oklab,
+    var(--btn-color, var(--helios-soft-ink)) 8%,
+    var(--color-base-100)
+  );
+}
+.badge-soft {
+  background-color: color-mix(
+    in oklab,
+    var(--badge-color, var(--helios-soft-ink)) 8%,
+    var(--color-base-100)
+  );
+}
+
+/* Names the source of a sensor, tinted in the color of its own text. */
+.badge-source {
+  border-color: transparent;
+  background-color: color-mix(in oklab, currentColor 13%, transparent);
+  font-weight: 500;
 }
 
 /* Focus ring: daisyUI paints it in the colour of the button variant, which
@@ -45,7 +242,7 @@
 }
 
 /* An outline button without a color variant draws its border in the full text
-   color, which is the brightest line on a dark surface. */
+   color, which is the strongest line on the surface. */
 .btn-outline:not(:hover, :active, :focus-visible, :disabled, .btn-disabled) {
   border-color: color-mix(in oklab, var(--color-base-content) 30%, transparent);
 }
@@ -61,20 +258,24 @@
   );
 }
 
-/* daisyUI gives a join item a border but no color, so it falls back to the
-   full text color. */
-.join-item {
-  border-color: color-mix(in oklab, var(--color-base-content) 20%, transparent);
+/* These icons carry the action alone, so they match the size of the text. */
+.muted-actions .btn-sm > i {
+  font-size: 1rem;
 }
 
-/* A dialog stands one level above the page, so its surfaces are one step
-   lighter. Setting the tokens carries the step over to everything inside,
+/* daisyUI fades a disabled button to 20%, which all but disappears on white. */
+.btn:is(:disabled, .btn-disabled) {
+  color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
+}
+
+/* A dialog stands one level above the page, so in the dark theme its surfaces
+   are one step lighter. Setting the tokens carries the step over to everything inside,
    the survey forms included. On a phone most dialogs fill the screen and have
    nothing to stand out from. */
 @media (width >= 40rem) {
   .modal-box {
-    --color-base-100: oklch(0.345 0.068 280);
-    --color-base-200: oklch(0.29 0.062 280);
+    --color-base-100: var(--helios-modal-base-100);
+    --color-base-200: var(--helios-modal-base-200);
     border: 1px solid
       color-mix(in oklab, var(--color-base-content) 18%, transparent);
   }
@@ -89,10 +290,11 @@
 .tooltip:not(.tooltip-warning, .tooltip-error) {
   --tt-bg: var(--color-base-300);
 }
-.tooltip::before {
+.tooltip::before,
+.tooltip > .tooltip-content {
   box-shadow:
     0 0 0 1px color-mix(in oklab, var(--color-base-content) 18%, transparent),
-    0 4px 10px oklch(0% 0 0 / 55%);
+    0 4px 10px oklch(0% 0 0 / calc(55% * var(--helios-shadow-strength)));
 }
 
 /* .tooltip is left for what the pointer alone may have: words that label or

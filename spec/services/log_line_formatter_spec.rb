@@ -29,7 +29,7 @@ RSpec.describe LogLineFormatter do
       line = "app-1  | 2026-03-23T15:28:36.123Z \e[32mgreen\e[0m"
       html = described_class.call(line)
 
-      expect(html).to include('color:green')
+      expect(html).to include('color:var(--code-green)')
       expect(html).to include('green')
     end
 

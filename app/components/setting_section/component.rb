@@ -162,9 +162,9 @@ module SettingSection
 
     def status_text_class
       return 'text-warning' if incomplete?
-      return 'text-base-content/70' if toggled_on?
+      return 'text-muted' if toggled_on?
 
-      'text-base-content/55'
+      'text-muted'
     end
 
     def forecast_provider_known?

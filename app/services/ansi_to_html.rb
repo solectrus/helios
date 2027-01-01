@@ -1,13 +1,11 @@
 # Converts ANSI SGR escape sequences to HTML <span> tags.
 # Handles standard colors (30-37, 40-47), bright colors (90-97, 100-107),
 # bold (1), and reset (0). Unknown codes are silently ignored.
+#
+# The colors are the palette of styles/code.css, which fits the light and the
+# dark theme. It has no bright variants except gray, the bright black.
 class AnsiToHtml
   COLORS = %w[black red green yellow blue magenta cyan white].freeze
-
-  BRIGHT = {
-    'black' => '#555', 'red' => '#f55', 'green' => '#5f5', 'yellow' => '#ff5',
-    'blue' => '#55f', 'magenta' => '#f5f', 'cyan' => '#5ff', 'white' => '#fff'
-  }.freeze
 
   ESC_RE = /\e\[([0-9;]*)m/
 
@@ -54,10 +52,23 @@ class AnsiToHtml
     when 2 then 'opacity:0.7'
     when 3 then 'font-style:italic'
     when 4 then 'text-decoration:underline'
-    when 30..37 then "color:#{COLORS[code - 30]}"
-    when 40..47 then "background-color:#{COLORS[code - 40]}"
-    when 90..97 then "color:#{BRIGHT[COLORS[code - 90]]}"
-    when 100..107 then "background-color:#{BRIGHT[COLORS[code - 100]]}"
+    when 30..37 then "color:#{color(code - 30)}"
+    when 40..47 then background(color(code - 40))
+    when 90..97 then "color:#{bright_color(code - 90)}"
+    when 100..107 then background(bright_color(code - 100))
     end
+  end
+
+  def color(index)
+    "var(--code-#{COLORS[index]})"
+  end
+
+  def bright_color(index)
+    index.zero? ? 'var(--code-gray)' : color(index)
+  end
+
+  # A tint, so that text in any color of the palette stays readable on it.
+  def background(color)
+    "background-color:color-mix(in oklab,#{color} 20%,transparent)"
   end
 end

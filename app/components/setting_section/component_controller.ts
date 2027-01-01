@@ -11,11 +11,10 @@ import { Controller } from '@hotwired/stimulus';
 // the other half and does reach the server, because settings have to be taken
 // away (see the button in the template).
 export default class extends Controller {
-  static targets = ['link', 'edit', 'tip', 'switch', 'dim'];
+  static targets = ['link', 'edit', 'tip', 'switch'];
   static values = { onTitle: String, offTitle: String };
 
   declare linkTargets: HTMLElement[];
-  declare dimTargets: HTMLElement[];
   declare editTarget: HTMLElement;
   declare hasEditTarget: boolean;
   declare tipTarget: HTMLElement;
@@ -62,14 +61,8 @@ export default class extends Controller {
   private apply(checked: boolean) {
     if (this.hasSwitchTarget) this.switchTarget.checked = checked;
 
-    // The same split the server renders (see component.html.erb). The dimming
-    // sits on the body and the footer rather than the card, so the switch and
-    // its tooltip stay readable: `opacity` caps every descendant, and a card
-    // that carried it would take the tooltip down with it. The border of the
-    // card answers the pointer either way and needs no swap.
-    this.dimTargets.forEach((part) =>
-      part.classList.toggle('opacity-55', !checked),
-    );
+    // The same state the server renders (see component.html.erb).
+    this.element.toggleAttribute('data-dimmed', !checked);
     this.linkTargets.forEach((link) => link.toggleAttribute('inert', !checked));
 
     // The tooltip names what the switch would do next, so it turns around with

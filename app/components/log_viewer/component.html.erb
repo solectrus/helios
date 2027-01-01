@@ -3,14 +3,13 @@
   data-controller="log-viewer"
   data-log-viewer-service-value="<%= service_id %>"
 >
-  <div class="mb-4 flex items-center gap-3 px-4 pt-4 sm:px-0 sm:pt-0">
-    <h3 class="text-lg font-bold tracking-tight"><%= t('.title', name: service_display_name) %></h3>
+  <div class="border-base-content/10 flex min-h-16 items-center gap-3 border-b py-3 pr-14 pl-4 sm:pl-6">
+    <h3 class="text-lg font-semibold tracking-tight"><%= t('.title', name: service_display_name) %></h3>
 
     <span
       class="
-        group bg-base-200/60 text-base-content/60 data-[state=connected]:text-success
-        data-[state=disconnected]:text-error inline-flex items-center gap-2 rounded-full px-3 py-0.5 text-sm
-        font-medium tracking-wide tabular-nums transition-colors
+        group bg-base-200/60 text-muted data-[state=connected]:text-success data-[state=disconnected]:text-error
+        inline-flex items-center gap-2 rounded-full px-3 py-0.5 text-sm font-medium tabular-nums transition-colors
       "
       data-log-viewer-target="status"
       data-state="connecting"
@@ -27,12 +26,9 @@
 
   <div
     data-log-viewer-target="scrollContainer"
-    class="
-      bg-base-300 overflow-anchor-none min-h-0 flex-1 overflow-auto p-4 sm:max-h-[70vh] sm:flex-initial
-      sm:rounded-lg
-    "
+    class="code-surface overflow-anchor-none min-h-0 flex-1 overflow-auto p-4 sm:max-h-[75vh] sm:flex-initial sm:px-6"
   >
-    <span data-log-viewer-target="loader" class="text-base-content/50 mb-2 hidden text-center">
+    <span data-log-viewer-target="loader" class="text-subtle mb-2 hidden text-center">
       <span class="loading loading-dots loading-xs"></span>
     </span>
 

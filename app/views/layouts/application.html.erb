@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="<%= I18n.locale %>">
+<%= tag.html lang: I18n.locale, data: { theme: preferences.daisyui_theme } do %>
   <head>
     <meta charset="utf-8">
 
@@ -18,7 +18,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="HELIOS">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="theme-color" content="#121229">
+    <meta name="theme-color" content="#312e81">
 
     <meta name="git-commit-version" content="<%= Rails.configuration.x.git.commit_version %>">
     <meta name="git-commit-time" content="<%= Rails.configuration.x.git.commit_time %>">
@@ -60,7 +60,7 @@
           <i class="fa-solid fa-triangle-exclamation text-warning text-5xl" data-confirm-icon-glyph></i>
         </div>
 
-        <p class="mb-2 hidden text-lg font-bold" data-confirm-title></p>
+        <p class="mb-2 hidden text-lg font-semibold tracking-tight" data-confirm-title></p>
 
         <p class="text-base" data-confirm-message></p>
 
@@ -99,4 +99,4 @@
     <%# Cloned by Stimulus controllers to show a spinner while a frame loads %>
     <template id="loading-spinner"><%= render LoadingSpinner::Component.new %></template>
   </body>
-</html>
+<% end %>

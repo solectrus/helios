@@ -12,13 +12,19 @@ module Header
       },
     ].freeze
 
+    THEME_ICONS = {
+      'auto' => 'fa-solid fa-circle-half-stroke',
+      'light' => 'fa-solid fa-sun',
+      'dark' => 'fa-solid fa-moon',
+    }.freeze
+
     TAB_BASE_CLASSES = 'flex items-center gap-2 rounded-full px-4 py-1.5 font-medium transition-colors'.freeze
 
     # Split out because the nav-highlight Stimulus controller swaps the same
     # two sets on click, before the new page arrives. Keeping them here makes
     # the template the single place that spells them out.
-    TAB_ACTIVE_CLASSES = 'text-base-content bg-base-content/10'.freeze
-    TAB_INACTIVE_CLASSES = 'text-base-content/60 hover:bg-base-content/5 hover:text-base-content'.freeze
+    TAB_ACTIVE_CLASSES = 'text-white bg-brand'.freeze
+    TAB_INACTIVE_CLASSES = 'text-base-content/85 hover:bg-base-content/10 hover:text-white'.freeze
 
     # The warning sign on a level the reader has already opened. Shared with
     # the configuration side column, so one level hands over to the next
@@ -45,8 +51,8 @@ module Header
       tab[:id] == :configuration ? helpers.configuration_entry_path : send(tab[:path_helper])
     end
 
-    # Neutral rather than primary: the primary amber is the color of the
-    # HELIOS wordmark sitting right next to the tabs.
+    # The brand indigo rather than primary: the header is dark in both themes,
+    # and primary there is the gold of the wordmark right next to the tabs.
     def tab_classes(tab)
       class_names(
         TAB_BASE_CLASSES,

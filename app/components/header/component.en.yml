@@ -8,3 +8,8 @@ en:
   more_menu: 'More options'
   menu: 'Menu'
   close_menu: 'Close menu'
+  language: 'Language'
+  theme: 'Appearance'
+  theme_auto: 'Automatic'
+  theme_light: 'Light'
+  theme_dark: 'Dark'

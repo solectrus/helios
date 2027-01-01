@@ -13,6 +13,8 @@ Keep every section, an empty one included.
 ## New features
 
 - **Services accept extra environment variables.** The section `_unmanaged.service_env` in `config.yaml` holds them for each service. HELIOS keeps them on every update. A variable that HELIOS sets itself stays as it is.
+- **The interface is available in light colors.** HELIOS follows the light or dark setting of the device. The menu in the header offers a fixed choice.
+- **HELIOS uses the colors of the SOLECTRUS dashboard.** The header has the same indigo, and so have buttons and links in light colors.
 
 ## Improvements
 

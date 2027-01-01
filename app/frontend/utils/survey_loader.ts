@@ -10,7 +10,7 @@ import type { renderSurvey } from 'survey-js-ui';
 export interface SurveyRuntime {
   Model: typeof Model;
   renderSurvey: typeof renderSurvey;
-  theme: ITheme;
+  buildTheme: () => ITheme;
 }
 
 // One-time init is memoised: a page may render several survey forms, but the
@@ -22,8 +22,13 @@ export function loadSurveyRuntime(): Promise<SurveyRuntime> {
 }
 
 async function initRuntime(): Promise<SurveyRuntime> {
-  const { BorderlessDark, Model, renderSurvey, surveyLocalization } =
-    await import('./survey_runtime');
+  const {
+    BorderlessDark,
+    BorderlessLight,
+    Model,
+    renderSurvey,
+    surveyLocalization,
+  } = await import('./survey_runtime');
 
   // survey-core/i18n/german addresses the reader directly ("Bitte geben Sie
   // ein"). HELIOS phrases impersonally throughout, so the strings a user
@@ -46,13 +51,24 @@ async function initRuntime(): Promise<SurveyRuntime> {
     ratingOptionsCaption: 'Zum Bewerten hier tippen…',
   });
 
-  return { Model, renderSurvey, theme: buildTheme(BorderlessDark) };
+  return {
+    Model,
+    renderSurvey,
+    // Resolved per form, because the theme can change after the runtime loaded.
+    buildTheme: () =>
+      buildTheme(isDarkTheme() ? BorderlessDark : BorderlessLight),
+  };
+}
+
+// Every HELIOS theme sets color-scheme, whether chosen or taken from the system.
+function isDarkTheme(): boolean {
+  return getComputedStyle(document.documentElement).colorScheme === 'dark';
 }
 
 // SurveyJS sets these as inline CSS variables on the root element, beating any
-// stylesheet rule. Merged into BorderlessDark in one applyTheme() call so vars
+// stylesheet rule. Merged into the base theme in one applyTheme() call so vars
 // we don't redefine (e.g. --sjs2-color-bg-basic-primary-disabled) keep their
-// dark-theme value.
+// base-theme value.
 //
 // The v3 tokens form a graph: most component tokens derive from a handful of
 // roots, so overriding a root (e.g. --sjs2-color-project-brand-600) carries
@@ -62,7 +78,12 @@ function buildTheme(base: ITheme): ITheme {
   // Fill of anything the user types or ticks into: text fields, and the empty
   // state of radios and checkboxes. A notch lighter than the question card so
   // an empty control still reads as a control.
-  const inputFill = 'color-mix(in oklab, var(--color-base-100) 84%, white)';
+  const inputFill =
+    'var(--helios-field, color-mix(in oklab, var(--color-base-100) 84%, white))';
+
+  // The light theme tints the question card, because its base-100 is as white
+  // as the field. The dark one leaves the token unset and takes the card color.
+  const questionFill = 'var(--helios-question, var(--color-base-100))';
 
   return {
     ...base,
@@ -78,14 +99,7 @@ function buildTheme(base: ITheme): ITheme {
       // Every component font family derives from this one.
       '--sjs2-typography-font-family-text': 'var(--font-sans)',
 
-      // Every font size in a survey derives from this half-unit via calc(), so
-      // raising it lifts titles, descriptions, inputs and buttons together. The
-      // SurveyJS default of 8px (= 16px base) reads too small for forms that
-      // carry this much explanatory text; 9px gives an 18px base.
-      '--sjs2-base-unit-font-size': '9px',
-      '--sjs2-base-unit-line-height': '9px',
-
-      // BorderlessDark ships with base-unit 8px which inflates every padding
+      // Borderless ships with base-unit 8px which inflates every padding
       // and gap. Drop to 6px so questions feel like form fields, not posters.
       '--sjs2-base-unit-size': '6px',
       '--sjs2-base-unit-spacing': '6px',
@@ -106,28 +120,24 @@ function buildTheme(base: ITheme): ITheme {
       '--sjs2-layout-component-page-content-area-padding-horizontal': '0',
       '--sjs2-layout-component-page-header-padding-horizontal': '0',
 
-      // The two headings above a form scale off the 18px base and grow to
-      // 31.5px and 24.75px. That is more weight than a settings dialog needs,
-      // and it costs height on every form, so both come down a step.
-      '--sjs2-typography-font-size-component-survey-header-title': '1.5rem',
-      '--sjs2-typography-line-height-component-survey-header-title': '2rem',
-      // The heading picks up the gold of the rule below it.
+      // The two headings above a form grow to 28px and 22px by default. They
+      // take the sizes the rest of the app gives a dialog title and an entry.
+      '--sjs2-typography-font-size-component-survey-header-title': '1.125rem',
+      '--sjs2-typography-line-height-component-survey-header-title': '1.75rem',
       '--sjs2-color-component-survey-header-default-title':
-        'var(--color-primary)',
-      '--sjs2-typography-font-size-component-page-title': '1.25rem',
-      '--sjs2-typography-line-height-component-page-title': '1.75rem',
+        'var(--color-base-content)',
+      '--sjs2-typography-font-size-component-page-title': '1rem',
+      '--sjs2-typography-line-height-component-page-title': '1.5rem',
 
       // Explanatory text supports what it belongs to rather than competing
-      // with it, so it sits below the 18px body. survey-core sizes all of it
-      // like the body and separates it by color alone, which leaves a form of
-      // nothing but 18px lines. Two steps instead of one, because the text
-      // under a heading of 24px or 20px carries the whole modal or the whole
-      // page, while the text under an 18px question title carries one field.
-      '--sjs2-typography-font-size-component-survey-header-description': '1rem',
+      // with it, so all of it sits one step below the 16px body. survey-core
+      // sizes it like the body and separates it by color alone.
+      '--sjs2-typography-font-size-component-survey-header-description':
+        '0.875rem',
       '--sjs2-typography-line-height-component-survey-header-description':
-        '1.5rem',
-      '--sjs2-typography-font-size-component-page-description': '1rem',
-      '--sjs2-typography-line-height-component-page-description': '1.5rem',
+        '1.3125rem',
+      '--sjs2-typography-font-size-component-page-description': '0.875rem',
+      '--sjs2-typography-line-height-component-page-description': '1.3125rem',
       // The question step is the whole 14px tier: the prose blocks, the hint
       // under a choice label and the connection-test row read these two
       // values back out of the CSS instead of carrying sizes of their own.
@@ -136,7 +146,7 @@ function buildTheme(base: ITheme): ITheme {
         '1.3125rem',
 
       // Survey root + body sit on the page color (base-200) so the area below
-      // the gold ribbon reads as a single dark slab, same tone as the page
+      // the gold ribbon reads as a single slab, same tone as the page
       // behind the modal. Only the question cards lift to base-100 (raised
       // tiles) and inputs go a step lighter on top of that.
       '--sjs2-color-utility-body': 'var(--color-base-200)',
@@ -146,11 +156,11 @@ function buildTheme(base: ITheme): ITheme {
       '--sjs2-color-bg-basic-tertiary': 'var(--color-base-200)',
       '--sjs2-color-bg-basic-secondary': 'var(--color-base-100)',
       '--sjs2-color-bg-basic-secondary-dim':
-        'color-mix(in oklab, var(--color-base-100) 88%, white)',
+        'color-mix(in oklab, var(--color-base-100) 88%, var(--helios-contrast))',
       // Questions without a nested panel take the "simple" panel token, the
       // matrix and composite ones take the plain panel token. Both are cards.
-      '--sjs2-color-component-panel-simple-default-bg': 'var(--color-base-100)',
-      '--sjs2-color-component-panel-default-bg': 'var(--color-base-100)',
+      '--sjs2-color-component-panel-simple-default-bg': questionFill,
+      '--sjs2-color-component-panel-default-bg': questionFill,
       '--sjs2-color-component-formbox-default-bg': inputFill,
       '--sjs2-color-component-radio-false-default-bg': inputFill,
       '--sjs2-color-component-checkbox-false-default-bg': inputFill,
@@ -158,14 +168,15 @@ function buildTheme(base: ITheme): ITheme {
       // field, so it takes the field fill, and the thumb rides on it in the
       // card color. Both default a step darker, which sinks the track into
       // the card and pushes the thumb below it.
-      '--sjs2-color-component-boolean-default-bg': inputFill,
+      '--sjs2-color-component-boolean-default-bg': `var(--helios-track, ${inputFill})`,
       '--sjs2-color-component-boolean-item-true-default-bg':
         'var(--color-base-100)',
 
-      // fg-basic-secondary (descriptions, placeholders) derives from this at
-      // 60% opacity, matching the muted tone the rest of the UI uses.
       '--sjs2-color-fg-basic-primary':
         'color-mix(in oklab, var(--color-base-content) 92%, transparent)',
+
+      // Descriptions and placeholders, in the muted tone of the rest of the UI.
+      '--sjs2-color-fg-basic-secondary': 'var(--helios-muted)',
 
       '--sjs2-color-project-brand-600': 'var(--color-primary)',
       '--sjs2-color-bg-brand-primary-dim':

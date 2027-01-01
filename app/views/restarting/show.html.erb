@@ -1,6 +1,6 @@
 <!doctype html>
 
-<html lang="<%= I18n.locale %>">
+<%= tag.html lang: I18n.locale, data: { theme: preferences.daisyui_theme } do %>
   <head>
     <title><%= t('.title') %></title>
 
@@ -19,12 +19,32 @@
       }
 
       html {
+        --background: oklch(100% 0 0);
+        --text: oklch(27% 0.075 280);
+        --icon: #d4a855;
+        color-scheme: light;
         font-size: 16px;
       }
 
+      html[data-theme="helios-dark"] {
+        --background: oklch(23.5% 0.055 280);
+        --text: oklch(90% 0.018 275);
+        --icon: oklch(81% 0.125 85);
+        color-scheme: dark;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme]) {
+          --background: oklch(23.5% 0.055 280);
+          --text: oklch(90% 0.018 275);
+          --icon: oklch(81% 0.125 85);
+          color-scheme: dark;
+        }
+      }
+
       body {
-        background: oklch(23.5% 0.055 280);
-        color: oklch(90% 0.018 275);
+        background: var(--background);
+        color: var(--text);
         display: grid;
         font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Aptos, Roboto, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
         font-size: clamp(1rem, 2.5vw, 2rem);
@@ -40,7 +60,7 @@
       }
 
       .icon {
-        fill: oklch(81% 0.125 85);
+        fill: var(--icon);
       }
 
       a {
@@ -154,4 +174,4 @@
       </script>
     <% end %>
   </body>
-</html>
+<% end %>

@@ -12,7 +12,7 @@
       <div class="mt-2 space-y-1 text-sm">
         <% dialog[:reasons].each_with_index do |reason, i| %>
           <% if i.positive? %>
-            <p class="text-base-content/60 italic"><%= t('.or') %></p>
+            <p class="text-muted italic"><%= t('.or') %></p>
           <% end %>
 
           <p>… <%= t(".#{reason}") %></p>
