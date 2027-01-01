@@ -458,7 +458,7 @@ de:
         description: 'Liest Werte, die Geräte über einen Broker veröffentlichen.'
       tibber:
         title: 'Tibber'
-        description: 'Holt die Preise eines dynamischen Tibber-Tarifs. Mit lokal abgefragtem SENEC-Speicher zusätzlich die preisoptimierte Beladung aus dem Netz.'
+        description: 'Dynamischer Stromtarif'
       shelly:
         title: 'Shelly'
         description: 'Fragt Shelly-Geräte direkt ab, lokal oder per Hersteller-Cloud.'
@@ -469,44 +469,44 @@ de:
         description: 'Holt die PV-Prognose von pvnode, Solcast oder Forecast.Solar.'
       deployment:
         title: 'Betriebsmodus'
-        description: 'Welche SOLECTRUS-Dienste auf diesem Host laufen'
+        description: 'Dienste auf diesem Host'
         modes:
           full: 'Vollständige Installation'
           collectors_only: 'Nur Kollektoren'
           dashboard_only: 'Nur Dashboard'
       system_general:
         title: 'Grundeinstellungen'
-        description: 'Inbetriebnahme, Zeitzone und Währung'
+        description: 'Startdatum, Zeitzone, Währung'
       system_security:
         title: 'Zugriffsschutz'
-        description: 'Admin-Passwort, Zugangscode und erlaubte Einbettung in andere Webseiten'
+        description: 'Passwörter und Einbettung'
       software:
         title: 'Software-Stand'
-        description: 'Stable oder Develop pro Dienst, dazu der Zeitpunkt der Update-Prüfung'
+        description: 'Stable oder Develop, Updates'
       dashboard_co2:
         title: 'CO₂-Faktor'
-        description: 'Strommix für die CO₂-Einsparungsberechnung'
+        description: 'Strommix für die CO₂-Einsparung'
       dashboard_theme:
         title: 'Farbschema'
-        description: 'Helles oder dunkles Farbschema für das Dashboard'
+        description: 'Helles oder dunkles Dashboard'
       dashboard_geocoding:
         title: 'Geokodierung'
-        description: 'Adressen für Standorte und Ladevorgänge von E-Autos'
+        description: 'Adressen für E-Auto-Standorte'
       reverse_proxy:
         title: 'Adresse & Domain'
-        description: 'Unter welcher Adresse SOLECTRUS erreichbar ist, auf Wunsch über eine eigene Domain mit HTTPS'
+        description: 'Erreichbarkeit, Domain, HTTPS'
       backup:
         title: 'Backup'
         description: 'Ziel für Sicherungen (lokal, externer Mount oder S3)'
       influxdb:
         title: 'InfluxDB'
-        description: 'Einstellungen für die Zeitreihen-Datenbank'
+        description: 'Zeitreihen-Datenbank'
       ingest_settings:
         title: 'Ingest'
-        description: 'Korrigiert den Hausverbrauch bei Balkonkraftwerken'
+        description: 'Hausverbrauch mit Balkon-PV'
       storage:
         title: 'Speicherorte'
-        description: 'Wo die einzelnen Dienste ihre Daten ablegen'
+        description: 'Ablageort der Daten'
       invalid_setting: 'Unbekannte Einstellung'
       add: 'Hinzufügen'
       edit: 'Bearbeiten'

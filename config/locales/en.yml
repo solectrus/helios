@@ -482,7 +482,7 @@ en:
         description: 'Reads values that devices publish over a broker.'
       tibber:
         title: 'Tibber'
-        description: 'Fetches the prices of a dynamic Tibber tariff. With a locally-queried SENEC battery, also the price-optimized charging from the grid.'
+        description: 'Dynamic electricity tariff'
       shelly:
         title: 'Shelly'
         description: 'Queries Shelly devices directly, locally or via the vendor cloud.'
@@ -493,44 +493,44 @@ en:
         description: 'Fetches the PV forecast from pvnode, Solcast or Forecast.Solar.'
       deployment:
         title: 'Deployment mode'
-        description: 'Which SOLECTRUS services run on this host'
+        description: 'Services on this host'
         modes:
           full: 'Complete installation'
           collectors_only: 'Collectors only'
           dashboard_only: 'Dashboard only'
       system_general:
         title: 'Basic settings'
-        description: 'Commissioning date, timezone and currency'
+        description: 'Start date, timezone, currency'
       system_security:
         title: 'Access protection'
-        description: 'Admin password, access code and permitted embedding into other websites'
+        description: 'Passwords and embedding'
       software:
         title: 'Release channel'
-        description: 'Stable or develop per service, plus when to check for updates'
+        description: 'Stable or develop, updates'
       dashboard_co2:
         title: 'CO₂ factor'
-        description: 'Power grid mix for CO₂ savings calculation'
+        description: 'Power mix for CO₂ savings'
       dashboard_theme:
         title: 'Color theme'
-        description: 'Light or dark color theme for the dashboard'
+        description: 'Light or dark dashboard'
       dashboard_geocoding:
         title: 'Geocoding'
-        description: 'Addresses for locations and charging sessions of cars'
+        description: 'Addresses of car locations'
       reverse_proxy:
         title: 'Address & domain'
-        description: 'The address SOLECTRUS is reachable at, optionally via a custom domain with HTTPS'
+        description: 'Reachability, domain, HTTPS'
       backup:
         title: 'Backup'
         description: 'Backup destination (local, external mount, or S3)'
       influxdb:
         title: 'InfluxDB'
-        description: 'Settings for the time-series database'
+        description: 'Time-series database'
       ingest_settings:
         title: 'Ingest'
-        description: 'Recalculates house consumption for balcony plants'
+        description: 'Consumption with balcony PV'
       storage:
         title: 'Storage locations'
-        description: 'Where each service stores its data'
+        description: 'Where the data is stored'
       invalid_setting: 'Unknown setting'
       add: 'Add'
       edit: 'Edit'

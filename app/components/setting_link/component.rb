@@ -1,10 +1,10 @@
 module SettingLink
-  # Chip-style entry for the Settings page: icon + label, and nothing else.
+  # One row on the Settings page: icon, title and what the setting is about.
   # Used for every setting in every group; SettingSection (the full card) is
   # reserved for the Datasources page where status and counts carry more
   # meaning per item.
   #
-  # No chip reports a state. Every setting on this page either ships with a
+  # No row reports a state. Every setting on this page either ships with a
   # workable value or is asked for before the page is reachable at all (see
   # CommissioningController), so there is no state left to report.
   class Component < ViewComponent::Base
@@ -20,6 +20,10 @@ module SettingLink
 
     def title
       I18n.t("configurations.settings.#{@setting}.title")
+    end
+
+    def description
+      I18n.t("configurations.settings.#{@setting}.description")
     end
 
     def link_path

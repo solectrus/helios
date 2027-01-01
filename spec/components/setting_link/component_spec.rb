@@ -5,12 +5,13 @@ RSpec.describe SettingLink::Component, type: :component do
 
   before { with_config_yaml }
 
-  it 'names the setting' do
+  it 'names the setting and says what it is about' do
     expect(rendered.text).to include(I18n.t('configurations.settings.system_general.title'))
+    expect(rendered.text).to include(I18n.t('configurations.settings.system_general.description'))
   end
 
-  # Nothing on the Settings page can be open, so the chip has no state to
-  # report and carries the label alone (see CommissioningController).
+  # Nothing on the Settings page can be open, so the row has no state to
+  # report (see CommissioningController).
   it 'carries no state icon' do
     expect(rendered.css('i.fa-triangle-exclamation')).to be_empty
     expect(rendered.css('i.fa-check')).to be_empty

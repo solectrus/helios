@@ -95,7 +95,7 @@ class Configuration # rubocop:disable Metrics/ClassLength
   }.freeze
 
   # Read-only pseudo-settings: they appear in the Settings UI like real
-  # settings (chip → modal with survey) but expose derived state instead of
+  # settings (row → modal with survey) but expose derived state instead of
   # persisting anything. `Configuration#setting_data` synthesises the payload
   # the survey prefills with, and `#update` refuses writes.
   READ_ONLY_SETTINGS = %w[storage].freeze
@@ -196,7 +196,7 @@ class Configuration # rubocop:disable Metrics/ClassLength
     storage
   ].freeze
 
-  # The Settings page renders its settings as compact chips clustered into
+  # The Settings page renders its settings as rows clustered into
   # thematic groups. The keys are i18n slugs (settings.show.groups.*); the
   # values list setting IDs in the order they should appear inside the group.
   # Mode filtering (`visible_settings`) and empty-group filtering happen in
@@ -852,7 +852,7 @@ class Configuration # rubocop:disable Metrics/ClassLength
   # survive a mode switch, so a plain "section configured?" check would
   # mis-report a half-empty target as ready. The deployment survey asks for the
   # address along with the mode, so a gap here comes from an import, and the
-  # warning goes on the chip that owns the question.
+  # warning goes on the setting that owns the question.
   def incomplete_external_influxdb?
     collectors_only? && influxdb.host.blank?
   end
