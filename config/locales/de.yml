@@ -144,9 +144,11 @@ de:
       sensors: 'Sensoren'
     show:
       title: 'Datenquellen'
+      inactive: 'Inaktiv'
       csv_import:
         title: 'Historische Daten importieren'
         body: 'Einmaliger Import historischer Messwerte aus CSV-Dateien (SENEC, Sungrow, SolarEdge, Fronius).'
+        unavailable: 'Verfügbar, sobald ein Sensor eingerichtet ist.'
     mqtt_topics:
       index:
         title: 'MQTT-Topics'
@@ -520,8 +522,7 @@ de:
       discard_cancel: 'Weiter bearbeiten'
       discard_discard: 'Verwerfen'
       configure: 'Konfigurieren'
-      not_configured: 'Nicht konfiguriert'
-      toggle_on: 'Datenquelle aktivieren'
+      set_up: 'Einrichten'
       toggle_off: 'Datenquelle abschalten'
       toggle_confirm_title: 'Datenquelle wirklich abschalten?'
       toggle_confirm_button: 'Abschalten bestätigen'
@@ -546,6 +547,7 @@ de:
     component:
       title: 'Externe Befüllung'
       description: 'Ein externes System schreibt direkt in die InfluxDB, etwa ioBroker oder Home Assistant.'
+      action: 'Anleitung ansehen'
       modal:
         title: 'Externe Befüllung'
         description: 'Alternativ zu den Collectoren, die Messwerte selbst abrufen, können Sensordaten auch von außen direkt in die InfluxDB geschrieben werden. Dies kann über ioBroker oder Home Assistant erfolgen.'

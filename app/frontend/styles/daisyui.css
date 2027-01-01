@@ -118,7 +118,7 @@
   --noise: 0;
   --helios-muted: oklch(0.79 0.03 278);
   --helios-subtle: oklch(0.69 0.04 279);
-  --helios-sunken: var(--color-base-200);
+  --helios-sunken: oklch(0.258 0.058 280);
   --helios-on-selected: var(--color-base-content);
   --helios-selected: color-mix(
     in oklab,
@@ -173,13 +173,10 @@
   --color-chrome: #312e81;
 }
 
-/* A source card that is only on offer: flat, sunken and without the accent.
-   Setting the tokens carries the state over to everything inside. The switch is
-   the one live control and keeps its colors. */
+/* A source card that is only on offer: flat and sunken, with quiet texts. The
+   accent is left to the next step, the one thing to do there. */
 .source-card[data-dimmed] {
   --color-base-content: var(--helios-muted);
-  --color-primary: var(--helios-subtle);
-  --helios-tint: color-mix(in oklab, var(--color-base-content) 5%, transparent);
   --helios-edge: color-mix(
     in oklab,
     var(--color-base-content) 10%,

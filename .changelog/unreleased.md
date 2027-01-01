@@ -23,6 +23,7 @@ Keep every section, an empty one included.
 - **The logo in the header is a link.** It opens the services page.
 - **Calmer colors make the interface easier to read.** The background is darker and less saturated, and most texts have more contrast. The status bar is green while all services run, orange for a warning and red for an error.
 - **All pages have a consistent look.** Headings, texts and buttons have the same size and weight everywhere, the forms included.
+- **Data sources that are not in use offer the next step.** A click anywhere on the card starts the setup. For external input, the card opens the instructions.
 - **The settings page explains each setting.** A plain list shows what each entry is about.
 - **The result of a backup is easier to read.** A large button downloads the backup. The finished steps are no longer listed.
 - **HELIOS ensures a valid Docker image for the dashboard.** Each start installs the newest version of the selected release channel.

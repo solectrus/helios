@@ -1,7 +1,5 @@
 <article
-  <%# Nothing on a dimmed card reacts, the info dialog included. %>
   <% if dimmed? %>
-    inert
     data-dimmed
   <% end %>
   class="
@@ -11,12 +9,16 @@
 >
   <div class="flex flex-1 flex-col p-7">
     <div class="flex items-start justify-between">
-      <i aria-hidden="true" class="fa-solid fa-house-signal text-primary text-2xl"></i>
+      <i aria-hidden="true" class="fa-solid fa-house-signal text-2xl <%= dimmed? ? 'text-subtle' : 'text-primary' %>"></i>
 
-      <i
-        aria-hidden="true"
-        class="fa-solid fa-circle-info text-subtle group-hover:text-primary text-sm transition-colors duration-200"
-      ></i>
+      <% if dimmed? %>
+        <span class="badge badge-sm bg-base-content/12 text-base-content border-transparent font-medium"><%= t('datasources.show.inactive') %></span>
+      <% else %>
+        <i
+          aria-hidden="true"
+          class="fa-solid fa-circle-info text-subtle group-hover:text-primary text-sm transition-colors duration-200"
+        ></i>
+      <% end %>
     </div>
 
     <h2 class="text-base-content mt-5 text-lg leading-tight font-semibold tracking-tight text-balance">
@@ -35,6 +37,10 @@
     </h2>
 
     <p class="text-muted mt-2 max-w-[48ch] text-sm leading-relaxed"><%= t('.description') %></p>
+
+    <% if dimmed? %>
+      <%= render SourceCardAction::Component.new(label: t('.action')) %>
+    <% end %>
   </div>
 
   <%#
@@ -42,8 +48,10 @@
     this source is set to nothing, the sensors alone say it is in use.
   %>
 
-  <%= render SourceCardFooter::Component.new(sensor_count:) do %>
-    <div class="flex-1"></div>
+  <% unless dimmed? %>
+    <%= render SourceCardFooter::Component.new(sensor_count:) do %>
+      <div class="flex-1"></div>
+    <% end %>
   <% end %>
 </article>
 

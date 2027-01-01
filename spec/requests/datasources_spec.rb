@@ -54,6 +54,7 @@ RSpec.describe 'Datasources', :with_admin_password do
       get datasources_path
 
       expect(response.body).to include(I18n.t('datasources.show.csv_import.title'))
+      expect(response.body).to include(I18n.t('datasources.show.csv_import.unavailable'))
     end
 
     it 'dims a source that is not set up' do
@@ -92,6 +93,8 @@ RSpec.describe 'Datasources', :with_admin_password do
     # A sensor is what puts these sources to work, and that step lives on the
     # sensors screen.
     it 'leads from a sensor-driven source to the sensors' do
+      Configuration.current.update('senec', { 'version' => '4', 'host' => 'senec.local' })
+
       get datasources_path
 
       expect(response.body).to include(I18n.t('datasources.inline.sensors'))
@@ -186,6 +189,8 @@ RSpec.describe 'Datasources', :with_admin_password do
       end
 
       it 'links to the Shelly devices CRUD inside the Shelly card' do
+        Configuration.current.update('shelly', { 'connection' => 'local' })
+
         get datasources_path
 
         expect(response.body).to include("href=\"#{datasources_shelly_devices_path}\"")

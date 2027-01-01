@@ -1,20 +1,13 @@
 RSpec.describe SourceCardFooter::Component, type: :component do
-  # The switch of a card unlocks the link before the server answers, which the
-  # Stimulus controller does through this target.
-  it 'hands the switch of a card the link it unlocks' do
-    component = described_class.new(sensor_count: 2, stimulus_scope: 'setting-section--component')
+  it 'leads from the number of sensors to the sensors' do
+    rendered = render_inline(described_class.new(sensor_count: 2))
 
-    expect(component.link_data).to eq(
-      turbo_frame: '_top',
-      'setting-section--component-target' => 'link',
-    )
+    expect(rendered).to have_link(href: '/sensors', text: '2')
   end
 
-  # The external input has no switch, so it has no controller to report to.
-  it 'leaves the target off a card without a switch' do
-    component = described_class.new(sensor_count: 0)
+  it 'leaves the number out where there are no sensors to count' do
+    rendered = render_inline(described_class.new(sensor_count: nil))
 
-    expect(component.link_data).to eq(turbo_frame: '_top')
-    expect(component.dimmed?).to be(false)
+    expect(rendered).to have_no_link
   end
 end

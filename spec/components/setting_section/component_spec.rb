@@ -19,8 +19,22 @@ RSpec.describe SettingSection::Component, type: :component do
       expect(rendered).to have_text(I18n.t('configurations.show.configured'))
     end
 
-    it 'reads as not configured while the section is empty' do
-      expect(rendered).to have_text(I18n.t('configurations.settings.not_configured'))
+    # Nothing to switch off and nothing to report yet: the card offers the one
+    # step that makes sense, and a click anywhere on it takes that step.
+    it 'offers to set the source up while the section is empty' do
+      expect(rendered).to have_text(I18n.t('datasources.show.inactive'))
+      expect(rendered).to have_text(I18n.t('configurations.settings.set_up'))
+      expect(rendered).to have_link(I18n.t('configurations.settings.forecast.title'))
+      expect(rendered.css('.toggle, [inert]')).to be_empty
+      expect(rendered).to have_no_text(I18n.t('datasources.inline.sensors'))
+    end
+
+    # Sensors read through the source already, so it is a gap and no offer.
+    it 'warns instead once a sensor waits for the source' do
+      Configuration.current.update_sensor('inverter_power_forecast', { 'source' => 'forecast' })
+
+      expect(rendered).to have_link(I18n.t('configurations.show.incomplete'))
+      expect(rendered).to have_no_text(I18n.t('configurations.settings.set_up'))
     end
   end
 

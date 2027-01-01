@@ -95,31 +95,24 @@ module SettingSection
 
     def status_text
       return I18n.t('configurations.show.incomplete') if incomplete?
-      return status_label if toggled_on?
 
-      I18n.t('configurations.settings.not_configured')
+      status_label
     end
 
     # Source cards stand on the data sources screen whether or not they are in
     # use (see Configuration#offered_sources). A card that is only on offer is
-    # dimmed, and its switch is the one thing on it that reacts: the rest
-    # opens once the source is switched on.
+    # dimmed and a click on it opens the survey. A source that sensors
+    # already read through is not on offer, its settings are missing.
     def dimmed?
-      !toggled_on?
+      !toggled_on? && !incomplete?
     end
 
-    # The switch that puts a source on the installation, right on its card.
-    # On means the source has settings of its own, which is the same rule that
-    # lets it be switched off again (Configuration#source_droppable?).
-    # Switching it on opens the survey, because a source that names no host
-    # and no provider cannot read anything. Switching it off needs no question
-    # and takes the settings away.
+    # The source has settings of its own, which is the same rule that lets it
+    # be switched off again (Configuration#source_droppable?). Only then does
+    # the card carry a switch: a source is not switched on but set up, because
+    # without a host or a provider it cannot read anything.
     def toggled_on?
       configuration.source_droppable?(setting)
-    end
-
-    def toggle_title
-      I18n.t("configurations.settings.toggle_#{toggled_on? ? 'off' : 'on'}")
     end
 
     # Switching off deletes the settings of the source, and deactivates the
@@ -161,10 +154,7 @@ module SettingSection
     end
 
     def status_text_class
-      return 'text-warning' if incomplete?
-      return 'text-muted' if toggled_on?
-
-      'text-muted'
+      incomplete? ? 'text-warning' : 'text-muted'
     end
 
     def forecast_provider_known?

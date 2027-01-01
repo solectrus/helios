@@ -11,7 +11,7 @@
 >
   <div class="flex flex-1 flex-col p-7">
     <div class="flex items-start justify-between">
-      <i aria-hidden="true" class="fa-solid fa-file-csv text-primary text-2xl"></i>
+      <i aria-hidden="true" class="fa-solid fa-file-csv text-2xl <%= dimmed ? 'text-subtle' : 'text-primary' %>"></i>
 
       <i
         aria-hidden="true"
@@ -28,5 +28,9 @@
     <p class="text-muted mt-2 max-w-[48ch] text-sm leading-relaxed">
       <%= t('datasources.show.csv_import.body') %>
     </p>
+
+    <% if dimmed %>
+      <p class="text-muted mt-4 text-sm font-medium"><%= t('datasources.show.csv_import.unavailable') %></p>
+    <% end %>
   </div>
 </article>
