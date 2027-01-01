@@ -4,6 +4,10 @@ RSpec.describe Header::Component, type: :component do
   let(:sign) { rendered.css('a i.fa-triangle-exclamation') }
   let(:marked_link) { rendered.css('a').find { |a| a.css('i.fa-triangle-exclamation').any? } }
 
+  it 'links the logo to the start page' do
+    expect(rendered.css('a:has(img)').attr('href').value).to eq('/')
+  end
+
   # The configuration entry carries the sign the side column puts on the single
   # data sources, so an open source is visible from every screen. It is the one
   # state left: what the Settings screen holds is asked for before any screen

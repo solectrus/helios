@@ -22,10 +22,10 @@
           <i class="fa-solid fa-bars text-lg"></i>
         </label>
 
-        <div class="hidden shrink-0 sm:block">
+        <%= link_to helpers.root_path, class: "hidden shrink-0 sm:block", data: { turbo_frame: "_top" } do %>
           <img src="/logo.svg" class="block h-6 w-auto" alt="">
           <span class="sr-only">HELIOS</span>
-        </div>
+        <% end %>
 
         <div
           class="hidden items-center gap-1 lg:flex"

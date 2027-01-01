@@ -18,6 +18,7 @@ Keep every section, an empty one included.
 
 ## Improvements
 
+- **The logo in the header is a link.** It opens the services page.
 - **Calmer colors make the interface easier to read.** The background is darker and less saturated, and most texts have more contrast. The status bar is green while all services run, orange for a warning and red for an error.
 - **All pages have a consistent look.** Headings, texts and buttons have the same size and weight everywhere, the forms included.
 - **HELIOS ensures a valid Docker image for the dashboard.** Each start installs the newest version of the selected release channel.
