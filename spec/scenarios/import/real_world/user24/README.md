@@ -1,7 +1,7 @@
 # user24
 
 Real-world `compose.yaml.bak` + `.env.bak` from the SOLECTRUS user in
-[solectrus/solectrus#5662](https://github.com/solectrus/solectrus/issues/5662)
+[solectrus/solectrus#5662](https://github.com/solectrus/helios/issues/5662)
 ("alle Daten weg"). An **evcc-fed MQTT stack** (PV, grid, battery,
 wallbox, heatpump and a Buderus heatpump fleet all mapped via
 `MAPPING_*`) plus **eight per-device `shelly-collector-*` services**
