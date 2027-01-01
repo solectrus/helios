@@ -43,6 +43,23 @@
   }
   .sensor-name-label {
     grid-area: label;
+    position: relative;
+  }
+  /* Beside the label there is no room for the bubble of a hint. It opens below
+     the label instead and starts at its left edge, so it stays in the window
+     wherever the label ends. Without the tail, which would not meet the icon. */
+  .sensor-name-label .hint {
+    position: static;
+  }
+  .sensor-name-label .hint > .dropdown-content {
+    inset: 100% auto auto 0;
+    translate: none;
+    margin: 0.25rem 0 0;
+    max-width: min(20rem, calc(100vw - 1.5rem));
+
+    &::after {
+      display: none;
+    }
   }
   .sensor-name-internal {
     grid-area: internal;

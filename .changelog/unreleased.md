@@ -42,6 +42,7 @@ Keep every section, an empty one included.
 - **Open steps of a backup or an import show an empty circle.** Before, the circle was filled.
 - **Error messages stay visible until they are closed.** Before, they disappeared after three seconds.
 - **The certificate question names the real default address.** The hint now shows the domain entered before, as in webmaster@solectrus.example.com.
+- **Hints in the sensor list fit on the screen of a phone.** They open below the name of the sensor.
 
 ## Maintenance
 
