@@ -16,10 +16,9 @@
         <i class="fa-solid fa-bars text-lg"></i>
       </label>
 
-      <%= link_to helpers.root_path, class: "hidden shrink-0 sm:block", data: { turbo_frame: "_top" } do %>
-        <%= render HeliosLogo::Component.new(css_class: "h-6", alt: "") %>
-        <span class="sr-only">HELIOS</span>
-      <% end %>
+      <div class="hidden shrink-0 sm:block">
+        <%= render HeliosLogo::Component.new(css_class: "h-6") %>
+      </div>
 
       <div
         class="hidden items-center gap-1 lg:flex"

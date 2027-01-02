@@ -4,8 +4,9 @@ RSpec.describe Header::Component, type: :component do
   let(:sign) { rendered.css('a i.fa-triangle-exclamation') }
   let(:marked_link) { rendered.css('a').find { |a| a.css('i.fa-triangle-exclamation').any? } }
 
-  it 'links the logo to the start page' do
-    expect(rendered.css('a:has(img)').attr('href').value).to eq('/')
+  it 'shows the logo without a link' do
+    expect(rendered.css('img[alt="HELIOS"]')).to be_present
+    expect(rendered.css('a:has(img)')).to be_empty
   end
 
   # The configuration entry carries the sign the side column puts on the single
