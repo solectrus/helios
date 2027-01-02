@@ -21,3 +21,15 @@
     animation: none;
   }
 }
+
+/* No line, no copy button. The blank lines at the start are hidden, so they do
+   not count. The button appears with the first line that arrives. */
+[data-controller~='log-viewer']:is(
+    :has([data-log-viewer-target='output']:empty),
+    :has([data-log-viewer-target='output'] > .log-blank):not(
+      :has([data-log-viewer-target='output'] > :not(.log-blank))
+    )
+  )
+  > [data-copy-lines-target='status'] {
+  display: none;
+}
