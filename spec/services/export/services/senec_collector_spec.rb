@@ -41,4 +41,31 @@ RSpec.describe Export::Services::SenecCollector do
       expect(environment).not_to include('INFLUX_MEASUREMENT_SENEC')
     end
   end
+
+  context 'with power factors for the wallbox' do
+    let(:measurement) { 'SENEC' }
+
+    before do
+      Configuration.current.update('senec', 'adapter' => adapter, 'wallbox_power_factors' => '5500:0.77,12000:1')
+    end
+
+    context 'with local access' do
+      let(:adapter) { 'local' }
+
+      it 'exports them' do
+        expect(env).to include('SENEC_WALLBOX_POWER_FACTORS=5500:0.77,12000:1')
+        expect(environment).to include('SENEC_WALLBOX_POWER_FACTORS')
+      end
+    end
+
+    # The collector refuses to start on the variable.
+    context 'with cloud access' do
+      let(:adapter) { 'cloud' }
+
+      it 'leaves them out' do
+        expect(env).not_to include('SENEC_WALLBOX_POWER_FACTORS')
+        expect(environment).not_to include('SENEC_WALLBOX_POWER_FACTORS')
+      end
+    end
+  end
 end

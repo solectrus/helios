@@ -21,7 +21,9 @@ class SensorMappings
 
   # Every field senec-collector writes (SolectrusRecord::KEYS in
   # github.com/solectrus/senec-collector, without the timestamp). SENEC_IGNORE
-  # takes only these: the collector refuses to start on any other name.
+  # takes only these: the collector refuses to start on any other name. The
+  # SENEC_CORRECTED_FIELDS are left out: nothing else writes them, so an
+  # external sensor that reads one reads what this collector writes.
   SENEC_WRITTEN_FIELDS = %w[
     case_temp inverter_power mpp1_power mpp2_power mpp3_power power_ratio house_power
     bat_power_plus bat_power_minus bat_fuel_charge bat_charge_current bat_voltage
@@ -58,6 +60,14 @@ class SensorMappings
   # stores, because the collector writes both.
   SENEC_TOTAL_FIELD = SENEC_DEFAULTS.dig('inverter_power', 1)
   SENEC_TOTAL_CAPABLE_SENSORS = %w[inverter_power_1 inverter_power_2 inverter_power_3].freeze
+
+  # With SENEC_WALLBOX_POWER_FACTORS the collector writes these fields beside
+  # the original ones. Both sensors switch together, because the corrected
+  # house power is the rest that the corrected wallbox power leaves.
+  SENEC_CORRECTED_FIELDS = {
+    'wallbox_power' => 'wallbox_charge_power_corrected',
+    'house_power' => 'house_power_corrected',
+  }.freeze
 
   # InfluxDB power fields the shelly-collector writes (per
   # github.com/solectrus/shelly-collector). 1- and 2-channel devices fill
@@ -210,6 +220,17 @@ class SensorMappings
     field.to_s.match?(VALID_FIELD_REGEX)
   end
 
+  # Same rules as PowerFactorCurve in senec-collector: a list of VA:FACTOR, the
+  # apparent power increases, a factor is above 0 and at most 1. The `regex`
+  # validator in the senec survey is a copy.
+  POWER_FACTORS_REGEX = /\A\d+:(0\.\d*[1-9]\d*|1(\.0+)?)(,\d+:(0\.\d*[1-9]\d*|1(\.0+)?))*\z/
+
+  def self.valid_power_factors?(list)
+    return false unless list.to_s.match?(POWER_FACTORS_REGEX)
+
+    list.split(',').map(&:to_i).each_cons(2).all? { |a, b| a < b }
+  end
+
   # True when a stored mapping says no more than HELIOS derives anyway, so
   # storing it adds nothing. A value that differs is not derivable: it says the
   # sensor reads somewhere other than the collector writes, which is the choice
@@ -217,11 +238,11 @@ class SensorMappings
   #
   # Only a fixed source can be derived. Every other source carries its
   # measurement per sensor, and there is nothing to derive it from.
-  def self.derivable_mapping?(sensor_name, source, measurement, field, source_measurement)
+  def self.derivable_mapping?(sensor_name, source, mapping, source_measurement:, source_field: nil)
     return false unless FIXED_SOURCES.include?(source.to_s)
 
-    measurement == (source_measurement.presence || DEFAULT_MEASUREMENTS[source.to_s]) &&
-      field == default_field(sensor_name, source)
+    measurement = source_measurement.presence || DEFAULT_MEASUREMENTS[source.to_s]
+    mapping == "#{measurement}:#{source_field || default_field(sensor_name, source)}"
   end
 
   # Returns the InfluxDB mapping string for a given sensor and its config.
@@ -229,14 +250,15 @@ class SensorMappings
   # `source_measurement` is what a fixed-source collector was told to write
   # into. It comes before the table below, because the table only knows the
   # default of the collector, and a sensor that reads from the default while
-  # the collector writes somewhere else reads nothing.
-  def self.mapping_for(sensor_name, config, source_measurement: nil)
+  # the collector writes somewhere else reads nothing. `source_field` comes
+  # before the table for the same reason (see SENEC_CORRECTED_FIELDS).
+  def self.mapping_for(sensor_name, config, source_measurement: nil, source_field: nil)
     source = config.source.to_s
     return nil if source.blank?
 
     measurement = config['measurement'].presence || source_measurement.presence ||
                   default_measurement(sensor_name, source)
-    field = config['field'].presence || default_field(sensor_name, source)
+    field = config['field'].presence || source_field || default_field(sensor_name, source)
 
     "#{measurement}:#{field}"
   end

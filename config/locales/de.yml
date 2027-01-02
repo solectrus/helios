@@ -536,6 +536,7 @@ de:
       backup_prune_failed: 'Einstellung gespeichert, überzählige Sicherungen konnten aber nicht entfernt werden: %{message}'
       loopback_host: 'Die Adresse %{host} benennt nur diesen Rechner sich selbst gegenüber und kann hier nicht verwendet werden.'
       unknown_proxy_network: 'Das Netzwerk %{network} ist auf diesem Rechner nicht vorhanden. Es muss der Proxy anlegen, bevor die Dienste ihm beitreten können.'
+      invalid_power_factors: 'Die Leistungsfaktoren der Wallbox sind ungültig. Die Scheinleistung muss von Eintrag zu Eintrag steigen, jeder Faktor muss über 0 und höchstens 1 sein.'
     resets:
       create:
         success: 'Import wurde erfolgreich zurückgesetzt.'

@@ -173,6 +173,7 @@ module Configurations
       return if loopback_app_host?(data)
       return if unknown_proxy_network?(data)
       return if collector_measurement_taken?(data)
+      return if invalid_power_factors?(data)
 
       persist_setting(data)
     end
@@ -183,6 +184,17 @@ module Configurations
       return false unless SensorMappings::DEFAULT_MEASUREMENTS.key?(setting) && data['enabled'] != false
 
       influx_target_taken?(setting, data, redirect_target)
+    end
+
+    # The SENEC collector refuses to start on a list it cannot read. The form
+    # checks the format, but not the order.
+    def invalid_power_factors?(data)
+      factors = data['wallbox_power_factors']
+      return false if factors.blank? || SensorMappings.valid_power_factors?(factors)
+
+      flash[:alert] = t('configurations.errors.invalid_power_factors')
+      redirect_to redirect_target
+      true
     end
 
     # A network name nothing on this host answers to. Compose refuses to start
@@ -265,6 +277,7 @@ module Configurations
 
       source = data['source'].to_s
       field = SensorMappings.senec_alternative_field(sensor_name, data['field']) ||
+              @configuration.source_field(sensor_name, source) ||
               SensorMappings.default_field(sensor_name, source)
       data['measurement'] = collector_measurement(source)
       data['field'] = field

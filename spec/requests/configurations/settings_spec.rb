@@ -132,6 +132,24 @@ RSpec.describe 'Configurations::Settings', :with_admin_password do
       expect(Configuration.current.effective_sensor_mappings['inverter_power_1']).to eq('SENEC:inverter_power')
     end
 
+    it 'saves power factors for the wallbox only in a form the collector accepts' do
+      senec = { 'version' => 'v3', 'adapter' => 'local', 'host' => '192.168.1.2' }
+
+      ['12000:1,5500:0.77', '5500:1.2', '5500:0', '5500:0.77, 6000:0.9'].each do |factors|
+        post configuration_settings_path,
+             params: { setting: 'senec', data: senec.merge('wallbox_power_factors' => factors).to_json }
+
+        expect(flash[:alert]).to eq(I18n.t('configurations.errors.invalid_power_factors'))
+        expect(Configuration.current.senec.wallbox_power_factors).to be_nil
+      end
+
+      post configuration_settings_path,
+           params: { setting: 'senec', data: senec.merge('wallbox_power_factors' => '5500:0.77,12000:1.00').to_json }
+
+      Current.reset
+      expect(Configuration.current.senec.wallbox_power_factors).to eq('5500:0.77,12000:1.00')
+    end
+
     it 'follows the measurement the SENEC collector was given' do
       post configuration_settings_path,
            params: { setting: 'senec', data: { 'version' => 'v3', 'measurement' => 'MY_SENEC' }.to_json }

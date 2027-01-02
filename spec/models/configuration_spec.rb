@@ -993,6 +993,46 @@ RSpec.describe Configuration do
       end
     end
 
+    describe 'corrected SENEC fields' do
+      let(:config) { described_class.current }
+
+      def mappings
+        config.effective_sensor_mappings.slice('wallbox_power', 'house_power')
+      end
+
+      before do
+        config.update('senec', 'adapter' => 'local', 'wallbox_power_factors' => '5500:0.77,12000:1')
+        config.update_sensor('wallbox_power', { 'source' => 'senec' })
+        config.update_sensor('house_power', { 'source' => 'senec' })
+      end
+
+      it 'feeds wallbox and house power while power factors are set' do
+        expect(mappings).to eq('wallbox_power' => 'SENEC:wallbox_charge_power_corrected',
+                               'house_power' => 'SENEC:house_power_corrected')
+      end
+
+      it 'gives way to the original fields without power factors and with cloud access' do
+        [{ 'adapter' => 'local' }, { 'adapter' => 'cloud', 'wallbox_power_factors' => '5500:0.77' }].each do |senec|
+          config.update('senec', senec)
+
+          expect(mappings).to eq('wallbox_power' => 'SENEC:wallbox_charge_power', 'house_power' => 'SENEC:house_power')
+        end
+      end
+
+      it 'leaves a sensor of another source alone' do
+        config.update_sensor('wallbox_power', { 'source' => 'external', 'measurement' => 'wb', 'field' => 'power' })
+
+        expect(mappings['wallbox_power']).to eq('wb:power')
+      end
+
+      it 'does not ignore the original field when an external sensor reads it too' do
+        config.update_sensor('custom_power_01',
+                             { 'source' => 'external', 'measurement' => 'SENEC', 'field' => 'wallbox_charge_power' })
+
+        expect(config.senec_ignore_fields).to eq([])
+      end
+    end
+
     describe '#senec_total_reader' do
       it 'names the total sensor when it reads through SENEC' do
         config = described_class.current

@@ -560,6 +560,7 @@ en:
       backup_prune_failed: 'Setting saved, but the backups above the limit could not be removed: %{message}'
       loopback_host: 'The address %{host} names this machine to itself alone and cannot be used here.'
       unknown_proxy_network: 'The network %{network} does not exist on this machine. The proxy has to create it before the services can join it.'
+      invalid_power_factors: 'The power factors of the wallbox are invalid. The apparent power must increase from entry to entry, each factor must be above 0 and at most 1.'
     resets:
       create:
         success: 'Import was successfully reset.'

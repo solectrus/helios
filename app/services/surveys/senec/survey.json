@@ -298,6 +298,42 @@
           "isRequired": true
         }
       ]
+    },
+    {
+      "name": "p_wallbox",
+      "visibleIf": "{adapter} = 'local'",
+      "title": {
+        "de": "Korrektur der SENEC-Wallbox",
+        "default": "Correction of the SENEC wallbox"
+      },
+      "description": {
+        "de": "Nur nötig, wenn SENEC die Ladeleistung zu hoch meldet, z.B. beim Renault Zoe wegen hoher Blindleistung. Korrigiert Wallbox und Hausverbrauch, aber nur für zukünftige Messwerte.",
+        "default": "Only needed when SENEC reports the charging power too high, e.g. with a Renault Zoe due to its high reactive power. Corrects wallbox and house consumption, but only for future readings."
+      },
+      "elements": [
+        {
+          "type": "text",
+          "name": "wallbox_power_factors",
+          "title": {
+            "de": "Leistungsfaktoren (optional)",
+            "default": "Power factors (optional)"
+          },
+          "placeholder": {
+            "de": "z.B. 5500:0.77,6000:0.89,12000:1.00",
+            "default": "e.g. 5500:0.77,6000:0.89,12000:1.00"
+          },
+          "validators": [
+            {
+              "type": "regex",
+              "regex": "^\\d+:(0\\.\\d*[1-9]\\d*|1(\\.0+)?)(,\\d+:(0\\.\\d*[1-9]\\d*|1(\\.0+)?))*$",
+              "text": {
+                "de": "Erwartet wird eine Liste wie 5500:0.77,12000:1.00 ohne Leerzeichen, mit Faktoren über 0 bis höchstens 1.",
+                "default": "Expected is a list like 5500:0.77,12000:1.00 without spaces, with factors above 0 and up to 1."
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "showQuestionNumbers": "off",

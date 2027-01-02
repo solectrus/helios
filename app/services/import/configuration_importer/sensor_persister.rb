@@ -10,7 +10,7 @@ module Import
 
       def initialize(sensors_data:, devices:, enabled_collectors:, mqtt_mappings:, # rubocop:disable Metrics/ParameterLists
                      excluded_sensors: [], senec_measurement: nil, forecast_measurement: nil,
-                     tibber_measurement: nil)
+                     tibber_measurement: nil, senec_corrected: false)
         @sensors_data = sensors_data
         @devices = devices
         @enabled_collectors = enabled_collectors
@@ -19,6 +19,7 @@ module Import
         @senec_measurement = senec_measurement
         @forecast_measurement = forecast_measurement
         @tibber_measurement = tibber_measurement
+        @senec_corrected = senec_corrected
       end
 
       def persist!(config)
@@ -131,11 +132,10 @@ module Import
         mapping = @sensors_data[sensor_name]
         return unless mapping
 
-        measurement, field = mapping.split(':', 2)
-        return if SensorMappings.derivable_mapping?(sensor_name, source, measurement, field, source_measurement)
+        source_field = SensorMappings::SENEC_CORRECTED_FIELDS[sensor_name] if source == 'senec' && @senec_corrected
+        return if SensorMappings.derivable_mapping?(sensor_name, source, mapping, source_measurement:, source_field:)
 
-        data['measurement'] = measurement
-        data['field'] = field
+        data['measurement'], data['field'] = mapping.split(':', 2)
       end
 
       def merge_shelly_sensor_data!(data, sensor_name)

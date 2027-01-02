@@ -66,7 +66,9 @@ module Export
       end
 
       def senec_local_vars
-        %w[SENEC_HOST SENEC_SCHEMA SENEC_LANGUAGE]
+        vars = %w[SENEC_HOST SENEC_SCHEMA SENEC_LANGUAGE]
+        vars << 'SENEC_WALLBOX_POWER_FACTORS' if configuration.senec_power_factors
+        vars
       end
 
       def optional_vars

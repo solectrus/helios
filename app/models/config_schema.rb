@@ -224,7 +224,7 @@ class ConfigSchema # rubocop:disable Metrics/ClassLength
   # --- Source configuration fields ---
 
   SENEC_FIELDS = %w[
-    host schema interval language
+    host schema interval language wallbox_power_factors
     username password totp_uri system_id request_mode
     adapter version measurement
     image

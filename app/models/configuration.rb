@@ -428,9 +428,12 @@ class Configuration # rubocop:disable Metrics/ClassLength
   end
 
   # The fields the SENEC sensors read, which the collector must keep writing.
+  # A corrected field does not release the original one: the collector keeps
+  # writing both, and its backfill needs the original.
   def senec_read_fields
-    sensors_with_source('senec').map do |name, config|
-      SensorMappings.mapping_for(name, Data.wrap(config), source_measurement: nil).split(':', 2).last
+    sensors_with_source('senec').flat_map do |name, config|
+      field = SensorMappings.mapping_for(name, Data.wrap(config), source_measurement: nil).split(':', 2).last
+      [field, source_field(name, 'senec')].compact
     end
   end
 
@@ -1214,7 +1217,10 @@ class Configuration # rubocop:disable Metrics/ClassLength
   def effective_sensor_mappings
     @effective_sensor_mappings ||= enabled_sensors.each_with_object({}) do |name, mappings|
       config = sensor_config(name)
-      mapping = SensorMappings.mapping_for(name, config, source_measurement: source_measurement(config.source))
+      mapping = SensorMappings.mapping_for(
+        name, config,
+        source_measurement: source_measurement(config.source), source_field: source_field(name, config.source)
+      )
       mappings[name] = mapping if mapping
     end
   end
@@ -1246,6 +1252,17 @@ class Configuration # rubocop:disable Metrics/ClassLength
     return nil unless source.to_s.in?(SensorMappings::FIXED_SOURCES)
 
     setting_data(source).measurement
+  end
+
+  # The field a sensor reads instead of the default one of its source, or nil.
+  def source_field(sensor_name, source)
+    SensorMappings::SENEC_CORRECTED_FIELDS[sensor_name] if source.to_s == 'senec' && senec_power_factors
+  end
+
+  # The collector corrects with local access only and refuses to start when
+  # the variable is set for the cloud.
+  def senec_power_factors
+    senec.wallbox_power_factors.presence unless senec.adapter == 'cloud'
   end
 
   # Sensor names excluded from house power calculation

@@ -17,6 +17,23 @@ RSpec.describe Import::ConfigurationImporter::SensorPersister do
         .to include('source' => 'shelly', 'measurement' => 'Pumps', 'field' => 'power_d')
     end
 
+    describe 'a SENEC sensor next to power factors for the wallbox' do
+      def persist(mapping)
+        config = Configuration.current
+        described_class.new(sensors_data: { 'wallbox_power' => mapping }, devices: [], enabled_collectors: [:senec],
+                            mqtt_mappings: [], senec_measurement: 'SENEC', senec_corrected: true).persist!(config)
+        config.sensor_config('wallbox_power').to_h
+      end
+
+      it 'stores no field when it reads the corrected one' do
+        expect(persist('SENEC:wallbox_charge_power_corrected')).to eq('source' => 'senec')
+      end
+
+      it 'keeps reading the original field' do
+        expect(persist('SENEC:wallbox_charge_power')).to include('source' => 'senec', 'field' => 'wallbox_charge_power')
+      end
+    end
+
     describe 'a price sensor next to a Tibber collector' do
       def persist(sensors_data)
         config = Configuration.current

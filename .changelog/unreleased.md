@@ -12,6 +12,7 @@ Keep every section, an empty one included.
 
 ## New features
 
+- **Power factors correct the SENEC wallbox.** SENEC reports the charging power too high at a low current. The house consumption is then too low. With local access, the SENEC form accepts power factors, and the dashboard shows corrected values for both. The corrected values start with this setting. Older values are missing until the SENEC Collector recalculates them. This needs version 1.2.0 of the SENEC Collector.
 - **The interface is available in light colors.** HELIOS follows the light or dark setting of the device. The menu in the header offers a fixed choice, and so does the login page.
 - **HELIOS uses the indigo of the SOLECTRUS dashboard.** In light colors, the logo, buttons and links have this color. The header is pale in light colors and dark in dark colors.
 

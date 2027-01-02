@@ -43,6 +43,10 @@ module Export
         entry('SENEC_HOST', senec.host, 'SENEC device IP or hostname')
         entry('SENEC_SCHEMA', senec.schema || 'https', 'Connection protocol')
         entry('SENEC_LANGUAGE', senec.language || 'de', 'Status text language')
+        return unless configuration.senec_power_factors
+
+        entry('SENEC_WALLBOX_POWER_FACTORS', configuration.senec_power_factors,
+              'Power factors to estimate the active power of the wallbox')
       end
     end
   end

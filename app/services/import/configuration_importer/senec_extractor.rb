@@ -39,6 +39,12 @@ module Import
         service_env('senec-collector')['INFLUX_MEASUREMENT'].presence || 'SENEC'
       end
 
+      # True when the collector writes the corrected fields (see
+      # SensorMappings::SENEC_CORRECTED_FIELDS).
+      def corrected?
+        section_data&.key?('wallbox_power_factors') || false
+      end
+
       def adapter_section_data(senec_env)
         if senec_env['SENEC_ADAPTER'] == 'cloud'
           { 'username' => senec_env['SENEC_USERNAME'], 'password' => senec_env['SENEC_PASSWORD'],
@@ -46,7 +52,8 @@ module Import
             'request_mode' => senec_env['SENEC_REQUEST_MODE'] }
         else
           { 'host' => senec_env['SENEC_HOST'], 'schema' => senec_env['SENEC_SCHEMA'],
-            'language' => senec_env['SENEC_LANGUAGE'] }
+            'language' => senec_env['SENEC_LANGUAGE'],
+            'wallbox_power_factors' => senec_env['SENEC_WALLBOX_POWER_FACTORS'].presence }
         end
       end
 

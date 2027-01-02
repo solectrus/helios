@@ -65,7 +65,7 @@ module ConfigurationMigrations
       return unless config.is_a?(Hash) && config['source'].to_s == source
 
       derivable = SensorMappings.derivable_mapping?(
-        sensor_name, source, config['measurement'], config['field'], source_measurement
+        sensor_name, source, "#{config['measurement']}:#{config['field']}", source_measurement:
       )
       return unless derivable
 
