@@ -106,50 +106,6 @@ RSpec.describe SupportBundle do
       expect(log).to match(/Authorization=Token [A-Z]{5}/)
     end
 
-    it 'scrubs the extra variables of a managed service from every file' do
-      File.write(File.join(data_path, 'helios', 'config.yaml'), <<~YAML)
-        _unmanaged:
-          service_env:
-            traefik:
-              VENDOR_API_KEY: vendor-key
-              NEW_OPTION: visible
-      YAML
-      File.write(File.join(data_path, 'compose.yaml'), <<~YAML)
-        services:
-          traefik:
-            environment:
-              VENDOR_API_KEY: vendor-key
-      YAML
-      stub_container_logs('logs/traefik.log' => "login with vendor-key, mode visible\n")
-
-      result = entries
-      expect(result.values.join).not_to include('vendor-key')
-
-      mask = YAML.safe_load(result['config.yaml']).dig('_unmanaged', 'service_env', 'traefik', 'VENDOR_API_KEY')
-      expect(result['logs/traefik.log']).to eq("login with #{mask}, mode visible\n")
-    end
-
-    it 'scrubs them in the spelling compose.yaml gives them' do
-      secrets = {
-        'A_TOKEN' => 'abc$word',
-        'B_TOKEN' => "it's: tricky",
-        'C_PRIVATE_KEY' => "-----BEGIN KEY-----\nfirst-line\nsecond-line\n",
-      }
-      [nil, { 'DNS_OPTION' => 'x' }].each do |environment|
-        Current.configuration = nil
-        with_config_yaml(
-          'system' => { 'app_host' => 'solar.example.com' },
-          'reverse_proxy' => { 'mode' => 'internal', 'environment' => environment }.compact,
-          '_unmanaged' => { 'service_env' => { 'traefik' => secrets } },
-        )
-        compose = Export::Compose.new(Configuration.current).to_yaml
-        result = described_class.anonymize('compose.yaml', compose, described_class.value_redactions)
-
-        expect(compose).to include('abc$$word', 'tricky', 'second-line')
-        expect(result).not_to match(/word|tricky|BEGIN|first-line|second-line/)
-      end
-    end
-
     it 'scrubs the values an imported service carries inline' do
       File.write(File.join(data_path, 'helios', 'config.yaml'), <<~YAML)
         system:
@@ -185,10 +141,23 @@ RSpec.describe SupportBundle do
       expect(result['config.yaml']).not_to include('word')
     end
 
+    it 'scrubs an inline value in the spelling compose.yaml gives it' do
+      secrets = { 'B_TOKEN' => "it's: tricky", 'C_PRIVATE_KEY' => "-----BEGIN KEY-----\nfirst-line\nsecond-line\n" }
+      with_config_yaml(
+        'system' => { 'app_host' => 'solar.example.com' },
+        'reverse_proxy' => { 'mode' => 'internal', 'environment' => secrets },
+      )
+      compose = Export::Compose.new(Configuration.current).to_yaml
+      result = described_class.anonymize('compose.yaml', compose, described_class.value_redactions)
+
+      expect(compose).to include('tricky', 'second-line')
+      expect(result).not_to match(/tricky|BEGIN|first-line|second-line/)
+    end
+
     it 'does not sweep a boolean out of every file' do
       File.write(
         File.join(data_path, 'helios', 'config.yaml'),
-        "_unmanaged:\n  service_env:\n    redis:\n      DISABLE_TOKEN_CHECK: true\n",
+        "_unmanaged:\n  services:\n    evcc:\n      environment: { DISABLE_TOKEN_CHECK: true }\n",
       )
       stub_container_logs('logs/redis.log' => "persistence: true\n")
 
@@ -199,7 +168,7 @@ RSpec.describe SupportBundle do
       File.delete(File.join(data_path, '.env'))
       File.write(
         File.join(data_path, 'helios', 'config.yaml'),
-        "_unmanaged:\n  service_env:\n    redis:\n      VENDOR_API_KEY: vendor-key\n",
+        "_unmanaged:\n  services:\n    evcc:\n      environment: { VENDOR_API_KEY: vendor-key }\n",
       )
       stub_container_logs('logs/redis.log' => "login with vendor-key\n")
 

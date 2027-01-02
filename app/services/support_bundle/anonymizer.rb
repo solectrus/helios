@@ -202,8 +202,6 @@ module SupportBundle
         redact_env_values(service['env_values'])
         redact_environment(service)
       end
-      service_env = unmanaged['service_env']
-      service_env.each_value { |values| redact_env_values(values) } if service_env.is_a?(Hash)
     end
 
     def redact_yaml_sensors(sensors)
@@ -244,9 +242,8 @@ module SupportBundle
     end
 
     # Unmanaged services keep their env vars as a free-form `env_values`
-    # hash, and `service_env` holds the ones a user added by hand. So secrets
-    # land here under their original spelling rather than under any name HELIOS
-    # knows.
+    # hash, so secrets land here under their original spelling rather than
+    # under any name HELIOS knows.
     def redact_env_values(values)
       return unless values.is_a?(Hash)
 
@@ -394,7 +391,7 @@ module SupportBundle
     # service brings the doubled `$` along, while its log shows a single one.
     def compose_spellings(value)
       value.lines.map(&:strip)
-           .flat_map { |line| [line, Export::Compose.escape_dollars(line), line.gsub('$$', '$')] }
+           .flat_map { |line| [line, line.gsub('$$', '$')] }
            .flat_map { |line| [line, line.gsub("'", "''")] }
            .uniq
     end

@@ -58,9 +58,9 @@ module SupportBundle
   # Values taken from the live .env, so anything echoed elsewhere (a
   # forecast collector URL with lat/lng in a log, MQTT credentials on a
   # failed connect, the domain inside a Traefik label) gets masked with the
-  # same placeholders used in the .env entry. The extra variables of a
-  # managed service never reach the .env, and neither do the values an
-  # imported service carries inline, so both come from the configuration.
+  # same placeholders used in the .env entry. The values an imported
+  # service carries inline never reach the .env, so they come from the
+  # configuration.
   def value_redactions
     env_content = File.exist?(Env.path) ? TextEncoding.utf8(File.read(Env.path)) : ''
 
@@ -71,8 +71,7 @@ module SupportBundle
     configuration = Configuration.current
     imported = [configuration.reverse_proxy, *configuration.unmanaged.services.to_h.values].grep(Hash)
 
-    configuration.unmanaged_service_envs.values +
-      imported.map { |service| Anonymizer.environment_pairs(service['environment']) }
+    imported.map { |service| Anonymizer.environment_pairs(service['environment']) }
   end
 
   def filename
