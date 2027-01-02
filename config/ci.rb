@@ -21,6 +21,7 @@ CI.run do
 
   step 'Build: Vite assets', 'bun vite build --mode test'
 
+  step 'Test: JavaScript', 'bun run test'
   step 'Test: Bats', 'bats --recursive spec/bats/'
 
   # Mirrors .github/workflows/ci.yml, where the two RSpec runs are separate
