@@ -1023,6 +1023,12 @@ class Configuration # rubocop:disable Metrics/ClassLength
     system.currency.presence&.strip&.upcase || 'EUR'
   end
 
+  # A price carries the currency of the installation in its unit.
+  def sensor_unit(sensor_name)
+    unit = SensorRegistry.unit_for(sensor_name)
+    SensorRegistry.price?(sensor_name) ? "#{currency}#{unit}" : unit
+  end
+
   # ISO 3166 code of the chosen country, else the one of the timezone. Nil
   # outside the European Union.
   def country

@@ -10,8 +10,28 @@ RSpec.describe SensorRow::Component, type: :component do
     Configuration.current.update_sensor('inverter_power', { 'source' => 'senec' })
   end
 
-  it 'shows the expected unit while no value has arrived' do
-    expect(rendered).to have_text('W')
+  it 'leaves the value empty until the first poll has answered' do
+    expect(rendered.at_css('#sensor-value-inverter_power').text).to be_blank
+  end
+
+  context 'with a reading that carries no value' do
+    let(:reading) { Reading.new(value: nil) }
+
+    it 'says so and leaves out the unit' do
+      cell = rendered.at_css('#sensor-value-inverter_power')
+
+      expect(cell.at_css('button').text.squish).to eq('– No value in InfluxDB in the last 24h')
+      expect(cell.at_css('.dropdown-content').text).to eq('No value in InfluxDB in the last 24h')
+    end
+  end
+
+  context 'with a sensor that is not in use' do
+    let(:sensor_name) { 'inverter_power_1' }
+    let(:reading) { Reading.new(value: nil) }
+
+    it 'leaves the value empty' do
+      expect(rendered.at_css('#sensor-value-inverter_power_1').text).to be_blank
+    end
   end
 
   context 'with a numeric reading' do

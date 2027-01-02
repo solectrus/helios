@@ -5,7 +5,7 @@ module SensorRow
 
       delegate :sensor_name, :freshness_class, :timestamp_iso,
                :boolean_value?, :boolean_label, :formatted_value, :value?, :unit,
-               :unit_label,
+               :value_missing?,
                to: :sensor_row
 
       def initialize(sensor_row:)

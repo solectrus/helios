@@ -24,6 +24,12 @@ module SensorTable
       end
     end
 
+    # While the first poll is on its way, a missing reading says nothing yet.
+    # Without polling none will come.
+    def reading_for(sensor_name)
+      readings[sensor_name] || (Reading.new(value: nil) unless polling_enabled?)
+    end
+
     def group_icon(group)
       SENSOR_GROUP_ICONS[group.to_sym] || 'fa-circle-question'
     end

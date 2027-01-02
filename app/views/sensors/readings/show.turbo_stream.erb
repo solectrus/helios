@@ -2,7 +2,7 @@
   <% sensor_row = SensorRow::Component.new(
        sensor_name: name,
        configuration: @configuration,
-       reading: @readings[name],
+       reading: @readings[name] || Reading.new(value: nil),
      ) %>
 
   <%= turbo_stream.replace "sensor-value-#{name.parameterize}", method: :morph do %>

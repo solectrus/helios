@@ -113,10 +113,20 @@ module Surveys
 
       def inject_sensor_title!(data)
         data['title'] = self.class.localized(
-          en: I18n.t("sensors.#{sensor_name}", locale: :en),
-          de: I18n.t("sensors.#{sensor_name}", locale: :de),
+          en: title_with_unit(:en),
+          de: title_with_unit(:de),
         )
         data['description'] = sensor_name.upcase
+      end
+
+      # Names the unit a source has to deliver. A label that ends in
+      # parentheses takes the unit into them.
+      def title_with_unit(locale)
+        label = I18n.t("sensors.#{sensor_name}", locale:)
+        unit = configuration.sensor_unit(sensor_name)
+        return label if unit.blank?
+
+        label.end_with?(')') ? "#{label.chomp(')')}, in #{unit})" : "#{label} (in #{unit})"
       end
 
       # The total and the single producers are alternatives, never both: a

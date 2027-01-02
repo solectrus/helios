@@ -14,6 +14,30 @@ RSpec.describe Surveys::Sensor::Survey do
       expect(described_class.new(sensor_name: 'no_such_sensor').call).to be_nil
     end
 
+    describe 'title' do
+      def title(sensor_name)
+        described_class.new(sensor_name:).call['title']
+      end
+
+      it 'names the unit of the sensor' do
+        expect(title('inverter_power').values).to eq(['Total PV generation (in W)', 'Gesamte PV-Erzeugung (in W)'])
+      end
+
+      it 'takes the unit into the parentheses of the label' do
+        expect(title('inverter_power_forecast_min')['de']).to eq('PV-Prognose (Untergrenze, in W)')
+      end
+
+      it 'names the currency of the installation for a price' do
+        Configuration.current.update('system_general', { 'currency' => 'CHF' })
+
+        expect(title('electricity_price_1')['de']).to eq('Strompreis 1 (in CHF/kWh)')
+      end
+
+      it 'stays plain for a sensor without a unit' do
+        expect(title('system_status')['de']).to eq(I18n.t('sensors.system_status', locale: :de))
+      end
+    end
+
     def computed_choice(survey)
       kind = survey['pages'].find { |p| p['name'] == 'p_mqtt_kind' }['elements'].sole
       kind['choices'].find { |c| c['value'] == 'computed' }

@@ -39,8 +39,8 @@ RSpec.describe SensorRow::ValueCell::Component, type: :component do
   context 'without a reading' do
     let(:reading) { nil }
 
-    it 'shows the expected unit instead of an empty hint' do
-      expect(rendered).to have_text('W')
+    it 'stays empty' do
+      expect(rendered.at_css('td').text).to be_blank
       expect(rendered.css('.hint')).to be_empty
     end
   end

@@ -29,8 +29,8 @@ RSpec.describe Surveys::Builder do
       # Title shows the human-readable description, the SOLECTRUS sensor name
       # moves to the description line.
       expect(result['title']).to eq(
-        'default' => 'Total PV generation',
-        'de' => 'Gesamte PV-Erzeugung',
+        'default' => 'Total PV generation (in W)',
+        'de' => 'Gesamte PV-Erzeugung (in W)',
       )
       expect(result['description']).to eq('INVERTER_POWER')
     end

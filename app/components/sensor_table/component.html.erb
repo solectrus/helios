@@ -12,30 +12,7 @@
     overflow-hidden would turn the card into a scroll container and break that.
   %>
 
-  <div class="bg-base-100 border-edge min-h-14 border-y shadow-sm md:overflow-clip md:rounded-2xl md:border">
-    <%#
-      Lies on the right of the group header, so it does not push the card down.
-      It sticks at the same offset as the group headers and stays reachable while
-      the list scrolls. min-h-14 on the card keeps that space when every group is
-      hidden.
-    %>
-
-    <div class="sticky top-28 z-2 h-0 lg:top-16">
-      <label class="absolute top-4.5 right-4 flex cursor-pointer items-center gap-2">
-        <span class="text-muted text-sm"><%= t('.hide_unused') %></span>
-
-        <input
-          type="checkbox"
-          class="toggle toggle-sm"
-          data-preference-toggle-target="checkbox"
-          data-action="change->preference-toggle#toggle"
-          <% if hide_unused? %>
-            checked
-          <% end %>
-        >
-      </label>
-    </div>
-
+  <div class="bg-base-100 border-edge border-y shadow-sm md:overflow-clip md:rounded-2xl md:border">
     <div class="p-0">
       <table
         class="table-sm table md:table-fixed"
@@ -61,7 +38,7 @@
         <% all_groups.each do |group, sensor_names| %>
           <tbody>
             <tr>
-              <td colspan="4" class="border-base-content/8 bg-band sticky top-28 z-1 py-3 pr-40 pl-4 lg:top-16">
+              <td colspan="4" class="border-base-content/8 bg-band sticky top-28 z-1 px-4 py-3 lg:top-16">
                 <span class="flex items-center gap-3 text-lg leading-tight font-semibold tracking-tight">
                   <span
                     class="text-primary flex size-8 shrink-0 items-center justify-center text-xl"
@@ -79,12 +56,34 @@
               <%= render SensorRow::Component.new(
                     sensor_name: sensor_name,
                     configuration: configuration,
-                    reading: readings[sensor_name],
+                    reading: reading_for(sensor_name),
                   ) %>
             <% end %>
           </tbody>
         <% end %>
       </table>
+    </div>
+
+    <%#
+      A bar of its own and not a part of a group header, because it filters all
+      groups. It stays in view while the list scrolls, right above what is fixed
+      at the bottom of the screen: the dock on a phone, the status bar from lg.
+    %>
+
+    <div class="bg-base-100 border-base-content/8 sticky bottom-16 z-2 flex h-12 items-center border-t px-4 lg:bottom-12">
+      <label class="ml-auto flex cursor-pointer items-center gap-2">
+        <span class="text-muted text-sm"><%= t('.hide_unused') %></span>
+
+        <input
+          type="checkbox"
+          class="toggle toggle-sm"
+          data-preference-toggle-target="checkbox"
+          data-action="change->preference-toggle#toggle"
+          <% if hide_unused? %>
+            checked
+          <% end %>
+        >
+      </label>
     </div>
   </div>
 </div>

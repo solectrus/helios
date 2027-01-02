@@ -20,8 +20,9 @@
         <% end %>
       <% end %>
     <% end %>
-  <% elsif unit_label.present? %>
-    <%# No live value yet: show the expected input unit as a hint. %>
-    <span class="text-subtle"><%= unit_label %></span>
+  <% elsif value_missing? %>
+    <%= render Hint::Component.new(text: t('.no_value'), wrapper_class: "dropdown-left", trigger_class: "cursor-default -my-2 -mr-3 px-3 py-2") do %>
+      <span class="text-subtle" aria-hidden="true">–</span>
+    <% end %>
   <% end %>
 </td>

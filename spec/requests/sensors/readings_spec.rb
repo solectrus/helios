@@ -25,14 +25,15 @@ RSpec.describe 'Sensors::Readings', :with_admin_password do
       expect(response.body).to include('sensor-value-inverter_power', 'method="morph"', '1234.5')
     end
 
-    # Nothing upstream is worth an error page: the cells stay empty until the
-    # next poll finds InfluxDB again.
-    it 'renders empty cells while InfluxDB is down, without querying it' do
+    # Nothing upstream is worth an error page: the cells say that there is no
+    # value until the next poll finds InfluxDB again.
+    it 'marks the values as missing while InfluxDB is down, without querying it' do
       stub_container_find('influxdb', running: nil)
 
       poll
 
       expect(response).to have_http_status(:ok)
+      expect(response.body).to include('No value')
       expect(WebMock).not_to have_requested(:post, /influxdb:8086/)
     end
 

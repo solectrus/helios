@@ -1,12 +1,14 @@
 module SensorRow
   class Component < ViewComponent::Base
+    # No red, orange, yellow or green: a source is no state, and these colours
+    # would read as one.
     SOURCE_BADGES = {
       'senec' => 'badge-source text-cyan-700 dark:text-cyan-300',
-      'shelly' => 'badge-source text-pink-700 dark:text-pink-300',
-      'mqtt' => 'badge-source text-amber-700 dark:text-amber-300',
+      'shelly' => 'badge-source text-fuchsia-700 dark:text-fuchsia-300',
+      'mqtt' => 'badge-source text-indigo-700 dark:text-indigo-300',
       'forecast' => 'badge-source text-sky-700 dark:text-sky-300',
-      'tibber' => 'badge-source text-emerald-700 dark:text-emerald-300',
-      'external' => 'badge-source text-indigo-700 dark:text-indigo-300',
+      'tibber' => 'badge-source text-purple-700 dark:text-purple-300',
+      'external' => 'badge-source text-slate-700 dark:text-slate-300',
     }.freeze
 
     attr_reader :sensor_name, :configuration, :reading
@@ -106,21 +108,13 @@ module SensorRow
     end
 
     def unit
-      unit = SensorRegistry.unit_for(sensor_name)
-      SensorRegistry.price?(sensor_name) ? "#{configuration.currency}#{unit}" : unit
+      configuration.sensor_unit(sensor_name)
     end
 
-    # Hint shown in the value cell when no live value exists yet: the physical
-    # unit (W, %, °C) or a yes/no marker for boolean sensors. Status sensors
-    # have neither.
-    def unit_label
-      return unit if unit.present?
-
-      if SensorRegistry.boolean?(sensor_name)
-        return "#{I18n.t('common.boolean_yes')}/#{I18n.t('common.boolean_no')}"
-      end
-
-      nil
+    # A row without a reading still waits for the first poll. Only a reading
+    # without a value says that there is none.
+    def value_missing?
+      enabled? && reading.present? && !value?
     end
 
     def description
