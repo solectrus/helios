@@ -1,0 +1,14 @@
+<div class="dropdown dropdown-end" data-controller="locale-switcher theme-switcher">
+  <div tabindex="0" role="button" class="btn btn-ghost btn-sm" aria-label="<%= t(".label") %>">
+    <span class="uppercase" aria-hidden="true"><%= I18n.locale %></span>
+    <i class="<%= PreferenceItems::Component::THEME_ICONS[helpers.preferences.theme] %>" aria-hidden="true"></i>
+    <i class="fa-solid fa-chevron-down fa-2xs" aria-hidden="true"></i>
+  </div>
+
+  <ul
+    tabindex="-1"
+    class="dropdown-content menu bg-base-100 border-base-content/10 rounded-box z-10 mt-1 w-52 border p-2 shadow-xl"
+  >
+    <%= render PreferenceItems::Component.new %>
+  </ul>
+</div>

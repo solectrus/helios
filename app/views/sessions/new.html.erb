@@ -1,40 +1,44 @@
 <% content_for(:title) { t('.title') } %>
 
-<div class="hero relative min-h-dvh overflow-hidden">
+<div class="hero bg-sunken dark:bg-base-200 relative min-h-dvh overflow-hidden">
   <div class="absolute top-4 right-4 z-20 flex items-center gap-1">
-    <%= render LanguageSelect::Component.new %>
+    <%= render PreferencesMenu::Component.new %>
   </div>
 
-  <div class="hero-content z-10 w-full max-w-md flex-col px-0 md:px-4">
-    <div class="mb-6 text-center">
-      <%= render HeliosLogo::Component.new(css_class: "mx-auto mb-3 h-9") %>
+  <div class="hero-content z-10 w-full max-w-md flex-col gap-6 px-0 sm:px-4">
+    <div class="text-center">
+      <h1>
+        <%= render HeliosLogo::Component.new(css_class: "mx-auto mb-3 h-9") %>
+      </h1>
 
       <p class="text-muted text-base"><%= t('.subtitle') %></p>
     </div>
 
-    <div class="bg-base-100 border-edge w-full border-y shadow-sm md:rounded-2xl md:border">
-      <div class="flex flex-col gap-5 p-7 sm:p-8">
-        <%= form_with url: session_path, method: :post, class: "flex flex-col gap-2" do %>
-          <label class="text-muted text-sm font-medium" for="password"><%= t('.password_label') %></label>
+    <div class="bg-base-100 border-base-content/10 w-full border-y p-7 shadow-xl sm:rounded-2xl sm:border sm:p-8">
+      <%= form_with url: session_path, method: :post do %>
+        <label class="text-sm font-medium" for="password"><%= t('.password_label') %></label>
 
-          <input
-            id="password"
-            type="password"
-            name="password"
-            class="input input-bordered w-full"
-            placeholder="<%= t('.password_placeholder') %>"
-            required
-            autofocus
-            autocomplete="off"
-          >
+        <input
+          id="password"
+          type="password"
+          name="password"
+          class="input mt-2 w-full dark:bg-white/5"
+          required
+          autofocus
+          autocomplete="current-password"
+          aria-describedby="password-hint"
+        >
 
-          <p class="text-muted mt-1 text-xs leading-relaxed">
-            <%= t('.password_hint_html') %>
-          </p>
-
-          <button type="submit" class="btn btn-primary mt-5 w-full"><%= t('.login') %></button>
-        <% end %>
-      </div>
+        <button type="submit" class="btn btn-primary mt-7 w-full"><%= t('.login') %></button>
+      <% end %>
     </div>
+
+    <p id="password-hint" class="text-muted max-w-xs px-4 text-center text-xs leading-relaxed text-balance">
+      <%= t(
+            '.password_hint_html',
+            file: tag.code('.env', class: 'font-mono'),
+            variable: tag.code('ADMIN_PASSWORD', class: 'font-mono'),
+          ) %>
+    </p>
   </div>
 </div>

@@ -1,21 +1,23 @@
 <% content_for(:title) { t('.title') } %>
 
-<div class="hero relative min-h-dvh overflow-hidden">
+<div class="hero bg-sunken dark:bg-base-200 relative min-h-dvh overflow-hidden">
   <div class="absolute top-4 right-4 z-20 flex items-center gap-1">
-    <%= render LanguageSelect::Component.new %>
+    <%= render PreferencesMenu::Component.new %>
   </div>
 
   <% refusal = @compose_error.present? || @unsupported_services.present? || @unsupported_networks.present? ||
                @unsupported_routing.present? %>
 
-  <div class="hero-content z-10 w-full flex-col px-0 md:px-4 <%= refusal ? 'max-w-2xl' : 'max-w-lg' %>">
+  <div class="hero-content z-10 w-full flex-col px-0 py-16 md:px-4 <%= refusal ? 'max-w-2xl' : 'max-w-lg' %>">
     <div class="mb-6 text-center">
-      <%= render HeliosLogo::Component.new(css_class: "mx-auto mb-3 h-9") %>
+      <h1>
+        <%= render HeliosLogo::Component.new(css_class: "mx-auto mb-3 h-9") %>
+      </h1>
 
       <p class="text-muted text-base"><%= t('.subtitle') %></p>
     </div>
 
-    <div class="bg-base-100 border-edge w-full border-y shadow-sm md:rounded-2xl md:border">
+    <div class="bg-base-100 border-base-content/10 w-full border-y shadow-xl md:rounded-2xl md:border">
       <div class="flex flex-col gap-6 p-7 sm:p-8">
         <% if refusal %>
           <div class="border-error/30 bg-error/5 flex flex-col gap-4 rounded-xl border p-5" role="alert">

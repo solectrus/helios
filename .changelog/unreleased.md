@@ -13,7 +13,7 @@ Keep every section, an empty one included.
 ## New features
 
 - **Services accept extra environment variables.** The section `_unmanaged.service_env` in `config.yaml` holds them for each service. HELIOS keeps them on every update. A variable that HELIOS sets itself stays as it is.
-- **The interface is available in light colors.** HELIOS follows the light or dark setting of the device. The menu in the header offers a fixed choice.
+- **The interface is available in light colors.** HELIOS follows the light or dark setting of the device. The menu in the header offers a fixed choice, and so does the login page.
 - **HELIOS uses the indigo of the SOLECTRUS dashboard.** In light colors, the logo, buttons and links have this color. The header is pale in light colors and dark in dark colors.
 
 ## Improvements
@@ -34,6 +34,7 @@ Keep every section, an empty one included.
 - **Watchtower stays on major version 1.** Watchtower is the service that installs automatic updates. It still updates itself, but no longer moves to a new major version on its own. For existing installations, the services page recommends the switch.
 - **The keyboard focus is easy to see.** Links, buttons, cards and form fields all show a ring in the same color.
 - **Switzerland is in the list of countries.** With this choice, the dashboard knows the country of the installation.
+- **The login page is simpler.** The card holds only the password field and the button. The hint about the password stands below it. Password managers recognize the field.
 - **The services page is more compact.** All services share one card. Each service shows either the start button or the stop button, depending on its state.
 
 ## Fixes

@@ -12,12 +12,6 @@ module Header
       },
     ].freeze
 
-    THEME_ICONS = {
-      'auto' => 'fa-solid fa-circle-half-stroke',
-      'light' => 'fa-solid fa-sun',
-      'dark' => 'fa-solid fa-moon',
-    }.freeze
-
     TAB_BASE_CLASSES = 'flex items-center gap-2 rounded-full px-4 py-1.5 font-medium transition-colors'.freeze
 
     # Split out because the nav-highlight Stimulus controller swaps the same

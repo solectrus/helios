@@ -1,0 +1,36 @@
+<li class="<%= TITLE_CLASSES %>"><%= t(".language") %></li>
+
+<% LOCALES.each do |locale, name| %>
+  <% selected = I18n.locale == locale %>
+
+  <li>
+    <button
+      type="button"
+      class="<%= 'font-semibold' if selected %>"
+      data-action="click->locale-switcher#select"
+      data-locale-switcher-locale-param="<%= locale %>"
+    >
+      <span class="w-4"><% if selected %><i class="fa-solid fa-check"></i><% end %></span>
+      <%= name %>
+    </button>
+  </li>
+<% end %>
+
+<li class="<%= TITLE_CLASSES %>"><%= t(".theme") %></li>
+
+<% THEME_ICONS.each do |theme, icon| %>
+  <% selected = helpers.preferences.theme == theme %>
+
+  <li>
+    <button
+      type="button"
+      class="<%= 'font-semibold' if selected %>"
+      data-action="click->theme-switcher#select"
+      data-theme-switcher-theme-param="<%= theme %>"
+    >
+      <span class="w-4"><% if selected %><i class="fa-solid fa-check"></i><% end %></span>
+      <%= t(".theme_#{theme}") %>
+      <i class="fa-fw ml-auto opacity-60 <%= icon %>" aria-hidden="true"></i>
+    </button>
+  </li>
+<% end %>

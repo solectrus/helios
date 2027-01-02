@@ -81,48 +81,7 @@
             <% end %>
           </li>
 
-          <li class="menu-title text-muted border-base-content/10 mt-2 border-t pt-3 text-xs"><%= t(".language") %></li>
-
-          <li>
-            <button
-              type="button"
-              class="<%= 'font-semibold' if I18n.locale == :de %>"
-              data-action="click->locale-switcher#select"
-              data-locale-switcher-locale-param="de"
-            >
-              <span class="w-4"><% if I18n.locale == :de %><i class="fa-solid fa-check"></i><% end %></span> Deutsch
-            </button>
-          </li>
-
-          <li>
-            <button
-              type="button"
-              class="<%= 'font-semibold' if I18n.locale == :en %>"
-              data-action="click->locale-switcher#select"
-              data-locale-switcher-locale-param="en"
-            >
-              <span class="w-4"><% if I18n.locale == :en %><i class="fa-solid fa-check"></i><% end %></span> English
-            </button>
-          </li>
-
-          <li class="menu-title text-muted border-base-content/10 mt-2 border-t pt-3 text-xs"><%= t(".theme") %></li>
-
-          <% THEME_ICONS.each do |theme, icon| %>
-            <% selected = helpers.preferences.theme == theme %>
-
-            <li>
-              <button
-                type="button"
-                class="<%= 'font-semibold' if selected %>"
-                data-action="click->theme-switcher#select"
-                data-theme-switcher-theme-param="<%= theme %>"
-              >
-                <span class="w-4"><% if selected %><i class="fa-solid fa-check"></i><% end %></span>
-                <%= t(".theme_#{theme}") %>
-                <i class="fa-fw ml-auto opacity-60 <%= icon %>" aria-hidden="true"></i>
-              </button>
-            </li>
-          <% end %>
+          <%= render PreferenceItems::Component.new %>
 
           <li class="border-base-content/10 mt-2 border-t pt-2">
             <%= link_to helpers.about_path, data: { turbo_frame: "_top" } do %>
