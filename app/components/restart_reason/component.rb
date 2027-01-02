@@ -1,10 +1,11 @@
 module RestartReason
   # Lists in plain words what a pending restart of a service will apply: the
   # sensors that came, went or changed, a new version, changed storage or
-  # network settings, other settings and changed Docker settings.
+  # network settings, the groups of other settings and changed Docker settings.
   class Component < ViewComponent::Base
     SENSOR_PREFIX = 'INFLUX_SENSOR_'.freeze
     MAX_ITEMS = 4
+    MAX_VARIABLES = 3
 
     # Parts of the service definition a user changes through a setting, in
     # the order the list names them.
@@ -16,8 +17,12 @@ module RestartReason
       'labels' => :network,
     }.freeze
 
-    # Every other part only moves when HELIOS changes the export. These have
-    # a name of their own, the rest counts as "other".
+    # These services take settings of the user through their start command.
+    COMMAND_GROUPS = { 'traefik' => :network, 'mosquitto' => :mqtt }.freeze
+
+    # Every other part moves with one of the settings above, or when HELIOS
+    # changes the export. These have a name of their own, the rest counts as
+    # "other".
     DOCKER_PARTS = {
       'healthcheck' => :healthcheck,
       'logging' => :logging,
@@ -25,11 +30,15 @@ module RestartReason
       'entrypoint' => :command,
       'restart' => :restart,
       'depends_on' => :depends_on,
+      'stop_grace_period' => :stop_grace_period,
+      'ulimits' => :ulimits,
     }.freeze
 
-    # new_version: a newer image waits besides the changed configuration.
-    def initialize(change:, new_version: false)
+    # new_version: the service runs another image than the configured one. A
+    # changed image setting causes that as well, and then it is no second reason.
+    def initialize(change:, service_name:, new_version: false)
       super()
+      @service_name = service_name
       @change = change
       @new_version = new_version
     end
@@ -40,18 +49,20 @@ module RestartReason
 
     private
 
-    attr_reader :change, :new_version
+    attr_reader :change, :service_name, :new_version
 
     def items
       list = entries.map { |key, argument| label(key, argument) }
-      list << t('.new_version') if new_version
+      list << t('.new_version') if new_version && change.parts.exclude?('image')
       shortened(list)
     end
 
     def label(key, argument)
-      return t(".#{key}", name: argument) unless key == :docker
-
-      t('.docker', names: argument.map { |part| t(".parts.#{part}") }.join(', '))
+      case key
+      when :setting_group then t(".setting_groups.#{argument}")
+      when :docker then t('.docker', names: argument.map { |part| t(".parts.#{part}") }.join(', '))
+      else t(".#{key}", name: argument)
+      end
     end
 
     def shortened(list)
@@ -65,7 +76,8 @@ module RestartReason
     def entries
       return [] if change.blank?
 
-      @entries ||= sensor_entries + category_entries + docker_entries
+      @entries ||= (sensor_entries + category_entries + setting_group_entries + other_entries).presence ||
+                   docker_entries
     end
 
     def sensor_entries
@@ -74,21 +86,45 @@ module RestartReason
     end
 
     def category_entries
-      found = change.parts.filter_map { |part| PART_CATEGORIES[part] }
-      found << :other if variables.any? { |variable| sensor_label(variable).nil? }
-      (PART_CATEGORIES.values.uniq + [:other]).intersection(found).map { [it, nil] }
+      PART_CATEGORIES.values.uniq.intersection(groups).map { [it, nil] }
     end
 
-    def docker_entries
-      parts = change.parts.reject { |part| PART_CATEGORIES.key?(part) }
-      return [] if parts.empty?
+    def setting_group_entries
+      (groups - PART_CATEGORIES.values).map { [:setting_group, it] }
+    end
 
-      named = parts.map { |part| DOCKER_PARTS.fetch(part, :other) }.uniq
+    # What the changed parts and variables belong to, each once.
+    def groups
+      @groups ||= (change.parts.map { part_group(it) } + settings.map { SettingGroup.for(it) }).compact.uniq
+    end
+
+    def part_group(part)
+      part == 'command' ? COMMAND_GROUPS[service_name] : PART_CATEGORIES[part]
+    end
+
+    # A variable without a group comes from the user, so its name says more
+    # than any description.
+    def other_entries
+      names = settings.reject { SettingGroup.for(it) }
+      return [] if names.empty?
+
+      shown = names.first(MAX_VARIABLES)
+      shown << '…' if names.size > MAX_VARIABLES
+      [[:other, shown.join(', ')]]
+    end
+
+    # Technical parts alone explain nothing to the user, so they only stand
+    # where no setting gives the reason.
+    def docker_entries
+      return [] if change.parts.empty?
+
+      named = change.parts.map { |part| DOCKER_PARTS.fetch(part, :other) }.uniq
       [[:docker, named.partition { it != :other }.flatten]]
     end
 
-    def variables
-      change.added + change.changed + change.removed
+    # Every changed variable that does not stand for a sensor.
+    def settings
+      (change.added + change.changed + change.removed).reject { sensor_label(it) }
     end
 
     def sensor_label(variable)

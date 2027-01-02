@@ -94,10 +94,17 @@ RSpec.describe ServiceRow::Component, type: :component do
     it 'lists what the restart applies below the reason' do
       stub_change(added: ['INFLUX_SENSOR_GRID_EXPORT_POWER'])
 
-      expect(recreate.css('.tooltip-content p').text).to eq('Restart required for these changes:')
+      expect(recreate.css('.tooltip-content p').text).to eq('Restart required due to a change')
       expect(recreate.css('.tooltip-content li').map(&:text)).to eq(
         ["New sensor: #{I18n.t('sensors.grid_export_power')}"],
       )
+    end
+
+    it 'shows a warning sign that gives way to the arrows under the pointer' do
+      stub_change(added: ['INFLUX_SENSOR_GRID_EXPORT_POWER'])
+
+      expect(recreate.css('.fa-triangle-exclamation').first.parent['class']).to include('group-hover:hidden')
+      expect(recreate.css('.fa-arrows-rotate').first.parent['class']).to include('hidden', 'group-hover:flex')
     end
 
     # daisyUI would draw a second bubble from data-tip.

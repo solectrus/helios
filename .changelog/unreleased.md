@@ -26,6 +26,8 @@ Keep every section, an empty one included.
 - **All pages have a consistent look.** Headings, texts and buttons have the same size and weight everywhere, the forms included.
 - **Data sources that are not in use offer the next step.** A click anywhere on the card starts the setup. For external input, the card opens the instructions.
 - **The status bar restarts only the affected services.** After a change of the configuration, the button for it is directly in the bar. All other services keep running.
+- **The reason for a restart is easier to see.** A warning sign marks the affected services and the status bar. The hint on the restart button names the changed settings, for example the location or the roof surfaces.
+- **The hint on the update button says what happens.** HELIOS checks for an update and restarts the service.
 - **The sensor list marks sensors without a value.** The unit now stands only next to a value. The form of a sensor names the unit in its title.
 - **The settings page explains each setting.** A plain list shows what each entry is about.
 - **The result of a backup is easier to read.** A large button downloads the backup. The finished steps are no longer listed.

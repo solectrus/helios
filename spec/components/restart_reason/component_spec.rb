@@ -1,7 +1,8 @@
 RSpec.describe RestartReason::Component, type: :component do
-  subject(:rendered) { render_inline(described_class.new(change:, new_version:)) }
+  subject(:rendered) { render_inline(described_class.new(change:, service_name:, new_version:)) }
 
   let(:change) { build_change }
+  let(:service_name) { 'dashboard' }
   let(:new_version) { false }
 
   def build_change(added: [], removed: [], changed: [], parts: [])
@@ -24,7 +25,7 @@ RSpec.describe RestartReason::Component, type: :component do
     end
 
     it 'says that the service must restart' do
-      expect(rendered.css('p').text).to eq('Restart required for these changes:')
+      expect(rendered.css('p').text).to eq('Restart required due to a change')
     end
 
     it 'names each sensor by its label' do
@@ -48,27 +49,36 @@ RSpec.describe RestartReason::Component, type: :component do
     end
   end
 
-  context 'with a new version' do
+  context 'with another version in the configuration' do
     let(:change) { build_change(parts: ['image']) }
 
-    it 'says the version changed' do
-      expect(items).to eq(['Version changed'])
+    it 'says so' do
+      expect(items).to eq(['Software version'])
+    end
+
+    context 'when the service still runs the old one' do
+      let(:new_version) { true }
+
+      it 'names the version once' do
+        expect(items).to eq(['Software version'])
+      end
     end
   end
 
   context 'with a sensor and other settings' do
     let(:change) { build_change(added: ['INFLUX_SENSOR_GRID_EXPORT_POWER'], changed: ['INFLUX_TOKEN']) }
 
-    it 'adds the other settings as one item' do
-      expect(items.last).to eq('Other settings')
+    it 'names the group of the settings after the sensor' do
+      expect(items.last).to eq('Access to InfluxDB')
     end
   end
 
   context 'with a variable that only looks like a sensor' do
     let(:change) { build_change(added: %w[INFLUX_SENSOR_GRID_EXPORT_POWER INFLUX_SENSOR_UNKNOWN]) }
 
-    it 'counts it as another setting' do
-      expect(items).to eq(["New sensor: #{I18n.t('sensors.grid_export_power')}", 'Other settings'])
+    it 'lists it by its name' do
+      expect(items).to eq(["New sensor: #{I18n.t('sensors.grid_export_power')}",
+                           'Environment variables: INFLUX_SENSOR_UNKNOWN'])
     end
   end
 
@@ -94,28 +104,88 @@ RSpec.describe RestartReason::Component, type: :component do
   end
 
   context 'with changed storage, network and technical parts' do
-    let(:change) { build_change(parts: %w[healthcheck labels logging volumes]) }
+    let(:change) { build_change(parts: %w[depends_on labels logging volumes]) }
 
-    it 'names each category once, technical settings last' do
-      expect(items).to eq(
-        ['Storage locations changed', 'Address or network changed', 'Docker settings: health check, logging'],
-      )
+    it 'names each category once and leaves the technical parts out' do
+      expect(items).to eq(['Storage location of the data', 'Address or network access'])
+    end
+  end
+
+  # Traefik takes its ports and the address for Let's Encrypt as arguments.
+  context 'with another start command of Traefik' do
+    let(:service_name) { 'traefik' }
+    let(:change) { build_change(parts: %w[command ports]) }
+
+    it 'names the network settings behind it' do
+      expect(items).to eq(['Address or network access'])
+    end
+  end
+
+  context 'with new credentials of the MQTT broker' do
+    let(:service_name) { 'mosquitto' }
+    let(:change) { build_change(added: %w[MQTT_PASSWORD MQTT_USERNAME], parts: ['command']) }
+
+    it 'names the connection once' do
+      expect(items).to eq(['Connection to the MQTT broker'])
     end
   end
 
   context 'with technical parts alone' do
-    let(:change) { build_change(parts: %w[stop_grace_period entrypoint command]) }
+    let(:change) { build_change(parts: %w[privileged entrypoint command ulimits]) }
 
     it 'names them in plain words, the unnamed ones last' do
-      expect(items).to eq(['Docker settings: start command, other'])
+      expect(items).to eq(['Docker settings: start command, file limit, other'])
     end
   end
 
-  context 'with other settings alone' do
-    let(:change) { build_change(changed: ['INFLUX_TOKEN']) }
+  context 'with several settings of one group' do
+    let(:change) { build_change(changed: %w[FORECAST_LATITUDE FORECAST_LONGITUDE FORECAST_0_KWP FORECAST_PROVIDER]) }
 
-    it 'lists them' do
-      expect(items).to eq(['Other settings'])
+    it 'names each group once' do
+      expect(items).to eq(['Location of the PV system', 'Details of the roof surfaces', 'Settings of the PV forecast'])
+    end
+  end
+
+  context 'with a changed address' do
+    let(:change) { build_change(changed: ['APP_HOST'], parts: ['labels']) }
+
+    it 'counts it to the network, together with the parts' do
+      expect(items).to eq(['Address or network access'])
+    end
+  end
+
+  context 'with an InfluxDB that is no longer reachable from outside' do
+    let(:change) { build_change(removed: ['INFLUXD_METRICS_DISABLED'], parts: ['ports']) }
+
+    it 'names the one setting once' do
+      expect(items).to eq(['Address or network access'])
+    end
+  end
+
+  context 'with variables of the user' do
+    let(:change) { build_change(added: %w[FOO BAR BAZ QUX]) }
+
+    it 'names the first ones' do
+      expect(items).to eq(['Environment variables: FOO, BAR, BAZ, …'])
+    end
+  end
+
+  # Without a name of its own, a part shows up as "other".
+  it 'knows every part that HELIOS writes' do
+    managed = Rails.root.glob('app/services/export/services/*.rb').map { it.basename('.rb').to_s.dasherize }
+    parts = Rails.root.glob('spec/scenarios/*/*/snapshot/compose.yaml').flat_map do |file|
+      YAML.load_file(file, aliases: true)['services'].slice(*managed).values.flat_map(&:keys)
+    end
+    known = described_class::PART_CATEGORIES.keys + described_class::DOCKER_PARTS.keys + ['environment']
+
+    expect(parts).to include('image', 'ports')
+    expect(parts.uniq - known).to be_empty
+  end
+
+  it 'has a label for every group in both languages' do
+    RestartReason::SettingGroup::VARIABLES.keys.without(:network).product(I18n.available_locales) do |group, locale|
+      labels = YAML.load_file(Rails.root.join("app/components/restart_reason/component.#{locale}.yml"))
+      expect(labels.dig(locale.to_s, 'setting_groups', group.to_s)).to be_present, "#{group} (#{locale})"
     end
   end
 

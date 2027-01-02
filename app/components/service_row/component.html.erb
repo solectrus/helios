@@ -71,7 +71,7 @@
           <span class="truncate"><%= compose_service.display_name %></span>
 
           <% if show_version? %>
-            <span class="text-subtle text-sm font-normal wrap-anywhere tabular-nums sm:text-base">
+            <span class="text-subtle text-sm font-normal wrap-anywhere sm:text-base">
               <%= version %>
             </span>
           <% end %>
@@ -317,7 +317,7 @@
 
         <div
           id="<%= dom_id %>-recreate"
-          class="tooltip <%= 'tooltip-warning' if recreate_warning? %> <%= 'tooltip-left' if restart_reason_shown? %>"
+          class="tooltip tooltip-left <%= 'tooltip-warning' if recreate_warning? && !restart_reason_shown? %>"
           <% unless restart_reason_shown? %>
             data-tip="<%= recreate_tooltip %>"
           <% end %>
@@ -326,12 +326,23 @@
             <%= render restart_reason %>
           <% end %>
 
-          <%= button_to service_task_path(service_name), method: :patch, disabled: recreate_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: recreate_tooltip }, data: { service_row__component_target: "recreateButton" } do %>
-            <i class="fa-solid fa-arrows-rotate <%= 'text-warning' if recreate_warning? %>"></i>
+          <%= button_to service_task_path(service_name), method: :patch, disabled: recreate_disabled?, class: "group btn btn-ghost btn-sm btn-square", aria: { label: recreate_tooltip }, data: { service_row__component_target: "recreateButton" } do %>
+            <% if recreate_warning? %>
+              <%# The sign says that something is open, the arrows what a click does. %>
+              <span class="dark:text-warning flex text-orange-600 group-hover:hidden group-focus-visible:hidden">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </span>
+
+              <span class="dark:text-warning hidden text-orange-600 group-hover:flex group-focus-visible:flex">
+                <i class="fa-solid fa-arrows-rotate"></i>
+              </span>
+            <% else %>
+              <i class="fa-solid fa-arrows-rotate"></i>
+            <% end %>
           <% end %>
         </div>
       <% else %>
-        <div id="<%= dom_id %>-recreate" class="tooltip" data-tip="<%= t('.recreate') %>">
+        <div id="<%= dom_id %>-recreate" class="tooltip tooltip-left" data-tip="<%= t('.recreate') %>">
           <%= button_to service_task_path(service_name), method: :patch, disabled: recreate_disabled?, class: "btn btn-ghost btn-sm btn-square", aria: { label: t('.recreate') }, data: { turbo_confirm: t('.self_recreate_confirm'), turbo_frame: "_top", service_row__component_target: "recreateButton" } do %>
             <i class="fa-solid fa-arrows-rotate"></i>
           <% end %>

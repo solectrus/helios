@@ -28,7 +28,7 @@ en:
   logs: 'Logs'
   start: 'Start'
   stop: 'Stop'
-  recreate: 'Update'
+  recreate: 'Check for an update and restart'
   legacy_image: 'Switch recommended to %{image}'
   legacy_image_confirm: 'Switch to %{image} and recreate the service?'
   recreate_pending:

@@ -7,7 +7,7 @@ module StatusBar
       partial: 'fa-solid fa-circle-half-stroke text-warning',
       error: 'fa-solid fa-circle-exclamation text-error',
       stopped: 'fa-solid fa-circle-stop text-muted',
-      restart_required: 'fa-solid fa-arrows-rotate text-warning',
+      restart_required: 'fa-solid fa-triangle-exclamation text-orange-600 dark:text-warning',
       restore_in_progress: 'fa-solid fa-arrow-rotate-left fa-spin text-warning',
     }.freeze
 

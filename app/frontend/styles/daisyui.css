@@ -256,7 +256,7 @@
 }
 
 /* These icons carry the action alone, so they match the size of the text. */
-.muted-actions .btn-sm > i {
+.muted-actions .btn-sm i {
   font-size: 1rem;
 }
 

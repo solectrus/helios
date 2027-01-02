@@ -28,7 +28,7 @@ de:
   logs: 'Protokoll'
   start: 'Start'
   stop: 'Stopp'
-  recreate: 'Aktualisieren'
+  recreate: 'Auf Update prüfen und neu starten'
   legacy_image: 'Wechsel empfohlen zu %{image}'
   legacy_image_confirm: 'Zu %{image} wechseln und den Dienst neu erstellen?'
   recreate_pending:

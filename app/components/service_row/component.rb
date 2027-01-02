@@ -312,6 +312,7 @@ module ServiceRow
 
       @restart_reason ||= RestartReason::Component.new(
         change: Orchestration::AffectedServices.change_for(service_name),
+        service_name:,
         new_version: outdated_image?,
       )
     end
