@@ -13,7 +13,7 @@ RSpec.describe OrphanedServiceRow::Component, type: :component do
     let(:state) { 'exited' }
 
     it 'marks it neutral' do
-      expect(rendered.css('.bg-neutral')).to be_present
+      expect(rendered.css('[class*="bg-subtle"]')).to be_present
     end
   end
 

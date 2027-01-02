@@ -8,10 +8,10 @@ module ServiceRow
     # for the status color — so the dot and its hint always agree. Success is
     # the normal case, so its green is muted and only outlines the hint.
     DOT_FILL_CLASSES = {
-      success: 'bg-success/65',
+      success: 'bg-success/85',
       warning: 'bg-warning',
       info: 'bg-info',
-      neutral: 'bg-neutral',
+      neutral: 'bg-subtle/70',
       error: 'bg-error',
     }.freeze
 
@@ -242,7 +242,7 @@ module ServiceRow
         'block border-y border-edge bg-base-300/60 p-3 sm:px-4 md:rounded-2xl md:border'
       else
         # Rows share one card, so only the outer ones follow its corners.
-        'block p-3 sm:px-4 transition-colors duration-200 hover:bg-base-content/3 ' \
+        'block p-3 sm:px-4 transition-colors duration-200 hover:bg-hover ' \
           'md:first:rounded-t-2xl md:last:rounded-b-2xl'
       end
     end

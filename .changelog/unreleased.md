@@ -14,7 +14,7 @@ Keep every section, an empty one included.
 
 - **Services accept extra environment variables.** The section `_unmanaged.service_env` in `config.yaml` holds them for each service. HELIOS keeps them on every update. A variable that HELIOS sets itself stays as it is.
 - **The interface is available in light colors.** HELIOS follows the light or dark setting of the device. The menu in the header offers a fixed choice.
-- **HELIOS uses the colors of the SOLECTRUS dashboard.** The header has the same indigo, and so have buttons and links in light colors.
+- **HELIOS uses the indigo of the SOLECTRUS dashboard.** In light colors, the logo, buttons and links have this color. The header is pale in light colors and dark in dark colors.
 
 ## Improvements
 
@@ -49,6 +49,7 @@ Keep every section, an empty one included.
 - **Error messages stay visible until they are closed.** Before, they disappeared after three seconds.
 - **The certificate question names the real default address.** The hint now shows the domain entered before, as in webmaster@solectrus.example.com.
 - **Hints in the sensor list fit on the screen of a phone.** They open below the name of the sensor.
+- **In dark colors, the menu on a phone darkens the page.** This sets the menu apart from the page behind it.
 
 ## Maintenance
 

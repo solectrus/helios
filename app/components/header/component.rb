@@ -23,8 +23,8 @@ module Header
     # Split out because the nav-highlight Stimulus controller swaps the same
     # two sets on click, before the new page arrives. Keeping them here makes
     # the template the single place that spells them out.
-    TAB_ACTIVE_CLASSES = 'text-white bg-brand'.freeze
-    TAB_INACTIVE_CLASSES = 'text-base-content/85 hover:bg-base-content/10 hover:text-white'.freeze
+    TAB_ACTIVE_CLASSES = 'text-on-chrome-active bg-chrome-active'.freeze
+    TAB_INACTIVE_CLASSES = 'text-base-content/85 hover:bg-base-content/10 hover:text-base-content'.freeze
 
     # The warning sign on a level the reader has already opened. Shared with
     # the configuration side column, so one level hands over to the next
@@ -51,8 +51,8 @@ module Header
       tab[:id] == :configuration ? helpers.configuration_entry_path : send(tab[:path_helper])
     end
 
-    # The brand indigo rather than primary: the header is dark in both themes,
-    # and primary there is the gold of the wordmark right next to the tabs.
+    # A shade of the bar rather than primary: in the dark theme, primary is the
+    # gold of the wordmark right next to the tabs.
     def tab_classes(tab)
       class_names(
         TAB_BASE_CLASSES,

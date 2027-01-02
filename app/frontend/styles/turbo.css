@@ -1,7 +1,5 @@
 /* Turbo Drive's navigation progress bar, recolored to the HELIOS primary (the
-   library default is a blue that belongs to no theme here). Where the header
-   stands, the bar lies on its dark indigo and takes the gold of the wordmark in
-   both themes.
+   library default is a blue that belongs to no theme here).
 
    Turbo appends its own stylesheet to <head> at runtime, so it always comes
    after this file in the cascade — the `html` prefix buys the specificity
@@ -13,7 +11,4 @@
 html .turbo-progress-bar {
   height: 3px;
   background: var(--color-primary);
-}
-html:has(nav.navbar) .turbo-progress-bar {
-  background: oklch(0.81 0.125 85);
 }

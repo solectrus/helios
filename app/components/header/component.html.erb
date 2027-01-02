@@ -4,75 +4,67 @@
   containing block (https://bugs.webkit.org/show_bug.cgi?id=199501).
 %>
 
-<%#
-  The bar is dark in both themes, so everything that lies on it carries the dark
-  theme. The menu opens over the page and follows the theme of the page.
-%>
-
 <nav class="navbar bg-chrome fixed top-0 right-0 left-0 z-40 h-16 min-h-0 px-0 py-0 shadow-sm">
   <div class="mx-auto flex h-full w-full max-w-6xl items-center gap-3 px-4 md:gap-8 md:px-8">
-    <div data-theme="helios-dark" class="contents">
-      <%# Cached: changes only on locale/active_tab/collectors_only toggle. %>
-      <% cache tabs_cache_key do %>
-        <label
-          for="main-drawer-toggle"
-          class="btn btn-ghost btn-sm btn-square hover:bg-white/10 lg:hidden"
-          aria-label="<%= t(".menu") %>"
-        >
-          <i class="fa-solid fa-bars text-lg"></i>
-        </label>
+    <%# Cached: changes only on locale/active_tab/collectors_only toggle. %>
+    <% cache tabs_cache_key do %>
+      <label
+        for="main-drawer-toggle"
+        class="btn btn-ghost btn-sm btn-square hover:bg-base-content/10 lg:hidden"
+        aria-label="<%= t(".menu") %>"
+      >
+        <i class="fa-solid fa-bars text-lg"></i>
+      </label>
 
-        <%= link_to helpers.root_path, class: "hidden shrink-0 sm:block", data: { turbo_frame: "_top" } do %>
-          <img src="/logo.svg" class="block h-6 w-auto" alt="">
-          <span class="sr-only">HELIOS</span>
-        <% end %>
+      <%= link_to helpers.root_path, class: "hidden shrink-0 sm:block", data: { turbo_frame: "_top" } do %>
+        <%= render HeliosLogo::Component.new(css_class: "h-6", alt: "") %>
+        <span class="sr-only">HELIOS</span>
+      <% end %>
 
-        <div
-          class="hidden items-center gap-1 lg:flex"
-          data-controller="nav-highlight"
-          data-action="turbo:click->nav-highlight#mark"
-          data-nav-highlight-active-class="<%= TAB_ACTIVE_CLASSES %>"
-          data-nav-highlight-inactive-class="<%= TAB_INACTIVE_CLASSES %>"
-        >
-          <% tabs.each do |tab| %>
-            <%= link_to tab[:path],
-                      class: tab_classes(tab),
-                      aria: { current: ("page" if active?(tab)) },
-                      data: { turbo_frame: "_top", nav_highlight_target: "item" } do %>
-              <i class="<%= tab[:icon] %>"></i>
-              <%= tab[:label] %>
+      <div
+        class="hidden items-center gap-1 lg:flex"
+        data-controller="nav-highlight"
+        data-action="turbo:click->nav-highlight#mark"
+        data-nav-highlight-active-class="<%= TAB_ACTIVE_CLASSES %>"
+        data-nav-highlight-inactive-class="<%= TAB_INACTIVE_CLASSES %>"
+      >
+        <% tabs.each do |tab| %>
+          <%= link_to tab[:path],
+                    class: tab_classes(tab),
+                    aria: { current: ("page" if active?(tab)) },
+                    data: { turbo_frame: "_top", nav_highlight_target: "item" } do %>
+            <i class="<%= tab[:icon] %>"></i>
+            <%= tab[:label] %>
 
-              <%#
-                The bubble is hidden and the words stand beside it, so they are
-                said once (see daisyui.css).
-              %>
+            <%#
+              The bubble is hidden and the words stand beside it, so they are
+              said once (see daisyui.css).
+            %>
 
-              <% if show_warning?(tab) %>
-                <span
-                  class="tooltip tooltip-bottom tooltip-warning"
-                  data-tip="<%= t('configurations.show.incomplete') %>"
-                  aria-hidden="true"
-                >
-                  <i class="fa-solid fa-triangle-exclamation <%= warning_classes(tab) %>"></i>
-                </span>
-                <span class="sr-only"><%= t('configurations.show.incomplete') %></span>
-              <% end %>
+            <% if show_warning?(tab) %>
+              <span
+                class="tooltip tooltip-bottom tooltip-warning"
+                data-tip="<%= t('configurations.show.incomplete') %>"
+                aria-hidden="true"
+              >
+                <i class="fa-solid fa-triangle-exclamation <%= warning_classes(tab) %>"></i>
+              </span>
+              <span class="sr-only"><%= t('configurations.show.incomplete') %></span>
             <% end %>
           <% end %>
-        </div>
-      <% end %>
-    </div>
+        <% end %>
+      </div>
+    <% end %>
 
     <%# Uncached: HostStats polls live, dropdown's logout button needs a per-request CSRF token. %>
     <div class="ml-auto flex items-center gap-3">
-      <div data-theme="helios-dark" class="contents"><%= render HostStats::Component.new %></div>
+      <%= render HostStats::Component.new %>
 
       <div class="dropdown dropdown-end" data-controller="locale-switcher theme-switcher">
         <div
           tabindex="0"
           role="button"
-          data-theme="helios-dark"
-          class="btn btn-ghost btn-sm btn-square hover:bg-white/10 focus:bg-white/10"
+          class="btn btn-ghost btn-sm btn-square hover:bg-base-content/10 focus:bg-base-content/10"
           aria-label="<%= t(".more_menu") %>"
           title="<%= t(".more_menu") %>"
         >
@@ -165,7 +157,7 @@
   <%# Drawer backdrop %>
   <label
     for="main-drawer-toggle"
-    class="bg-base-content/40 fixed inset-0 z-40 hidden peer-checked/drawer:block lg:hidden"
+    class="fixed inset-0 z-40 hidden bg-black/60 peer-checked/drawer:block lg:hidden"
     aria-label="<%= t('.close_menu') %>"
   ></label>
 
@@ -177,7 +169,7 @@
     "
   >
     <div class="border-base-content/10 flex items-center justify-between border-b p-4">
-      <img src="/logo.svg" class="block h-5 w-auto" alt="HELIOS">
+      <%= render HeliosLogo::Component.new(css_class: "h-5") %>
 
       <label for="main-drawer-toggle" class="btn btn-ghost btn-sm btn-square" aria-label="<%= t('.close_menu') %>">
         <i class="fa-solid fa-xmark text-lg"></i>

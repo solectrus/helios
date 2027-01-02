@@ -5,7 +5,7 @@ module MqttTopicsTable
       # the background. A soft badge would dissolve into the hovered row. The
       # text is a value of the mapping, so it is set monospaced, like the topic
       # above it; the tooltip stays proportional via `tooltip_class`.
-      DEFAULT_STYLE = 'bg-base-content/10 text-base-content/80 border-transparent font-mono'.freeze
+      DEFAULT_STYLE = 'bg-base-content/10 text-muted border-transparent font-mono'.freeze
 
       attr_reader :text, :tip, :tip_position, :icon, :style
 

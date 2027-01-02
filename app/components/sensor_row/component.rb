@@ -8,7 +8,7 @@ module SensorRow
       'mqtt' => 'badge-source text-indigo-700 dark:text-indigo-300',
       'forecast' => 'badge-source text-sky-700 dark:text-sky-300',
       'tibber' => 'badge-source text-purple-700 dark:text-purple-300',
-      'external' => 'badge-source text-slate-700 dark:text-slate-300',
+      'external' => 'badge-source text-muted',
     }.freeze
 
     attr_reader :sensor_name, :configuration, :reading

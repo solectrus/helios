@@ -1,7 +1,7 @@
 <%= link_to link_path,
             data: { turbo_frame: "setting-modal-content" },
-            class: "group hover:bg-base-content/5 focus-visible:bg-base-content/5 -mx-3 flex items-center gap-4 rounded-xl px-3 py-2.5 outline-none transition-colors" do %>
-  <span class="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+            class: "group hover:bg-hover focus-visible:bg-hover -mx-3 flex items-center gap-4 rounded-xl px-3 py-2.5 outline-none transition-colors" do %>
+  <span class="bg-selected text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
     <i aria-hidden="true" class="fa-solid <%= icon %>"></i>
   </span>
 
@@ -12,6 +12,6 @@
 
   <i
     aria-hidden="true"
-    class="fa-solid fa-chevron-right text-base-content/30 text-xs transition-transform group-hover:translate-x-0.5"
+    class="fa-solid fa-chevron-right text-subtle text-xs transition-transform group-hover:translate-x-0.5"
   ></i>
 <% end %>

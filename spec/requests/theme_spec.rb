@@ -16,13 +16,16 @@ RSpec.describe 'Theme', :with_admin_password do
     expect(html.at_css('html')['data-theme']).to eq('helios-dark')
   end
 
-  it 'keeps the bar dark but opens its menu in the theme of the page' do
-    login
-    get services_path
+  it 'colors the browser bar like the header of the theme' do
+    colors = -> { response.parsed_body.css('meta[name="theme-color"]').map { [it['content'], it['media']] } }
 
-    dark = '[data-theme="helios-dark"]'
-    expect(html.at_css("nav #{dark} [data-nav-highlight-target]")).to be_present
-    expect(html.at_css('nav .dropdown-content button')).to be_present
-    expect(html.at_css("#{dark} .dropdown-content")).to be_nil
+    get new_session_path
+    expect(colors.call).to eq(
+      [['#e7e8f8', '(prefers-color-scheme: light)'], ['#2d2e62', '(prefers-color-scheme: dark)']],
+    )
+
+    cookies[:preferences] = { theme: 'light' }.to_json
+    get new_session_path
+    expect(colors.call).to eq([['#e7e8f8', nil]])
   end
 end

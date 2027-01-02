@@ -9,7 +9,7 @@ module ConfigNav
     # Kept as constants so the nav-highlight Stimulus controller can swap them
     # on click, before the new page arrives (see Header::Component).
     ACTIVE_CLASSES = 'bg-selected text-on-selected font-semibold'.freeze
-    INACTIVE_CLASSES = 'text-muted hover:bg-base-content/5 hover:text-base-content'.freeze
+    INACTIVE_CLASSES = 'text-muted hover:bg-hover hover:text-base-content'.freeze
     ACTIVE_MARKER_CLASSES = 'before:bg-on-selected'.freeze
     INACTIVE_MARKER_CLASSES = 'before:bg-transparent'.freeze
 
@@ -127,11 +127,11 @@ module ConfigNav
 
     def file_link_classes
       if compact?
-        'flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-base-content/5 ' \
+        'flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-hover ' \
           'text-muted transition-colors'
       else
         'flex items-center gap-3 rounded-lg px-3 py-2 font-mono text-sm ' \
-          'text-muted hover:bg-base-content/5 hover:text-base-content transition-colors'
+          'text-muted hover:bg-hover hover:text-base-content transition-colors'
       end
     end
 

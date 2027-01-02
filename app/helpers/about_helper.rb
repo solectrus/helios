@@ -1,8 +1,8 @@
 module AboutHelper
   PROSE_CLASSES = {
     'h3' => 'text-base-content mt-8 mb-3 text-base font-semibold tracking-tight first:mt-0',
-    'p' => 'text-base-content/80 mb-4 leading-relaxed',
-    'ul' => 'text-base-content/80 mb-4 list-disc space-y-1.5 pl-5',
+    'p' => 'text-muted mb-4 leading-relaxed',
+    'ul' => 'text-muted mb-4 list-disc space-y-1.5 pl-5',
     'li' => 'leading-relaxed',
     'code' => 'bg-base-content/10 rounded px-1.5 py-0.5 font-mono text-[0.85em]',
   }.freeze

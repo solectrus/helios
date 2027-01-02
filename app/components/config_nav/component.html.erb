@@ -41,9 +41,11 @@
   <% end %>
 
   <% if show_files? || show_reset? %>
-    <div class="mt-20">
+    <div class="<%= 'mt-20' if show_tabs? %>">
       <% if show_files? %>
-        <div class="border-base-content/10 mb-3 border-t"></div>
+        <% if show_tabs? %>
+          <div class="border-base-content/10 mb-3 border-t"></div>
+        <% end %>
         <h3 class="text-muted mb-2 px-3 text-sm font-medium">
           <%= t('.files_label') %>
         </h3>

@@ -19,9 +19,8 @@
 /* Light counterpart of the palette below. Page and cards are white, a border
    and a shadow lift the card. The tint is left for what lies deeper: a card
    that is switched off, and the question cards of a form, where the white input
-   fields stand out from it. Primary is the indigo of the
-   SOLECTRUS dashboard, because gold is too light for text and icons on white.
-   The header keeps the dark theme, the gold wordmark needs it. */
+   fields stand out from it. Primary is the indigo of the SOLECTRUS dashboard,
+   because gold is too light for text and icons on white. */
 @plugin 'daisyui/theme' {
   name: 'helios-light';
   default: true;
@@ -57,8 +56,9 @@
   --helios-muted: oklch(0.44 0.055 280);
   --helios-subtle: oklch(0.54 0.05 280);
   --helios-sunken: oklch(0.968 0.012 282);
-  --helios-selected: #eef2ff;
-  --helios-band: oklch(0.955 0.024 280);
+  --helios-selected: oklch(0.955 0.016 282);
+  --helios-band: oklch(0.975 0.01 282);
+  --helios-hover: oklch(0.975 0.01 282);
   --helios-on-selected: #4338ca;
   --helios-tint: oklch(0.975 0.01 282);
   --helios-soft-ink: oklch(0.62 0.17 280);
@@ -76,11 +76,16 @@
   );
   --helios-success-surface: oklch(0.955 0.04 155);
   --helios-stopped-surface: oklch(0.925 0.007 280);
-  --helios-warning-surface: oklch(0.94 0.05 70);
+  --helios-warning-surface: oklch(0.945 0.04 62);
   --helios-error-surface: oklch(0.925 0.045 20);
   --helios-shadow-strength: 0.35;
   --helios-modal-base-100: oklch(1 0 0);
   --helios-modal-base-200: oklch(1 0 0);
+
+  /* The header. The layout repeats its color as theme-color. */
+  --helios-chrome: var(--color-base-300);
+  --helios-chrome-active: white;
+  --helios-on-chrome-active: #3730a3;
 }
 
 /* HELIOS theme: SOLECTRUS palette (indigo-tinted dark surfaces, gold primary taken from the logo, pink secondary) */
@@ -119,14 +124,15 @@
   --helios-muted: oklch(0.79 0.03 278);
   --helios-subtle: oklch(0.69 0.04 279);
   --helios-sunken: oklch(0.258 0.058 280);
-  --helios-on-selected: var(--color-base-content);
-  --helios-selected: color-mix(
+  --helios-hover: color-mix(
     in oklab,
-    var(--color-base-content) 10%,
+    var(--color-base-content) 5%,
     transparent
   );
-  --helios-band: oklch(0.335 0.08 280);
-  --helios-tint: color-mix(in oklab, var(--color-base-content) 4%, transparent);
+  --helios-on-selected: var(--color-base-content);
+  --helios-selected: oklch(0.32 0.075 280);
+  --helios-band: oklch(0.315 0.068 280);
+  --helios-tint: oklch(0.315 0.068 280);
   --helios-soft-ink: var(--color-base-content);
   --helios-switch: oklch(0.5 0.05 280);
   --helios-knob: var(--color-primary-content);
@@ -146,11 +152,16 @@
   );
   --helios-success-surface: oklch(0.33 0.055 160);
   --helios-stopped-surface: var(--color-base-100);
-  --helios-warning-surface: oklch(0.37 0.075 75);
+  --helios-warning-surface: oklch(0.34 0.07 52);
   --helios-error-surface: oklch(0.31 0.095 8);
   --helios-shadow-strength: 1;
   --helios-modal-base-100: oklch(0.345 0.068 280);
   --helios-modal-base-200: oklch(0.29 0.062 280);
+
+  /* The header. The layout repeats its color as theme-color. */
+  --helios-chrome: oklch(0.33 0.09 280);
+  --helios-chrome-active: oklch(0.44 0.12 280);
+  --helios-on-chrome-active: white;
 }
 
 /* Text below the body color comes in two steps: muted for what is read, subtle
@@ -162,15 +173,13 @@
   --color-subtle: var(--helios-subtle);
   --color-sunken: var(--helios-sunken);
   --color-selected: var(--helios-selected);
+  --color-hover: var(--helios-hover);
   --color-on-selected: var(--helios-on-selected);
   --color-tint: var(--helios-tint);
   --color-band: var(--helios-band);
-}
-
-/* The frame of the SOLECTRUS dashboard, the same in both themes. */
-@theme static {
-  --color-brand: #4f46e5;
-  --color-chrome: #312e81;
+  --color-chrome: var(--helios-chrome);
+  --color-chrome-active: var(--helios-chrome-active);
+  --color-on-chrome-active: var(--helios-on-chrome-active);
 }
 
 /* A source card that is only on offer: flat and sunken, with quiet texts. The
@@ -287,11 +296,36 @@
 .tooltip:not(.tooltip-warning, .tooltip-error) {
   --tt-bg: var(--color-base-300);
 }
+.tooltip {
+  --tt-edge: color-mix(in oklab, var(--color-base-content) 30%, var(--tt-bg));
+  --tail: 0.4375rem;
+  --tt-tail: calc(100% + 0.5rem - var(--tail));
+}
 .tooltip::before,
 .tooltip > .tooltip-content {
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--color-base-content) 18%, transparent),
+    0 0 0 1px var(--tt-edge),
     0 4px 10px oklch(0% 0 0 / calc(55% * var(--helios-shadow-strength)));
+}
+
+/* The tail of daisyUI is tiny and has no edge, so it fades away on a light
+   surface. This one is a triangle that carries the edge along its two free
+   sides and lies over the edge of the bubble. daisyUI turns it to the side of
+   the bubble, and sideways it measures from the centre of the turn. */
+.tooltip::after {
+  z-index: 2;
+  width: calc(2 * var(--tail));
+  height: var(--tail);
+  mask: none;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: conic-gradient(
+    from -45deg at 50% calc(100% - 1.5px),
+    var(--tt-bg) 90deg,
+    var(--tt-edge) 90deg
+  );
+}
+.tooltip:is(.tooltip-left, .tooltip-right) {
+  --tt-tail: calc(100% + 0.75rem - 1px - 1.5 * var(--tail));
 }
 
 /* .tooltip is left for what the pointer alone may have: words that label or

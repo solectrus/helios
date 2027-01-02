@@ -18,7 +18,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="HELIOS">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="theme-color" content="#312e81">
+
+    <%# The color of the header. Without a chosen theme the system decides. %>
+    <% { "light" => "#e7e8f8", "dark" => "#2d2e62" }.each do |theme, color| %>
+      <% if preferences.theme == "auto" %>
+        <meta name="theme-color" content="<%= color %>" media="(prefers-color-scheme: <%= theme %>)">
+      <% elsif preferences.theme == theme %>
+        <meta name="theme-color" content="<%= color %>">
+      <% end %>
+    <% end %>
 
     <meta name="git-commit-version" content="<%= Rails.configuration.x.git.commit_version %>">
     <meta name="git-commit-time" content="<%= Rails.configuration.x.git.commit_time %>">

@@ -157,7 +157,7 @@
               <%= render BackupSettingRow::Component.new(
                   path: schedule_path,
                   icon: "fa-clock",
-                  icon_class: @backup_schedule_time ? "bg-primary/10 text-primary" : "bg-base-content/5 text-muted",
+                  icon_class: "bg-selected #{@backup_schedule_time ? 'text-primary' : 'text-muted'}",
                   label: t('.configure_schedule'),
                   value: @backup_schedule_time ? t('.schedule_value_on', time: @backup_schedule_time) : t('.schedule_off'),
                 ) %>
