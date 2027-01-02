@@ -137,13 +137,14 @@
   --helios-switch: oklch(0.5 0.05 280);
   --helios-knob: var(--color-primary-content);
   --helios-contrast: white;
-  --helios-choice-ring: transparent;
+  --helios-choice-ring: oklch(0.68 0.05 280);
 
-  /* Left to the fallback where they are used, which mixes them from the card
-     color of the dialog. Named here, because the light theme is the default and
-     its values would shine through otherwise. */
-  --helios-field: initial;
-  --helios-track: initial;
+  --helios-field: oklch(0.4 0.07 280);
+  --helios-track: var(--helios-switch);
+
+  /* Left to the fallback, which takes the card color of the dialog. Named here,
+     because the light theme is the default and its value would shine through
+     otherwise. */
   --helios-question: initial;
   --helios-edge: color-mix(
     in oklab,

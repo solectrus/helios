@@ -78,8 +78,7 @@ function buildTheme(base: ITheme): ITheme {
   // Fill of anything the user types or ticks into: text fields, and the empty
   // state of radios and checkboxes. A notch lighter than the question card so
   // an empty control still reads as a control.
-  const inputFill =
-    'var(--helios-field, color-mix(in oklab, var(--color-base-100) 84%, white))';
+  const inputFill = 'var(--helios-field)';
 
   // The light theme tints the question card, because its base-100 is as white
   // as the field. The dark one leaves the token unset and takes the card color.
@@ -162,13 +161,16 @@ function buildTheme(base: ITheme): ITheme {
       '--sjs2-color-component-panel-simple-default-bg': questionFill,
       '--sjs2-color-component-panel-default-bg': questionFill,
       '--sjs2-color-component-formbox-default-bg': inputFill,
+      // The clear and open buttons inside a dropdown field.
+      '--sjs2-color-component-action-neutral-tertiary-hovered-bg':
+        'var(--helios-hover)',
       '--sjs2-color-component-radio-false-default-bg': inputFill,
       '--sjs2-color-component-checkbox-false-default-bg': inputFill,
       // A boolean question is a track with a sliding thumb. The track is a
       // field, so it takes the field fill, and the thumb rides on it in the
       // card color. Both default a step darker, which sinks the track into
       // the card and pushes the thumb below it.
-      '--sjs2-color-component-boolean-default-bg': `var(--helios-track, ${inputFill})`,
+      '--sjs2-color-component-boolean-default-bg': 'var(--helios-track)',
       '--sjs2-color-component-boolean-item-true-default-bg':
         'var(--color-base-100)',
 

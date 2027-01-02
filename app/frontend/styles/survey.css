@@ -23,11 +23,6 @@
       var(--color-base-content) 36%,
       transparent
     );
-    --helios-border-focus: color-mix(
-      in oklab,
-      var(--color-base-content) 60%,
-      transparent
-    );
 
     /* survey-core nests the form in two overflow:auto boxes. Neither ever
        scrolls here, because the modal around them is the scroll container, but
@@ -150,7 +145,8 @@
     & .password-reveal:hover {
       color: var(--color-base-content);
     }
-    & :is(.sd-action-bar, .sd-footer, .sd-navigation) {
+    /* Not the buttons inside a dropdown field, which are an action bar as well. */
+    & :is(.sd-action-bar, .sd-footer, .sd-navigation):not(.sd-formbox__group) {
       padding: 0.75rem 1.25rem;
     }
     /* Primary action bottom right, secondary to its left. */
@@ -244,17 +240,13 @@
       border-color: var(--helios-border-hover);
     }
     & .sd-formbox:focus-within:not(.sd-formbox--readonly) {
-      border-color: var(--helios-border-focus);
-      background-color: var(
-        --helios-field,
-        color-mix(in oklab, var(--color-base-100) 92%, white)
-      );
-      box-shadow: none;
+      border-color: var(--color-accent);
+      background-color: var(--helios-field);
+      box-shadow: 0 0 0 1px var(--color-accent);
       outline: none;
     }
 
-    /* An empty radio or checkbox barely differs from its card in the light theme.
-       The ring is transparent in the dark one. */
+    /* An empty radio or checkbox barely differs from its card without a ring. */
     & .sd-radio:not(.sd-radio--checked, .sd-item--error) .sd-radio__decorator,
     &
       .sd-checkbox:not(.sd-checkbox--checked, .sd-item--error)

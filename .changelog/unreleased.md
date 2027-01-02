@@ -20,7 +20,7 @@ Keep every section, an empty one included.
 
 - **The logs of a service can be copied.** A button in the log window puts the lines on the clipboard. To include older lines, scroll up first.
 - **The generated files can be copied.** The windows for `compose.yaml` and `.env` have the same button. The copy of `.env` contains the passwords.
-- **Calmer colors make the interface easier to read.** The background is darker and less saturated, and most texts have more contrast. The status bar is green while all services run, orange for a warning and red for an error.
+- **Calmer colors make the interface easier to read.** The background is darker and less saturated, and most texts have more contrast. The status bar is green while all services run, orange for a warning and red for an error. In dark colors, options that are not selected have a clear outline.
 - **On a phone, the status bar is at the bottom.** It is right above the navigation, in easy reach of the thumb.
 - **All pages have a consistent look.** Headings, texts and buttons have the same size and weight everywhere, the forms included.
 - **Data sources that are not in use offer the next step.** A click anywhere on the card starts the setup. For external input, the card opens the instructions.
