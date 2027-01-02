@@ -67,8 +67,8 @@ RSpec.describe Surveys::SystemGeneral::Survey do
     describe 'country' do
       subject(:codes) { find_survey_element(result, 'country')['choices'].pluck('value') }
 
-      it 'offers the countries the collector has fuel prices for, and one for the rest' do
-        expect(codes).to match_array(Configuration::EU_COUNTRIES + ['other'])
+      it 'offers the European Union, Switzerland and one choice for the rest' do
+        expect(codes).to match_array(Configuration::EU_COUNTRIES + %w[CH other])
         expect(codes.last).to eq('other')
       end
 
@@ -78,8 +78,8 @@ RSpec.describe Surveys::SystemGeneral::Survey do
         expect(find_survey_element(result, 'country')['defaultValue']).to eq('AT')
       end
 
-      it 'suggests the choice outside the European Union for a timezone there' do
-        Configuration.current.update('system', { 'timezone' => 'Europe/Zurich' })
+      it 'suggests the choice for the rest for a timezone there' do
+        Configuration.current.update('system', { 'timezone' => 'Europe/London' })
 
         expect(find_survey_element(result, 'country')['defaultValue']).to eq('other')
       end
@@ -105,7 +105,7 @@ RSpec.describe Surveys::SystemGeneral::Survey do
         expect(timezone['defaultValueExpression']).to include(
           "iif({country} = 'AT', 'Europe/Vienna', ",
           "iif({country} = 'PT', 'Europe/Lisbon', ",
-        ).and end_with("'Europe/Berlin'#{')' * Configuration::EU_COUNTRIES.size}")
+        ).and end_with("'Europe/Berlin'#{')' * Configuration::COUNTRIES.size}")
       end
 
       it 'keeps a stored zone' do
@@ -139,20 +139,21 @@ RSpec.describe Surveys::SystemGeneral::Survey do
       end
 
       it 'accepts the zones of the country' do
-        expect(fits(%w[Europe/Berlin DE], %w[Europe/Lisbon PT], %w[Atlantic/Azores PT], %w[Europe/Amsterdam NL]))
+        expect(fits(%w[Europe/Berlin DE], %w[Europe/Lisbon PT], %w[Atlantic/Azores PT], %w[Europe/Amsterdam NL],
+                    %w[Europe/Zurich CH]))
           .to all(be(true))
       end
 
       it 'refuses the zone of another country, even with the same clocks' do
-        expect(fits(%w[Europe/Vienna DE], %w[Europe/Athens CY])).to all(be(false))
+        expect(fits(%w[Europe/Vienna DE], %w[Europe/Athens CY], %w[Europe/Berlin CH])).to all(be(false))
       end
 
       # A server often runs on UTC, whatever country it stands in.
-      it 'accepts a zone of no member state for every country' do
-        expect(fits(%w[Etc/UTC DE], %w[Etc/UTC AT], %w[Europe/London NL], %w[Europe/Zurich DE])).to all(be(true))
+      it 'accepts a zone of no listed country for every country' do
+        expect(fits(%w[Etc/UTC DE], %w[Etc/UTC AT], %w[Europe/London NL], %w[Europe/London CH])).to all(be(true))
       end
 
-      it 'accepts any zone outside the European Union' do
+      it 'accepts any zone for the choice of another country' do
         expect(fits(%w[Europe/Vienna other], %w[America/New_York other])).to all(be(true))
       end
 

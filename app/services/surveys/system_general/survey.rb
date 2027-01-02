@@ -22,7 +22,7 @@ module Surveys
 
       # Without a stored zone, the suggestion follows the country asked for on
       # the page before: Austria suggests Europe/Vienna. The fixed default
-      # stays for a country outside the European Union.
+      # stays for any other country.
       def follow_country!(timezone)
         fallback = "'#{timezone.delete('defaultValue')}'"
         timezone['defaultValueExpression'] =
@@ -31,9 +31,9 @@ module Surveys
           end
       end
 
-      # A timezone of a member state fits that country alone. Europe/Vienna
+      # A timezone of a listed country fits that country alone. Europe/Vienna
       # does not pass for Germany, Europe/Berlin does. Any other zone (UTC,
-      # CET, Europe/Zurich) names no member state and fits every country.
+      # CET, Europe/London) names no listed country and fits every one.
       def country_validator
         matches = Configuration::TIMEZONES_BY_COUNTRY.map do |code, zones|
           "({country} = '#{code}' and {timezone} anyof #{expression_list(zones)})"
@@ -54,13 +54,13 @@ module Surveys
         "[#{values.map { |value| "'#{value}'" }.join(', ')}]"
       end
 
-      # The member states, named in both languages, and the choice outside the
-      # European Union from the survey file.
+      # The listed countries, named in both languages, and the choice for the
+      # rest from the survey file.
       def country_choices(others)
-        members = Configuration::EU_COUNTRIES.map do |code|
+        listed = Configuration::COUNTRIES.map do |code|
           { 'value' => code, 'text' => self.class.localized(en: country_name(code, :en), de: country_name(code, :de)) }
         end
-        sort_by_name(members + others)
+        sort_by_name(listed + others)
       end
 
       def country_name(code, locale)
@@ -69,7 +69,7 @@ module Surveys
 
       # SurveyJS sorts by code point, which puts "Österreich" after "Zypern".
       # Transliterating first sorts the umlauts where a reader expects them.
-      # The choice outside the European Union stays last.
+      # The choice for the rest stays last.
       def sort_by_name(choices)
         key = I18n.locale == :de ? 'de' : 'default'
 
@@ -95,7 +95,7 @@ module Surveys
       # "Zurich" are both Europe/Zurich), which would put the same value in
       # the field twice. Sorting by identifier rather than by those city names
       # also keeps each offset's entries in the order they are labelled in.
-      # Every zone of a member state joins in, because the validator accepts
+      # Every zone of a listed country joins in, because the validator accepts
       # only the own zones for such a country, and Rails has none for Cyprus or
       # Malta. A zone the tz files of the host do not know stays out.
       def curated_zones

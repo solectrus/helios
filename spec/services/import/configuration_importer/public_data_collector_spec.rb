@@ -30,10 +30,18 @@ RSpec.describe 'Import::ConfigurationImporter public-data-collector' do
     expect(importer.result[:system]).to include('country' => 'DE')
   end
 
-  context 'with a country outside the European Union' do
+  context 'with Switzerland' do
     before { services['public-data-collector']['environment']['COUNTRY'] = 'ch' }
 
-    it 'keeps the choice outside the European Union over the timezone' do
+    it 'takes the country' do
+      expect(importer.result[:system]).to include('country' => 'CH')
+    end
+  end
+
+  context 'with a country HELIOS does not list' do
+    before { services['public-data-collector']['environment']['COUNTRY'] = 'gb' }
+
+    it 'keeps the choice of another country over the timezone' do
       expect(importer.result[:system]).to include('country' => 'other')
     end
   end

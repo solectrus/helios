@@ -50,6 +50,7 @@ RSpec.describe Export::Services::PublicDataCollector do
 
     it 'is disabled outside the European Union, where the bulletin has no prices' do
       expect(described_class.enabled?(config_with(system: { 'country' => 'other' }))).to be(false)
+      expect(described_class.enabled?(config_with(system: { 'country' => 'CH', 'currency' => 'EUR' }))).to be(false)
     end
 
     # The dashboard shows the prices in euros alone.

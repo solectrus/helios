@@ -29,7 +29,8 @@ module Export
 
       # { switch => measurement } of each source that the collector reads.
       def self.sources(configuration)
-        return {} if configuration.collectors_only? || configuration.country.blank?
+        return {} if configuration.collectors_only?
+        return {} unless Configuration::EU_COUNTRIES.include?(configuration.country)
 
         {
           'ENABLE_FUEL' => ('Fuel' if fuel?(configuration)),

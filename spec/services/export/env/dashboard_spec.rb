@@ -43,7 +43,13 @@ RSpec.describe Export::Env::Dashboard do
       expect(compose_environment).to include('COUNTRY')
     end
 
-    it 'is left out for a country outside the European Union' do
+    it 'carries Switzerland' do
+      with_config_yaml('system' => { 'country' => 'CH' }, 'sensors' => sensors)
+
+      expect(env).to include('COUNTRY=CH')
+    end
+
+    it 'is left out for any other country' do
       with_config_yaml('system' => { 'country' => 'other' }, 'sensors' => sensors)
 
       expect(env).not_to include('COUNTRY')

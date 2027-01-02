@@ -1618,13 +1618,18 @@ RSpec.describe Configuration do
       expect(country_for).to eq('DE')
     end
 
-    it 'is nil for a timezone outside the European Union' do
-      expect(country_for(timezone: 'Europe/Zurich')).to be_nil
+    it 'knows Switzerland' do
+      expect(country_for(timezone: 'Europe/Zurich')).to eq('CH')
+      expect(country_for(country: 'CH', timezone: 'Europe/Berlin')).to eq('CH')
     end
 
-    it 'is nil for the choice outside the European Union, whatever the timezone' do
+    it 'is nil for a timezone of any other country' do
+      expect(country_for(timezone: 'Europe/London')).to be_nil
+    end
+
+    it 'is nil for the choice of any other country, whatever the timezone' do
       expect(country_for(country: 'other', timezone: 'Europe/Berlin')).to be_nil
-      expect(country_for(country: 'CH', timezone: 'Europe/Berlin')).to be_nil
+      expect(country_for(country: 'GB', timezone: 'Europe/Berlin')).to be_nil
     end
 
     # TZInfo lists only the canonical zones of a country, not the links to them.
@@ -1635,11 +1640,11 @@ RSpec.describe Configuration do
 
     # zone.tab (macOS) lists the own zones of a country. zone1970.tab (Alpine,
     # Ubuntu) lists the zones it shares: Europe/Berlin for Sweden,
-    # Europe/Zurich for Germany. A zone of a country outside the Union is
-    # therefore no gap.
-    it 'knows every zone of every member state' do
-      members, others = TZInfo::Country.all.partition { described_class::EU_COUNTRIES.include?(it.code) }
-      zones = members.flat_map(&:zone_identifiers) - others.flat_map(&:zone_identifiers)
+    # Europe/Zurich for Germany. A zone of any other country is therefore no
+    # gap.
+    it 'knows every zone of every listed country' do
+      listed, others = TZInfo::Country.all.partition { described_class::COUNTRIES.include?(it.code) }
+      zones = listed.flat_map(&:zone_identifiers) - others.flat_map(&:zone_identifiers)
 
       expect(described_class::COUNTRY_BY_TIMEZONE.keys).to include(*zones)
     end

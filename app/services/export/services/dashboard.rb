@@ -68,7 +68,7 @@ module Export
           %w[FORCE_SSL WEB_CONCURRENCY]
       end
 
-      # Configuration#country is nil outside the European Union, and .env then
+      # Configuration#country is nil for a country not in the list, and .env then
       # carries no COUNTRY.
       def optional_country_var
         configuration.country.present? ? %w[COUNTRY] : []

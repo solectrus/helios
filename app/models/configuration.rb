@@ -103,7 +103,7 @@ class Configuration # rubocop:disable Metrics/ClassLength
   # The country a timezone stands for, as long as none is chosen. A fixed
   # list, because TZInfo answers from the tz files of the host, and Alpine
   # gives no country for Europe/Amsterdam. Only the member states of the
-  # European Union.
+  # European Union and Switzerland.
   COUNTRY_BY_TIMEZONE = {
     'Europe/Vienna' => 'AT',
     'Europe/Brussels' => 'BE',
@@ -140,16 +140,19 @@ class Configuration # rubocop:disable Metrics/ClassLength
     'Europe/Stockholm' => 'SE',
     'Europe/Ljubljana' => 'SI',
     'Europe/Bratislava' => 'SK',
+    'Europe/Zurich' => 'CH',
   }.freeze
 
-  # The member states of the European Union, the only countries HELIOS tells
-  # apart so far. ISO 3166 codes.
-  EU_COUNTRIES = COUNTRY_BY_TIMEZONE.values.uniq.sort.freeze
+  # The countries HELIOS tells apart. ISO 3166 codes.
+  COUNTRIES = COUNTRY_BY_TIMEZONE.values.uniq.sort.freeze
 
-  # The zones of each member state, the main one first.
+  # The member states of the European Union among them.
+  EU_COUNTRIES = (COUNTRIES - %w[CH]).freeze
+
+  # The zones of each country, the main one first.
   TIMEZONES_BY_COUNTRY = COUNTRY_BY_TIMEZONE.group_by(&:last).transform_values { it.map(&:first) }.freeze
 
-  # The choice for a country outside the European Union. Stored as a value of
+  # The choice for a country not in COUNTRIES. Stored as a value of
   # its own, so it outlasts a timezone that stands for a country.
   OTHER_COUNTRY = 'other'.freeze
 
@@ -1030,10 +1033,10 @@ class Configuration # rubocop:disable Metrics/ClassLength
   end
 
   # ISO 3166 code of the chosen country, else the one of the timezone. Nil
-  # outside the European Union.
+  # for a country not in COUNTRIES.
   def country
     chosen = system.country.presence || COUNTRY_BY_TIMEZONE[timezone]
-    chosen if EU_COUNTRIES.include?(chosen)
+    chosen if COUNTRIES.include?(chosen)
   end
 
   # Enabled Ingest inputs (INGEST_SENSORS) fed by an external source. They only

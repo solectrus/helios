@@ -44,8 +44,8 @@
             {
               "value": "other",
               "text": {
-                "de": "Außerhalb der EU",
-                "default": "Outside the EU"
+                "de": "Anderes Land",
+                "default": "Other country"
               }
             }
           ],

@@ -78,8 +78,8 @@ module Import
 
       # Only the COUNTRY that the dashboard or the public-data-collector sees
       # counts. One in .env may belong to another service.
-      # A member state keeps its ISO code, any other country becomes the choice
-      # outside the European Union. A value that is no country code at all is
+      # A country that HELIOS knows keeps its ISO code, any other one becomes the
+      # choice for the rest. A value that is no country code at all is
       # dropped, and the timezone decides.
       def imported_country
         code = (service_env('dashboard')['COUNTRY'].presence ||
@@ -88,7 +88,7 @@ module Import
         code = 'GR' if code == 'EL'
         return unless code.match?(/\A[A-Z]{2}\z/)
 
-        Configuration::EU_COUNTRIES.include?(code) ? code : Configuration::OTHER_COUNTRY
+        Configuration::COUNTRIES.include?(code) ? code : Configuration::OTHER_COUNTRY
       end
 
       # Prefer the value referenced by the dashboard service, but fall back to
