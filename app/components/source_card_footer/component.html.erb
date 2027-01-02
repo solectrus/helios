@@ -9,7 +9,7 @@
   <% if sensor_count %>
     <%= link_to helpers.sensors_path,
                 data: { turbo_frame: "_top" },
-                class: "text-muted hover:text-primary hover:bg-selected focus-visible:ring-primary/40 flex shrink-0 items-center justify-center px-4 py-3.5 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset" do %>
+                class: "text-muted hover:text-primary hover:bg-selected focus-visible:ring-accent flex shrink-0 items-center justify-center px-4 py-3.5 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset" do %>
       <span class="min-w-0">
         <span class="block truncate text-xs font-medium"><%= t('datasources.inline.sensors') %></span>
         <span class="text-base-content block text-lg leading-tight font-semibold tabular-nums"><%= sensor_count %></span>

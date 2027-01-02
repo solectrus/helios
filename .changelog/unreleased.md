@@ -32,6 +32,7 @@ Keep every section, an empty one included.
 - **The result of a backup is easier to read.** A large button downloads the backup. The finished steps are no longer listed.
 - **HELIOS ensures a valid Docker image for the dashboard.** Each start installs the newest version of the selected release channel.
 - **Watchtower stays on major version 1.** Watchtower is the service that installs automatic updates. It still updates itself, but no longer moves to a new major version on its own. For existing installations, the services page recommends the switch.
+- **The keyboard focus is easy to see.** Links, buttons, cards and form fields all show a ring in the same color.
 - **Switzerland is in the list of countries.** With this choice, the dashboard knows the country of the installation.
 - **The services page is more compact.** All services share one card. Each service shows either the start button or the stop button, depending on its state.
 

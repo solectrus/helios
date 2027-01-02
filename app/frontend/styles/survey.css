@@ -246,6 +246,21 @@
       outline: none;
     }
 
+    /* The library marks the focus with a pale blue glow. Its controls take the
+       ring of every other control instead. */
+    --sjs2-border-effect-component-action-a11y: 0 0 #0000;
+    --sjs2-border-effect-component-checkbox-a11y: 0 0 #0000;
+    --sjs2-border-effect-component-radio-a11y: 0 0 #0000;
+    --sjs2-border-effect-component-toggle-a11y: 0 0 #0000;
+    --sjs2-border-effect-component-boolean-a11y: 0 0 #0000;
+    & .sd-action:focus-visible,
+    & .sd-item__control:focus-visible + .sd-item__decorator,
+    & .sd-boolean-switch__button:focus-visible,
+    & .sd-boolean:has(input:focus-visible) {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
     /* An empty radio or checkbox barely differs from its card without a ring. */
     & .sd-radio:not(.sd-radio--checked, .sd-item--error) .sd-radio__decorator,
     &
@@ -315,9 +330,8 @@
       background-color: var(--sjs2-color-bg-brand-primary);
       color: var(--sjs2-color-fg-brand-on-primary);
       font-weight: 600;
-      transition:
-        background-color 200ms,
-        transform 150ms;
+      box-shadow: none;
+      transition: background-color 200ms;
     }
     &
       :is(.sd-navigation__next-btn, .sd-navigation__complete-btn)
@@ -327,7 +341,6 @@
     }
     & :is(.sd-navigation__next-btn, .sd-navigation__complete-btn):hover {
       background-color: var(--sjs2-color-bg-brand-primary-dim);
-      transform: translateY(-1px);
     }
     /* As tall as the buttons outside of a form. */
     &
