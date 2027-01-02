@@ -5,14 +5,28 @@ RSpec.describe StatusBar::Component, type: :component do
     allow(Orchestration::StackStatus).to receive(:service_counts).and_return(running: 2, total: 3)
   end
 
-  # The bar names the services a restart would cover, so the user can tell
-  # whether the pending change touches what they just edited.
-  it 'lists the services waiting for a restart' do
+  # The names do not fit on the bar, so the button counts the services and a
+  # hint lists them.
+  it 'counts the services waiting for a restart and lists them in a hint' do
     allow(Orchestration::StackStatus).to receive(:pending_restart_services).and_return(%w[dashboard influxdb])
 
     rendered = render_inline(described_class.new(status: :restart_required))
 
-    expect(rendered.to_html).to include('Dashboard, InfluxDB')
+    expect(rendered.css('form button').text).to include('Restart 2 services', '2 Dienste neu starten')
+    expect(rendered.css('.hint .dropdown-content li').map(&:text)).to eq(%w[Dashboard InfluxDB])
+  end
+
+  # The bar asks for the restart, so the button for it must not hide behind
+  # the dashboard shortcut.
+  it 'leads with the restart of the affected services' do
+    allow(Orchestration::StackStatus).to receive_messages(pending_restart_services: %w[influxdb], status_for: :ok)
+    allow(Export::OpenEndpoint).to receive(:resolve).and_return({ url: 'http://solectrus.example.com', port: nil })
+
+    rendered = render_inline(described_class.new(status: :restart_required))
+
+    expect(rendered.css('form input[name="_method"]').attr('value').value).to eq('patch')
+    expect(rendered.css('.dropdown-content .fa-arrows-rotate')).to be_empty
+    expect(rendered.css('.dropdown-content .fa-up-right-from-square')).to be_present
   end
 
   it 'falls back to the plain status text when nothing is pending' do
@@ -20,7 +34,8 @@ RSpec.describe StatusBar::Component, type: :component do
 
     rendered = render_inline(described_class.new(status: :restart_required))
 
-    expect(rendered.to_html).not_to include('Dashboard, InfluxDB')
+    expect(rendered.css('.hint')).to be_empty
+    expect(rendered.css('form button .status-bar-label[data-locale="en"]').text).to eq('Restart')
   end
 
   # An incomplete configuration blocks the start. The bar keeps the button

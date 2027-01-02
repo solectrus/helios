@@ -22,8 +22,10 @@ Keep every section, an empty one included.
 - **The generated files can be copied.** The windows for `compose.yaml` and `.env` have the same button. The copy of `.env` contains the passwords.
 - **The logo in the header is a link.** It opens the services page.
 - **Calmer colors make the interface easier to read.** The background is darker and less saturated, and most texts have more contrast. The status bar is green while all services run, orange for a warning and red for an error.
+- **On a phone, the status bar is at the bottom.** It is right above the navigation, in easy reach of the thumb.
 - **All pages have a consistent look.** Headings, texts and buttons have the same size and weight everywhere, the forms included.
 - **Data sources that are not in use offer the next step.** A click anywhere on the card starts the setup. For external input, the card opens the instructions.
+- **The status bar restarts only the affected services.** After a change of the configuration, the button for it is directly in the bar. All other services keep running.
 - **The sensor list marks sensors without a value.** The unit now stands only next to a value. The form of a sensor names the unit in its title.
 - **The settings page explains each setting.** A plain list shows what each entry is about.
 - **The result of a backup is easier to read.** A large button downloads the backup. The finished steps are no longer listed.

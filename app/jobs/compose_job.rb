@@ -1,6 +1,8 @@
 class ComposeJob < ApplicationJob
   queue_as :default
 
+  # `service_name` is a list for :reconcile, and a single name or nothing for
+  # every other action.
   def perform(action, service_name = nil)
     action = action.to_sym
     pause_updates_or_abort! if pauses_updates?(action, service_name)
@@ -57,6 +59,7 @@ class ComposeJob < ApplicationJob
     when :down then Orchestration::Runner.down
     when :start then Orchestration::Runner.start(*Array(service_name))
     when :stop then Orchestration::Runner.stop(service_name)
+    when :reconcile then Orchestration::Runner.reconcile(service_name)
     when :recreate then Orchestration::Runner.recreate(service_name)
     when :self_recreate then Orchestration::SelfUpdate.call
     when :self_converge then Orchestration::SelfConverge.call
@@ -69,6 +72,8 @@ class ComposeJob < ApplicationJob
   def store_errors(action, service_name, error)
     if batch_action?(action)
       store_batch_errors(error)
+    elsif action == :reconcile
+      store_batch_errors(error, all_services.select { |s| service_name.include?(s.name) })
     elsif service_name
       affected = extract_affected_service(error) || service_name
       Orchestration::ErrorStore.set(affected, extract_error_details(error))
@@ -82,12 +87,12 @@ class ComposeJob < ApplicationJob
     end
   end
 
-  def store_batch_errors(error)
+  def store_batch_errors(error, services = all_services)
     error_message = extract_error_details(error)
     affected_service_name =
       extract_affected_service(error) || extract_service_from_image(error)
 
-    all_services.each do |compose_service|
+    services.each do |compose_service|
       service_error =
         service_error_for(compose_service, affected_service_name, error_message)
       if service_error
@@ -99,8 +104,8 @@ class ComposeJob < ApplicationJob
   def clear_errors(action, service_name)
     if batch_action?(action)
       Orchestration::ErrorStore.clear_all
-    elsif service_name
-      Orchestration::ErrorStore.clear(service_name)
+    else
+      Array(service_name).each { |name| Orchestration::ErrorStore.clear(name) }
     end
   end
 
@@ -110,8 +115,8 @@ class ComposeJob < ApplicationJob
   def clear_pending_operations(action, service_name)
     if batch_action?(action)
       Orchestration::PendingOperations.clear_all
-    elsif service_name
-      Orchestration::PendingOperations.clear(service_name)
+    else
+      Array(service_name).each { |name| Orchestration::PendingOperations.clear(name) }
     end
   end
 
@@ -139,7 +144,7 @@ class ComposeJob < ApplicationJob
     if batch_action?(action)
       Orchestration::AffectedServices.store_deployed_hashes!
     elsif service_name
-      Orchestration::AffectedServices.update_deployed_hash!(service_name)
+      Array(service_name).each { |name| Orchestration::AffectedServices.update_deployed_hash!(name) }
     else
       Orchestration::AffectedServices.invalidate_config_hashes
     end
@@ -148,8 +153,8 @@ class ComposeJob < ApplicationJob
   def broadcast_affected_services(action, service_name)
     if batch_action?(action)
       all_services.each { |s| broadcast_service(s.name) }
-    elsif service_name
-      broadcast_service(service_name)
+    else
+      Array(service_name).each { |name| broadcast_service(name) }
     end
   end
 
@@ -179,7 +184,7 @@ class ComposeJob < ApplicationJob
   # `stop`/`down` do not create or recreate containers, so storing
   # hashes after them would incorrectly mark pending changes as deployed.
   def applies_config?(action)
-    %i[up start recreate self_recreate self_converge].include?(action)
+    %i[up start reconcile recreate self_recreate self_converge].include?(action)
   end
 
   # Remove containers that previously failed, so Docker Compose creates fresh
@@ -222,7 +227,7 @@ class ComposeJob < ApplicationJob
   # non-errored state. `:recreate` shares the same dependency hazard as `:up`
   # and `:start`, since its internal `up` revives dependency containers too.
   def cleanup_action?(action)
-    %i[up start recreate self_converge].include?(action)
+    %i[up start reconcile recreate self_converge].include?(action)
   end
 
   def compose_file

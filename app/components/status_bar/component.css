@@ -20,8 +20,9 @@
   border-color: var(--status-bar-button-border, currentColor);
   background-color: var(--status-bar-button-fill, transparent);
 }
-/* The quiet bar mutes what stands beside the status: the version, and the
-   button, which gets a soft fill instead of a bright outline. */
+/* The quiet bar mutes what stands beside the status: the version, the note
+   about a running backup, and the button, which gets a soft fill instead
+   of a bright outline. */
 #status-bar .status-bar {
   --status-bar-button-border: color-mix(
     in oklab,
@@ -33,6 +34,10 @@
   /* The bar shares its color with the cards that scroll beneath it. */
   box-shadow: 0 0 1.5rem
     oklch(0% 0 0 / calc(45% * var(--helios-shadow-strength)));
+}
+/* The bubble stands on the edge of the bar instead of covering it. */
+#status-bar .hint.dropdown-top > .dropdown-content {
+  margin-bottom: 1.25rem;
 }
 /* Everything runs: a soft green tells this state from a stopped one at a
    glance. The button stays quiet, because nothing has to be done. */
@@ -75,7 +80,7 @@
     var(--status-bar-surface)
   );
 
-  .status-bar-version {
+  .status-bar-aside {
     color: inherit;
     opacity: 0.8;
   }
@@ -103,7 +108,7 @@
     );
   }
 }
-.status-bar .status-bar-version {
+.status-bar .status-bar-aside {
   color: var(--helios-muted);
 }
 #status-bar .btn-outline:is(:hover, :active, :focus-visible) {

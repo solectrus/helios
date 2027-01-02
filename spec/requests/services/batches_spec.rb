@@ -44,6 +44,7 @@ RSpec.describe 'Services::Batches', :with_admin_password do
       version: '1.0.0',
       public_port: nil,
       stoppable?: running,
+      crash_looping?: false,
       image: "#{name}:latest",
     )
   end
@@ -159,6 +160,36 @@ RSpec.describe 'Services::Batches', :with_admin_password do
 
       expect(response).to redirect_to(services_path)
       expect(flash[:alert]).to be_present
+    end
+  end
+
+  describe 'PATCH /services/batch (restart what changed)' do
+    before do
+      mock_compose_services('influxdb', 'redis')
+      mock_containers('influxdb' => true, 'redis' => true)
+      allow(Orchestration::AffectedServices).to receive(:compute).and_return(%w[redis])
+    end
+
+    after { Orchestration::PendingOperations.clear_all }
+
+    it 'enqueues a job for the changed services alone' do
+      expect { patch batch_path }.to have_enqueued_job(ComposeJob).with(:reconcile, %w[redis])
+
+      expect(response).to redirect_to(services_path)
+    end
+
+    it 'marks the changed services alone as pending' do
+      patch batch_path, as: :turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(Orchestration::PendingOperations.get('redis')).to eq(:up)
+      expect(Orchestration::PendingOperations.get('influxdb')).to be_nil
+    end
+
+    it 'takes HELIOS along when its host port moves' do
+      allow(Orchestration::SelfPorts).to receive(:drifted?).and_return(true)
+
+      expect { patch batch_path }.to have_enqueued_job(ComposeJob).with(:self_converge)
     end
   end
 

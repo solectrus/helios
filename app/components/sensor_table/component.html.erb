@@ -38,7 +38,7 @@
         <% all_groups.each do |group, sensor_names| %>
           <tbody>
             <tr>
-              <td colspan="4" class="border-base-content/8 bg-band sticky top-28 z-1 px-4 py-3 lg:top-16">
+              <td colspan="4" class="border-base-content/8 bg-band sticky top-16 z-1 px-4 py-3">
                 <span class="flex items-center gap-3 text-lg leading-tight font-semibold tracking-tight">
                   <span
                     class="text-primary flex size-8 shrink-0 items-center justify-center text-xl"
@@ -66,11 +66,11 @@
 
     <%#
       A bar of its own and not a part of a group header, because it filters all
-      groups. It stays in view while the list scrolls, right above what is fixed
-      at the bottom of the screen: the dock on a phone, the status bar from lg.
+      groups. It stays in view while the list scrolls, right above the
+      status bar, which stands on the dock below lg.
     %>
 
-    <div class="bg-base-100 border-base-content/8 sticky bottom-16 z-2 flex h-12 items-center border-t px-4 lg:bottom-12">
+    <div class="bg-base-100 border-base-content/8 sticky bottom-28 z-2 flex h-12 items-center border-t px-4 lg:bottom-12">
       <label class="ml-auto flex cursor-pointer items-center gap-2">
         <span class="text-muted text-sm"><%= t('.hide_unused') %></span>
 

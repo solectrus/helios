@@ -1,5 +1,9 @@
+<%# One level above the status bar, whose shadow must not fall on the dock. %>
 <nav
-  class="dock dock-md bg-base-300 border-base-content/10 border-t lg:hidden"
+  class="
+    dock dock-md bg-base-100 dark:bg-base-300 border-base-content/10 text-muted [&_.dock-active]:text-on-selected
+    z-31 border-t lg:hidden
+  "
   aria-label="<%= t('.label') %>"
   data-controller="nav-highlight"
   data-action="turbo:click->nav-highlight#mark"

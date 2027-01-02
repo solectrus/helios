@@ -64,7 +64,9 @@
 #                   service_upgrade POST   /services/:service_id/upgrade(.:format)        services/upgrades#create
 #                     service_image PATCH  /services/:service_id/image(.:format)          services/images#update
 #                                   PUT    /services/:service_id/image(.:format)          services/images#update
-#                             batch DELETE /services/batch(.:format)                      services/batches#destroy
+#                             batch PATCH  /services/batch(.:format)                      services/batches#update
+#                                   PUT    /services/batch(.:format)                      services/batches#update
+#                                   DELETE /services/batch(.:format)                      services/batches#destroy
 #                                   POST   /services/batch(.:format)                      services/batches#create
 #                              file GET    /services/files/:id(.:format)                  services/files#show
 #                          services GET    /services(.:format)                            services#index
@@ -162,7 +164,7 @@ Rails.application.routes.draw do
     resource :image, only: :update, module: :services
 
     collection do
-      resource :batch, only: %i[create destroy], module: :services
+      resource :batch, only: %i[create update destroy], module: :services
       resources :files, only: :show, module: :services
     end
   end

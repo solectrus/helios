@@ -3,14 +3,15 @@
                                src: helpers.status_bar_path,
                                visibility_target: "frame",
                              } do %>
-  <div class="fixed top-16 right-0 left-0 z-30 lg:top-auto lg:bottom-0 <%= bar_class %>">
+  <%# Below lg, the bar stands on the dock. %>
+  <div class="fixed right-0 bottom-16 left-0 z-30 lg:bottom-0 <%= bar_class %>">
     <div
       class="
         mx-auto grid min-h-12 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-2 text-sm font-medium
         sm:grid-cols-3 md:px-8
       "
     >
-      <div class="status-bar-version hidden font-mono text-xs tracking-tight whitespace-nowrap sm:block">
+      <div class="status-bar-aside hidden font-mono text-xs tracking-tight whitespace-nowrap sm:block">
         <%#
           A hover label for the pointer, and nothing more: the commit time is
           a nicety beside the version, which the bar already prints.
@@ -28,17 +29,22 @@
       <div class="flex min-w-0 items-center justify-start gap-3 sm:justify-center">
         <i class="<%= icon_class %>"></i>
 
-        <%= locale_label_tags(labels, "truncate") %>
+        <% if restart_services_hint %>
+          <%= render Hint::Component.new(text: restart_services_hint, trigger_class: "cursor-default") do %>
+            <%= locale_label_tags(labels) %>
+          <% end %>
+        <% else %>
+          <%= locale_label_tags(labels, "truncate") %>
+        <% end %>
       </div>
 
       <%# The outline buttons follow the bar's content color via the component %>
       <%# stylesheet - see component.css for the daisyUI workaround. %>
       <div class="flex items-center justify-end gap-2">
         <% if backup_hint_labels %>
-          <span class="badge badge-sm badge-soft gap-1.5 tabular-nums">
-            <span class="loading loading-spinner loading-xs"></span>
-
-            <%= locale_label_tags(backup_hint_labels) %>
+          <span class="status-bar-aside me-1 flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-box-archive fa-fade"></i>
+            <span class="max-sm:sr-only"><%= locale_label_tags(backup_hint_labels) %></span>
           </span>
         <% end %>
 
@@ -48,7 +54,7 @@
             <div class="flex">
               <%= action_button(primary_action, "btn btn-outline btn-sm gap-1.5 rounded-e-none", icon_only_mobile: true) %>
 
-              <div class="dropdown dropdown-end">
+              <div class="dropdown dropdown-top dropdown-end">
                 <div
                   tabindex="0"
                   role="button"
@@ -61,8 +67,8 @@
                 <ul
                   tabindex="0"
                   class="
-                    dropdown-content menu bg-base-100 text-base-content border-base-content/10 rounded-box top-full
-                    z-10 mt-3 w-56 border p-2 shadow-xl lg:top-auto lg:bottom-full lg:mt-0 lg:mb-3
+                    dropdown-content menu bg-base-100 text-base-content border-base-content/10 rounded-box
+                    bottom-full z-10 mb-3 w-56 border p-2 shadow-xl
                   "
                 >
                   <% dropdown_actions.each do |key| %>

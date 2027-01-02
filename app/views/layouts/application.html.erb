@@ -36,14 +36,13 @@
     <%= vite_stylesheet_tag 'application.css', data: { turbo_track: 'reload' } %>
   </head>
 
-  <body class="<%= class_names('bg-base-200 min-h-dvh', 'pb-16 lg:pb-14': show_app_chrome?) %>">
+  <body class="<%= class_names('bg-base-200 min-h-dvh', 'pb-30 lg:pb-14': show_app_chrome?) %>">
     <%= render Flash::Component.new(flash:) %>
 
     <% if show_app_chrome? %>
       <%= render Header::Component.new(active_tab: content_for(:active_tab).presence&.to_sym) %>
-      <%# Spacer for fixed navbar (always) and mobile fixed status bar %>
+      <%# Spacer for the fixed navbar. The padding of the body clears the bars at the bottom. %>
       <div class="h-16" aria-hidden="true"></div>
-      <div class="h-12 lg:hidden" aria-hidden="true"></div>
     <% end %>
 
     <%= yield %>

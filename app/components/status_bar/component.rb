@@ -20,7 +20,7 @@ module StatusBar
     ACTIONS = {
       open: { icon: 'fa-up-right-from-square', label: 'open_dashboard' },
       start: { icon: 'fa-play', label: 'start', long_label: 'start_all', partial_label: 'start_missing' },
-      restart: { icon: 'fa-arrows-rotate', label: 'restart', long_label: 'restart_all' },
+      restart: { icon: 'fa-arrows-rotate', label: 'restart' },
       stop: { icon: 'fa-stop', label: 'stop', long_label: 'stop_all' },
     }.freeze
 
@@ -42,18 +42,28 @@ module StatusBar
 
     # The colors of each state are in component.css.
     def bar_class
-      "status-bar status-bar-#{@status.to_s.dasherize} bg-base-100 text-base-content/85 border-base-content/15 " \
-        'max-lg:border-b lg:border-t'
+      "status-bar status-bar-#{@status.to_s.dasherize} bg-base-100 text-base-content/85 " \
+        'border-base-content/15 border-t'
     end
 
     def labels
       return restore_labels if @status == :restore_in_progress
 
       counts = service_counts
-      pending_restart = pending_restart_services
-      I18n.available_locales.index_with do |locale|
-        restart_label(locale, pending_restart, counts) ||
-          t(".#{@status}", locale:, **counts)
+      I18n.available_locales.index_with { |locale| t(".#{@status}", locale:, **counts) }
+    end
+
+    # The services a restart covers. The bar has no room for the names, so the
+    # button counts them and a hint on the status text lists them.
+    def restart_services_hint
+      return if @status != :restart_required || pending_restart_services.empty?
+
+      items = pending_restart_services.map { |name| tag.li(Compose::Service.display_name_for(name)) }
+      title = I18n.available_locales.index_with { |locale| t('.restart_services', locale:) }
+
+      tag.span(class: 'block px-2 py-1.5 text-left leading-snug') do
+        safe_join([tag.span(locale_label_tags(title), class: 'mb-1.5 block font-semibold'),
+                   tag.ul(safe_join(items), class: 'list-disc space-y-1 ps-5')])
       end
     end
 
@@ -107,13 +117,14 @@ module StatusBar
       dashboard_endpoint.present?
     end
 
-    # Available actions in priority order. The dashboard shortcut leads (the
-    # main thing a regular user wants), stack lifecycle controls follow.
+    # Available actions in priority order. A pending restart leads, because the
+    # bar asks for it. Otherwise the dashboard shortcut does (the main thing a
+    # regular user wants), and the stack lifecycle controls follow.
     def actions
       acts = []
+      acts << :restart if show_restart?
       acts << :open if show_dashboard?
       acts << :start if show_start?
-      acts << :restart if show_restart?
       acts << :stop if show_stop?
       acts
     end
@@ -224,7 +235,8 @@ module StatusBar
     def action_labels(key, long: false)
       spec = ACTIONS.fetch(key)
       label = start_label(spec) || (long && spec[:long_label]) || spec[:label]
-      I18n.available_locales.index_with { |locale| t(".#{label}", locale:) }
+      count = pending_restart_services.size if key == :restart
+      I18n.available_locales.index_with { |locale| t(".#{label}", locale:, count:) }
     end
 
     # In the :partial state some services already run, so the start action only
@@ -235,7 +247,7 @@ module StatusBar
     end
 
     def action_method(key)
-      key == :stop ? :delete : :post
+      { stop: :delete, restart: :patch }.fetch(key, :post)
     end
 
     def derive_status(provided)
@@ -273,18 +285,7 @@ module StatusBar
     end
 
     def pending_restart_services
-      Orchestration::StackStatus.pending_restart_services
-    end
-
-    def restart_label(locale, restart, counts)
-      return nil unless @status == :restart_required && restart.any?
-
-      pending_label(:restart_required_services, restart, locale, counts)
-    end
-
-    def pending_label(key, services, locale, counts)
-      display_names = services.map { |s| Compose::Service.display_name_for(s) }
-      t(".#{key}", locale:, services: display_names.join(', '), **counts)
+      @pending_restart_services ||= Orchestration::StackStatus.pending_restart_services
     end
   end
 end

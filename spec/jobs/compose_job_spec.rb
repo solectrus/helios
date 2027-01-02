@@ -323,6 +323,51 @@ RSpec.describe ComposeJob do
     end
   end
 
+  describe 'the reconcile action' do
+    let(:names) { %w[influxdb redis] }
+
+    before do
+      services = %w[influxdb redis dashboard].map do |name|
+        instance_double(Compose::Service, name:, display_name: name, image: "#{name}:1",
+                                          helios?: false, depends_on: {})
+      end
+      collection = instance_double(Compose::ServiceCollection)
+      allow(collection).to receive(:reject) { |&block| services.reject(&block) }
+      allow(collection).to receive(:each) { |&block| services.each(&block) }
+      allow(collection).to receive(:find) { |name| services.find { |s| s.name == name } }
+      allow(Compose).to receive(:load).and_return(instance_double(Compose::File, services: collection))
+      allow(Orchestration::Container).to receive(:find).and_return(nil)
+      allow(Orchestration::StackStatus).to receive(:refresh!)
+      allow(Orchestration::ServiceBroadcaster).to receive(:broadcast_row)
+      allow(Orchestration::AffectedServices).to receive(:update_deployed_hash!)
+      names.each { |name| Orchestration::PendingOperations.set(name, :up) }
+    end
+
+    it 'brings exactly the named services up to date' do
+      allow(Orchestration::Runner).to receive(:reconcile)
+
+      described_class.perform_now(:reconcile, names)
+
+      expect(Orchestration::Runner).to have_received(:reconcile).with(names)
+      names.each do |name|
+        expect(Orchestration::AffectedServices).to have_received(:update_deployed_hash!).with(name)
+        expect(Orchestration::ServiceBroadcaster).to have_received(:broadcast_row).with(name, any_args)
+        expect(Orchestration::PendingOperations.get(name)).to be_nil
+      end
+    end
+
+    it 'leaves the other services without an error when it fails' do
+      allow(Orchestration::Runner).to receive(:reconcile).and_raise(
+        Orchestration::Runner::CommandError.new('failed', stdout: 'no space left on device', exit_status: 1),
+      )
+
+      described_class.perform_now(:reconcile, names)
+
+      expect(Orchestration::ErrorStore.get('redis')).to eq('no space left on device')
+      expect(Orchestration::ErrorStore.get('dashboard')).to be_nil
+    end
+  end
+
   describe 'an unknown action' do
     it 'is refused rather than silently ignored' do
       expect { described_class.perform_now(:teleport, 'redis') }.to raise_error(ArgumentError, /teleport/)

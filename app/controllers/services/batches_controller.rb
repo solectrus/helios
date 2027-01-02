@@ -1,7 +1,7 @@
 module Services
   class BatchesController < ApplicationController
-    before_action :require_configuration_complete, only: :create
-    before_action :require_proxy_network, only: :create
+    before_action :require_configuration_complete, only: %i[create update]
+    before_action :require_proxy_network, only: %i[create update]
 
     # POST /services/batch - Start all services (also recreates containers
     # whose config has changed, since `docker compose up` is idempotent).
@@ -18,6 +18,22 @@ module Services
 
       respond_with_pending_status(:starting, action: :up) do |_, container|
         !container&.running?
+      end
+    end
+
+    # PATCH /services/batch - Bring the services with a changed configuration
+    # up to date and leave every other one alone. A start of all services would
+    # also move the dashboard to a newer version.
+    def update
+      Orchestration::StackStatus.mark_starting!
+      return start_including_self if self_ports_drifted?
+
+      changed = Orchestration::AffectedServices.compute
+      changed.each { |name| Orchestration::PendingOperations.set(name, :up) }
+      ComposeJob.perform_later(:reconcile, changed)
+
+      respond_with_pending_status(:starting, action: :up) do |compose_service, _|
+        changed.include?(compose_service.name)
       end
     end
 

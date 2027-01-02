@@ -61,7 +61,7 @@ Scenarios A and B can coexist (e.g. SENEC collector for the inverter + ioBroker 
 ### Service Management
 
 - Dashboard lists all services with live status, version, and health.
-- Per-service actions: start, stop, restart, recreate; plus batch operations across the stack.
+- Per-service actions: start, stop, restart, recreate; plus batch operations across the stack. After a configuration change, the status bar restarts the affected services only.
 - Orphaned-service detection and cleanup.
 - Live log viewer with ANSI colors and tail loading.
 - Real-time status updates via Turbo Streams + Action Cable — no polling, driven by the Docker events API.
